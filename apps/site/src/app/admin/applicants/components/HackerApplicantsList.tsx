@@ -33,9 +33,7 @@ import {
 	isHackerReviewer,
 } from "@/lib/admin/authorization";
 import ApplicantReviewerIndicator from "../components/ApplicantReviewerIndicator";
-import HackerThresholdInputs from "../components/HackerThresholdInputs";
 
-import useHackerThresholds from "@/lib/admin/useHackerThresholds";
 import useHackerApplicants, {
 	HackerApplicantSummary,
 } from "@/lib/admin/useHackerApplicants";
@@ -54,8 +52,6 @@ interface HackerApplicantsListProps {
 	hackathonName: "irvinehacks" | "zothacks";
 }
 
-type DecisionBucket = "accepted" | "waitlisted" | "rejected";
-
 function getApplicantDecisionFilterValue(
 	applicant: HackerApplicantSummary,
 ): string {
@@ -72,38 +68,6 @@ function getApplicantDecisionFilterValue(
 	}
 
 	return "-";
-}
-
-function getApplicantDecisionBucket(
-	applicant: HackerApplicantSummary,
-	acceptThreshold: number,
-	waitlistThreshold: number,
-): DecisionBucket | null {
-	if (applicant.status === Status.Voided) {
-		return null;
-	}
-
-	if (applicant.auto_decision_reason) {
-		if (applicant.decision === Decision.Accepted) {
-			return "accepted";
-		}
-		if (applicant.decision === Decision.Rejected) {
-			return "rejected";
-		}
-		return null;
-	}
-
-	if (!applicant.director_previous_experience_reviewed) {
-		return null;
-	}
-
-	if (applicant.avg_score >= acceptThreshold) {
-		return "accepted";
-	}
-	if (applicant.avg_score >= waitlistThreshold) {
-		return "waitlisted";
-	}
-	return "rejected";
 }
 
 function getNormalizedAverage(
@@ -143,14 +107,6 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 	const selectedStatusValues = selectedStatuses.map(({ value }) => value);
 	const selectedDecisionValues = selectedDecisions.map(({ value }) => value);
 	const uciNetIDFilterValues = uciNetIDFilter.map(({ value }) => value);
-
-	const [acceptedCount, setAcceptedCount] = useState(0);
-	const [waitlistedCount, setWaitlistedCount] = useState(0);
-	const [rejectedCount, setRejectCount] = useState(0);
-
-	const { thresholds } = useHackerThresholds();
-	const acceptThreshold = thresholds?.accept;
-	const waitlistThreshold = thresholds?.waitlist;
 
 	const [top400, setTop400] = useState(false);
 
@@ -214,34 +170,6 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 		)
 		.sort((a, b) => b.avg_score - a.avg_score)
 		.slice(0, 400);
-
-	useEffect(() => {
-		const accepted = acceptThreshold ?? 0;
-		const waitlisted = waitlistThreshold ?? 0;
-
-		let nextAcceptedCount = 0;
-		let nextWaitlistedCount = 0;
-		let nextRejectedCount = 0;
-
-		for (const applicant of applicantList) {
-			const bucket = getApplicantDecisionBucket(
-				applicant,
-				accepted,
-				waitlisted,
-			);
-			if (bucket === "accepted") {
-				nextAcceptedCount++;
-			} else if (bucket === "waitlisted") {
-				nextWaitlistedCount++;
-			} else if (bucket === "rejected") {
-				nextRejectedCount++;
-			}
-		}
-
-		setAcceptedCount(nextAcceptedCount);
-		setWaitlistedCount(nextWaitlistedCount);
-		setRejectCount(nextRejectedCount);
-	}, [applicantList, acceptThreshold, waitlistThreshold]);
 
 	const baseItems = useMemo(() => {
 		const base = top400 ? filteredApplicants400 : filteredApplicants;
@@ -443,35 +371,8 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 			empty={emptyContent}
 			header={
 				<div>
-					<Header actions={isUserDirector && <HackerThresholdInputs />}>
+					<Header>
 						Hacker Applicants {counter}
-						<div
-							style={{
-								fontSize: "0.875rem",
-								color: "#5f6b7a",
-								marginTop: "4px",
-							}}
-						>
-							{acceptedCount} applicants with &quot;accepted&quot; status
-						</div>
-						<div
-							style={{
-								fontSize: "0.875rem",
-								color: "#5f6b7a",
-								marginTop: "4px",
-							}}
-						>
-							{waitlistedCount} applicants with &quot;waitlisted&quot; status
-						</div>
-						<div
-							style={{
-								fontSize: "0.875rem",
-								color: "#5f6b7a",
-								marginTop: "4px",
-							}}
-						>
-							{rejectedCount} applicants with &quot;rejected&quot; status
-						</div>
 					</Header>
 					<Checkbox
 						checked={top400}

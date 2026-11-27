@@ -344,6 +344,11 @@ class ReviewAssignmentSettings(BaseModel):
     minimum_reviews_per_organizer: Optional[int] = None
 
 
+class DecisionCounts(BaseModel):
+    accept_count: Optional[int] = None
+    waitlist_count: Optional[int] = None
+
+
 class WaiverStatusRequest(BaseModel):
     is_signed: bool
 
@@ -361,7 +366,7 @@ async def _persist_auto_decision_status_if_needed(record: dict[str, object]) -> 
 
 
 REVIEW_ASSIGNMENT_SETTINGS_ID = "hacker_review_assignment_settings"
-
+DECISION_COUNTS_SETTINGS_ID = "hacker_decision_counts"
 
 async def retrieve_hacker_review_assignment_settings() -> ReviewAssignmentSettings:
     record = await mongodb_handler.retrieve_one(
@@ -1298,6 +1303,25 @@ async def get_hacker_score_thresholds(
         log.error("%s could not retrieve thresholds", user)
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
     return record
+
+
+@router.get("/get-decision-counts")
+async def get_hacker_decision_counts(
+    user: Annotated[User, Depends(require_manager)],
+) -> DecisionCounts:
+    """Gets how many hackers to accept and waitlist."""
+    log.info("%s requested decision counts", user)
+
+    try:
+        record = await mongodb_handler.retrieve_one(
+            Collection.SETTINGS,
+            {"_id": DECISION_COUNTS_SETTINGS_ID},
+            ["accept_count", "waitlist_count"],
+        )
+    except RuntimeError:
+        log.error("%s could not retrieve decision counts", user)
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
+    return DecisionCounts.model_validate(record or {})
 
 
 @router.post("/waitlist-release/{uid}")

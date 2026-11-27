@@ -1,6 +1,7 @@
 import asyncio
 import os
 
+from collections import Counter
 from datetime import datetime
 from logging import getLogger
 from typing import Annotated, Any, Literal, Mapping, Optional, Sequence
@@ -27,6 +28,7 @@ from models.user_record import Role, Status
 from services import mongodb_handler, ses_handler
 from services.mongodb_handler import BaseRecord, Collection
 from routers.admin import (
+    DECISION_COUNTS_SETTINGS_ID,
     REVIEW_ASSIGNMENT_SETTINGS_ID,
     ReviewAssignmentSettings,
     retrieve_thresholds,
@@ -64,6 +66,12 @@ class ApplyReminderSenders(BaseModel):
 class ApplyReminderRecipients(BaseModel):
     _id: str
     recipients: list[str]
+
+
+class DecisionCountsResponse(BaseModel):
+    accepted: int
+    waitlisted: int
+    rejected: int
 
 
 class ReleaseDecisionResponse(BaseModel):
@@ -498,6 +506,98 @@ async def set_hacker_score_thresholds(
             waitlist,
         )
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+async def _assign_hacker_decisions(
+    accept_count: int, waitlist_count: int
+) -> DecisionCountsResponse:
+    records = await mongodb_handler.retrieve(
+        Collection.USERS,
+        {
+            "roles": Role.HACKER,
+            "status": Status.REVIEWED,
+            "decision_email_sent_at": {"$exists": False},
+        },
+        [
+            "_id",
+            "roles",
+            "auto_decision_reason",
+            "application_data.reviews",
+            "application_data.global_field_scores",
+            "application_data.normalized_scores",
+            "application_data.extra_points",
+            "application_data.is_18_older",
+            "application_data.education_level",
+            "application_data.graduation_year",
+        ],
+    )
+
+    unranked = applicant_review_processor.assign_hacker_decisions_by_rank(
+        records, accept_count, waitlist_count
+    )
+
+    operations = []
+    counts: Counter[Decision] = Counter()
+    for record in records:
+        decision = record.get("decision")
+        if decision not in RELEASE_DECISIONS:
+            continue
+        counts[decision] += 1
+        operations.append(
+            UpdateOne(
+                {"_id": record["_id"]},
+                {
+                    "$set": {
+                        "decision": decision,
+                        "auto_decision_reason": record.get("auto_decision_reason"),
+                    }
+                },
+            )
+        )
+
+    if operations:
+        await mongodb_handler.bulk_update(Collection.USERS, operations)
+
+    log.info(
+        "Assigned decisions to %d hackers (%d without a normalized score skipped)",
+        len(operations),
+        unranked,
+    )
+    return DecisionCountsResponse(
+        accepted=counts[Decision.ACCEPTED],
+        waitlisted=counts[Decision.WAITLISTED],
+        rejected=counts[Decision.REJECTED],
+    )
+
+
+@router.post("/set-decision-counts")
+async def set_hacker_decision_counts(
+    user: Annotated[User, Depends(require_director)],
+    accept_count: int = Body(ge=0),
+    waitlist_count: int = Body(ge=0),
+) -> DecisionCountsResponse:
+    """Accept the top `accept_count` hackers by normalized score, waitlist the
+    next `waitlist_count`, and reject the rest."""
+    log.info(
+        "%s set decision counts: Accept-%d | Waitlist-%d",
+        user,
+        accept_count,
+        waitlist_count,
+    )
+
+    try:
+        result = await _assign_hacker_decisions(accept_count, waitlist_count)
+        await mongodb_handler.raw_update_one(
+            Collection.SETTINGS,
+            {"_id": DECISION_COUNTS_SETTINGS_ID},
+            {"$set": {"accept_count": accept_count, "waitlist_count": waitlist_count}},
+            upsert=True,
+        )
+    except RuntimeError:
+        log.error("%s could not set decision counts", user)
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    return result
 
 
 @router.post("/avg-score-setting", dependencies=[Depends(require_director)])

@@ -218,6 +218,47 @@ def _has_zothacks_review_breakdown(
     )
 
 
+def assign_hacker_decisions_by_rank(
+    records: list[dict[str, Any]], accept_count: int, waitlist_count: int
+) -> int:
+    """Sets `decision` on each record. Auto-decisions apply first and overqualified
+    applicants are rejected. The rest are ranked by normalized score: the top
+    accept_count are accepted, the next waitlist_count waitlisted, the rest rejected.
+
+    Records with no normalized score are left untouched. Returns how many.
+    """
+    ranked: list[tuple[float, dict[str, Any]]] = []
+    unranked = 0
+
+    for record in records:
+        if _apply_auto_decision_if_any(record):
+            continue
+
+        application_data = record.get("application_data") or {}
+        if _has_overqualified_marker(application_data):
+            record["decision"] = Decision.REJECTED
+            continue
+
+        score = _get_avg_normalized_score(application_data)
+        if score is None:
+            unranked += 1
+            continue
+        ranked.append((score, record))
+
+    # Highest score first; _id breaks ties 
+    ranked.sort(key=lambda pair: (-pair[0], pair[1]["_id"]))
+
+    for position, (_, record) in enumerate(ranked):
+        if position < accept_count:
+            record["decision"] = Decision.ACCEPTED
+        elif position < accept_count + waitlist_count:
+            record["decision"] = Decision.WAITLISTED
+        else:
+            record["decision"] = Decision.REJECTED
+
+    return unranked
+
+
 def _include_decision_based_on_threshold(
     applicant_record: dict[str, Any], accept: float, waitlist: float
 ) -> None:

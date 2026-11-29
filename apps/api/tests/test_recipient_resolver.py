@@ -201,3 +201,15 @@ async def test_groups_in_cc_bcc_are_personalized(
     assert [p.email for p in result.personalized] == ["bob@uci.edu"]
     assert result.bcc == []
     mock_retrieve_one.assert_not_awaited()
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+@patch("services.mongodb_handler.retrieve", autospec=True)
+async def test_typed_address_is_normalized_before_lookup(
+    mock_retrieve: AsyncMock, mock_retrieve_one: AsyncMock
+) -> None:
+    mock_retrieve_one.return_value = BOB
+    spec = RecipientSpec(to=[AddressItem(type="address", email="Bob@UCI.edu")])
+    result = await recipient_resolver.resolve_recipients(spec)
+    assert mock_retrieve_one.call_args.args[1] == {"_id": "edu.uci.bob"}
+    assert result.personalized[0].first_name == "Bob"

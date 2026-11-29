@@ -1,8 +1,6 @@
 from typing import Any, Mapping, Optional
 
-from pydantic import EmailStr
-
-from auth.user_identity import scoped_uid
+from auth.user_identity import uid_from_email
 from models.email_compose import (
     APPLICANT_ROLES,
     AddressItem,
@@ -83,17 +81,6 @@ def _person_from_record(record: Mapping[str, Any], role: Optional[str]) -> Perso
     )
 
 
-def _uid_for_address(email: EmailStr) -> str:
-    try:
-        return scoped_uid(email)
-    except ValueError:
-        # UCI addresses are rejected by scoped_uid when SSO is enabled, but their
-        # stored uids (NativeUser) follow the same reversed-domain scheme.
-        local, domain = email.split("@")
-        reversed_domains = ".".join(reversed(domain.split(".")))
-        return f"{reversed_domains}.{local.replace('.', '..')}"
-
-
 async def resolve_group(group: GroupSpec) -> list[Person]:
     """Expand a group into the people it contains."""
     records = await mongodb_handler.retrieve(
@@ -106,7 +93,7 @@ async def resolve_group(group: GroupSpec) -> list[Person]:
 async def _resolve_address(item: AddressItem) -> Person:
     email = _key(str(item.email))
     record = await mongodb_handler.retrieve_one(
-        Collection.USERS, {"_id": _uid_for_address(item.email)}, USER_FIELDS
+        Collection.USERS, {"_id": uid_from_email(email)}, USER_FIELDS
     )
     if record is None:
         return Person(email=email)

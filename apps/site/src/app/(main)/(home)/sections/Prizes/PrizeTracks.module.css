@@ -1,0 +1,10 @@
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.headingImage {
+		transform-origin: 50% 10%;
+		transition: transform 300ms ease-out;
+	}
+
+	.section:has([data-prize-box]:hover) .headingImage {
+		transform: rotate(2deg);
+	}
+}

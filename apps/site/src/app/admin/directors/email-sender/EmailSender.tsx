@@ -14,6 +14,7 @@ import ReleaseNonHackerDecisions from "./components/ReleaseDecisions";
 import ReleaseHackerDecisions from "./components/ReleaseHackerDecisions";
 import RSVPReminder from "./components/RSVPReminder";
 import Logistics from "./components/Logistics";
+import Composer from "./compose/Composer";
 
 function EmailSender() {
 	const router = useRouter();
@@ -27,6 +28,8 @@ function EmailSender() {
 	return (
 		<SpaceBetween size="l">
 			<Header>Email Sender</Header>
+			<Composer />
+			<Header>Existing sends</Header>
 			<ReleaseNonHackerDecisions />
 			<ReleaseHackerDecisions />
 			<RSVPReminder />

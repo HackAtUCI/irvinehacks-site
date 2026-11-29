@@ -1,0 +1,1454 @@
+$ground: #f3f5fa;
+$sheet: #ffffff;
+$subtle: #f7f8fc;
+$line: #e3e7f1;
+$line-strong: #cbd2e2;
+$text-primary: #131a2e;
+$text-secondary: #465070;
+$text-muted: #5f6886;
+
+$indigo: #4447db;
+$indigo-strong: #3437b8;
+$indigo-tint: #eeefff;
+$indigo-line: #c7caf8;
+
+$decision-tint: #fff5e2;
+$decision-line: #f2d29a;
+$decision-text: #7a4a00;
+$decision-badge: #d98a12;
+
+$field-tint: #e9f7ef;
+$field-line: #b5e2c8;
+$field-text: #14603a;
+
+$error: #b42318;
+$error-tint: #fef0ee;
+$scrim: rgba(14, 20, 48, 0.42);
+
+$shadow-sheet: 0 2px 8px rgba(18, 26, 51, 0.06);
+$shadow-lifted:
+	0 16px 40px -6px rgba(18, 26, 51, 0.18),
+	0 2px 6px rgba(18, 26, 51, 0.06);
+
+$sans: var(--composer-font-sans), "Geist", system-ui, sans-serif;
+$mono: var(--composer-font-mono), "Geist Mono", ui-monospace, monospace;
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+// -------------------------------------------------------------
+// Root and layout
+// -------------------------------------------------------------
+
+.composerRoot {
+	font-family: $sans;
+	font-size: 14px;
+	line-height: 20px;
+	color: $text-primary;
+	caret-color: $indigo;
+	-webkit-font-smoothing: antialiased;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	::selection {
+		background: $indigo-line;
+		color: $text-primary;
+	}
+
+	:focus-visible {
+		outline: 2px solid $indigo;
+		outline-offset: 2px;
+	}
+
+	button,
+	input,
+	select {
+		font: inherit;
+	}
+
+	p,
+	h2,
+	h3 {
+		margin: 0;
+	}
+}
+
+.composerLayout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	gap: 24px;
+	align-items: start;
+
+	@media (max-width: 1100px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.sheetColumn {
+	min-width: 0;
+}
+
+.sheet {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	background: $sheet;
+	border: 1px solid $line;
+	border-radius: 12px;
+	box-shadow: $shadow-sheet;
+}
+
+.spacer {
+	flex: 1;
+}
+
+.meta {
+	font-size: 12px;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+.emptyState {
+	font-size: 13px;
+	line-height: 18px;
+	color: $text-muted;
+}
+
+.rule {
+	width: 100%;
+	height: 1px;
+	margin: 0;
+	border: 0;
+	background: $line;
+}
+
+// -------------------------------------------------------------
+// Buttons
+// -------------------------------------------------------------
+
+@mixin button-base {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 36px;
+	padding: 8px 14px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		background-color 150ms $ease-out,
+		border-color 150ms $ease-out;
+
+	&:disabled {
+		cursor: not-allowed;
+	}
+}
+
+.buttonPrimary {
+	@include button-base;
+	border: 1px solid $indigo;
+	background: $indigo;
+	color: $sheet;
+
+	&:hover:not(:disabled) {
+		border-color: $indigo-strong;
+		background: $indigo-strong;
+	}
+
+	&:disabled {
+		border-color: $line-strong;
+		background: $line-strong;
+		color: $text-secondary;
+	}
+}
+
+.buttonSecondary {
+	@include button-base;
+	border: 1px solid $line-strong;
+	background: $sheet;
+	color: $text-primary;
+
+	&:hover:not(:disabled) {
+		background: $subtle;
+	}
+
+	&:disabled {
+		color: $text-muted;
+	}
+}
+
+.buttonGhost {
+	@include button-base;
+	height: 32px;
+	padding: 6px 8px;
+	border: 0;
+	background: transparent;
+	color: $indigo;
+
+	&:hover:not(:disabled) {
+		background: $indigo-tint;
+	}
+}
+
+.buttonGhostDanger {
+	@include button-base;
+	height: 32px;
+	padding: 6px 8px;
+	border: 0;
+	background: transparent;
+	color: $error;
+
+	&:hover {
+		background: $error-tint;
+	}
+}
+
+.iconButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: $text-secondary;
+	cursor: pointer;
+
+	&:hover {
+		background: $subtle;
+		color: $text-primary;
+	}
+}
+
+// -------------------------------------------------------------
+// Recipient rows and chips
+// -------------------------------------------------------------
+
+.recipientRow,
+.subjectRow {
+	position: relative;
+	display: flex;
+	gap: 12px;
+	padding: 10px 20px;
+	border-bottom: 1px solid $line;
+}
+
+.recipientRow {
+	align-items: flex-start;
+}
+
+.subjectRow {
+	align-items: center;
+	padding-block: 6px;
+
+	.rowLabel {
+		padding-top: 0;
+	}
+}
+
+.rowLabel {
+	width: 60px;
+	flex-shrink: 0;
+	padding-top: 5px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	color: $text-muted;
+}
+
+.rowBody {
+	flex: 1;
+	min-width: 0;
+}
+
+.rowError {
+	margin-top: 6px;
+	font-size: 12px;
+	line-height: 16px;
+	color: $error;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-height: 30px;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	min-height: 28px;
+	padding: 0 6px 0 10px;
+	border: 1px solid;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.chipGroup {
+	border-color: $indigo-line;
+	background: $indigo-tint;
+	color: $indigo-strong;
+
+	.badge {
+		background: $indigo;
+	}
+}
+
+.chipDecision {
+	border-color: $decision-line;
+	background: $decision-tint;
+	color: $decision-text;
+
+	.badge {
+		// White on the amber badge needs the darker decision ink to pass contrast.
+		background: $decision-badge;
+		color: #3d2400;
+	}
+}
+
+.chipAddress {
+	border-color: $line-strong;
+	background: $sheet;
+	color: $text-primary;
+	font-weight: 400;
+}
+
+.chipMain {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+
+	&:hover .chipText {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
+
+.chipText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.badge {
+	padding: 1px 7px;
+	border-radius: 999px;
+	color: $sheet;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	font-variant-numeric: tabular-nums;
+}
+
+.chipRemove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+
+	&:hover {
+		background: rgba(19, 26, 46, 0.08);
+	}
+}
+
+.addGroup {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 28px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: $indigo;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+
+	&:hover {
+		background: $indigo-tint;
+	}
+}
+
+.recipientInput {
+	flex: 1;
+	min-width: 160px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: $text-primary;
+	font-size: 14px;
+
+	&::placeholder {
+		color: $text-muted;
+	}
+
+	// The row itself carries focus; the caret is the indicator.
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+// -------------------------------------------------------------
+// Editors and toolbar
+// -------------------------------------------------------------
+
+.editorWrapSingle {
+	position: relative;
+	width: 100%;
+}
+
+.editorWrapBody,
+.bodyRow {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 320px;
+}
+
+.editorWrapBody {
+	flex: 1;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 8px 16px;
+	border-bottom: 1px solid $line;
+}
+
+.toolButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: $text-secondary;
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		background: $subtle;
+		color: $text-primary;
+	}
+}
+
+.toolButtonActive {
+	background: $indigo-tint;
+	color: $indigo-strong;
+
+	&:hover:not(:disabled) {
+		background: $indigo-tint;
+		color: $indigo-strong;
+	}
+}
+
+.toolSep {
+	width: 1px;
+	height: 20px;
+	margin: 0 6px;
+	background: $line;
+}
+
+.insertField {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 6px 8px 6px 10px;
+	border: 1px solid $field-line;
+	border-radius: 8px;
+	background: $field-tint;
+	color: $field-text;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+
+	&:hover:not(:disabled),
+	&[aria-expanded="true"] {
+		border-color: $field-text;
+	}
+}
+
+.insertFieldBraces {
+	font-family: $mono;
+	font-weight: 500;
+}
+
+.editorHost {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.editorContent {
+	outline: none;
+	color: $text-primary;
+	font-size: 15px;
+	overflow-wrap: anywhere;
+
+	&:focus-visible {
+		outline: none;
+	}
+
+	:global(p.is-editor-empty:first-child)::before {
+		content: attr(data-placeholder);
+		float: left;
+		height: 0;
+		color: $text-muted;
+		pointer-events: none;
+	}
+
+	a {
+		color: $indigo;
+		text-underline-offset: 2px;
+	}
+
+	strong {
+		font-weight: 600;
+	}
+}
+
+.editorSingle {
+	padding: 8px 0;
+	font-weight: 500;
+	line-height: 24px;
+}
+
+.editorBody {
+	flex: 1;
+	min-height: 280px;
+	padding: 20px 24px;
+	line-height: 24px;
+
+	p,
+	ul,
+	ol,
+	blockquote {
+		margin: 0 0 14px;
+	}
+
+	> :last-child {
+		margin-bottom: 0;
+	}
+
+	ul,
+	ol {
+		padding-left: 24px;
+	}
+
+	blockquote {
+		padding-left: 12px;
+		border-left: 3px solid $line-strong;
+		color: $text-secondary;
+	}
+}
+
+// The chip DOM comes from FieldChip's node view.
+.composerRoot :global(.composer-field-chip) {
+	display: inline-block;
+	margin: 0 1px;
+	padding: 1px 6px;
+	border: 1px solid $field-line;
+	border-radius: 5px;
+	background: $field-tint;
+	color: $field-text;
+	font-family: $mono;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+	cursor: default;
+	user-select: none;
+}
+
+.composerRoot :global(.composer-field-chip.ProseMirror-selectednode) {
+	outline: 2px solid $field-text;
+	outline-offset: 1px;
+}
+
+.linkPopover {
+	position: absolute;
+	top: 52px;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: min(480px, calc(100% - 32px));
+	padding: 10px;
+	border: 1px solid $line;
+	border-radius: 12px;
+	background: $sheet;
+	box-shadow: $shadow-lifted;
+
+	.input {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+.input {
+	height: 36px;
+	padding: 8px 12px;
+	border: 1px solid $line-strong;
+	border-radius: 8px;
+	background: $sheet;
+	color: $text-primary;
+	font-size: 14px;
+
+	&::placeholder {
+		color: $text-muted;
+	}
+}
+
+// -------------------------------------------------------------
+// Insert field menu
+// -------------------------------------------------------------
+
+.menu {
+	position: absolute;
+	z-index: 40;
+	padding: 6px;
+	border: 1px solid $line;
+	border-radius: 10px;
+	background: $sheet;
+	box-shadow: $shadow-lifted;
+	outline: none;
+	animation: lift 160ms $ease-out;
+}
+
+.menuHint {
+	padding: 6px 10px 8px;
+	font-size: 12px;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+.menuItem {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	cursor: pointer;
+
+	&[aria-selected="true"] {
+		background: $field-tint;
+
+		.menuItemKey {
+			color: $field-text;
+		}
+	}
+}
+
+.menuItemText {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.menuItemName {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.menuItemExample {
+	font-size: 12px;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+.menuItemKey {
+	font-family: $mono;
+	font-size: 12px;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+.menuTip {
+	padding: 8px 10px 4px;
+	font-size: 12px;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+// -------------------------------------------------------------
+// Footer
+// -------------------------------------------------------------
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 14px 20px;
+	border-top: 1px solid $line;
+}
+
+.footerActions {
+	display: flex;
+	gap: 10px;
+}
+
+// -------------------------------------------------------------
+// Recipient ledger
+// -------------------------------------------------------------
+
+.ledger {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 18px 20px 20px;
+	border: 1px solid $line;
+	border-radius: 12px;
+	background: $sheet;
+	box-shadow: $shadow-sheet;
+
+	&[aria-busy="true"] .count,
+	&[aria-busy="true"] .totalNumber {
+		color: $text-muted;
+		transition: color 150ms $ease-out;
+	}
+}
+
+.cardTitle {
+	margin-bottom: 2px;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+.ledgerSection {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.sectionLabel {
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+.ledgerRow {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ledgerRowText {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+
+.ledgerRowLabel {
+	font-size: 14px;
+	line-height: 20px;
+	color: $text-secondary;
+	overflow-wrap: anywhere;
+}
+
+.ledgerRowDecision {
+	color: $decision-text;
+}
+
+.ledgerRowNote {
+	font-size: 12px;
+	line-height: 16px;
+	color: $text-muted;
+}
+
+.count {
+	flex-shrink: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.countMuted {
+	color: $text-muted;
+}
+
+.ledgerSubtotal {
+	font-size: 15px;
+	font-weight: 600;
+
+	.count {
+		font-size: 15px;
+		font-weight: 600;
+	}
+}
+
+
+.ledgerTotal {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.totalNumber {
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 32px;
+	font-variant-numeric: tabular-nums;
+}
+
+// -------------------------------------------------------------
+// Notices
+// -------------------------------------------------------------
+
+@mixin notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 12px;
+	border: 1px solid;
+	border-radius: 8px;
+	font-size: 13px;
+	line-height: 18px;
+
+	p {
+		flex: 1;
+	}
+}
+
+.noticeDecision {
+	@include notice;
+	border-color: $decision-line;
+	background: $decision-tint;
+	color: $decision-text;
+}
+
+.noticeNeutral {
+	@include notice;
+	border-color: $line;
+	background: $subtle;
+	color: $text-secondary;
+}
+
+.noticeIndigo {
+	@include notice;
+	border-color: $indigo-line;
+	background: $indigo-tint;
+	color: $indigo-strong;
+}
+
+.noticeError {
+	@include notice;
+	align-items: center;
+	border-color: $error;
+	background: $error-tint;
+	color: $error;
+
+	.buttonGhost {
+		color: $error;
+	}
+}
+
+.noticeIcon {
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+// -------------------------------------------------------------
+// Popover, dialog
+// -------------------------------------------------------------
+
+@keyframes lift {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.popover {
+	position: absolute;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: calc(100% - 24px);
+	padding: 18px 20px 20px;
+	border: 1px solid $line;
+	border-radius: 12px;
+	background: $sheet;
+	box-shadow: $shadow-lifted;
+	animation: lift 160ms $ease-out;
+}
+
+.popoverHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.popoverTitle {
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+.popoverFooter {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.dialog {
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 64px);
+	padding: 0;
+	border: 1px solid $line;
+	border-radius: 14px;
+	background: $sheet;
+	color: $text-primary;
+	box-shadow: $shadow-lifted;
+
+	&[open] {
+		animation: lift 200ms $ease-out;
+	}
+
+	&::backdrop {
+		background: $scrim;
+	}
+}
+
+.dialogInner {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 66px);
+}
+
+.dialogHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 20px 24px 0;
+}
+
+.dialogTitle {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 24px;
+}
+
+.dialogSub {
+	margin-top: 2px;
+	font-size: 13px;
+	line-height: 18px;
+	color: $text-muted;
+}
+
+.dialogBody {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-height: 0;
+	padding: 16px 24px;
+	overflow-y: auto;
+}
+
+.dialogFooter {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 24px 24px;
+}
+
+// -------------------------------------------------------------
+// Form controls
+// -------------------------------------------------------------
+
+.formField {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.formLabel {
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+	color: $text-secondary;
+}
+
+.nativeSelect {
+	position: relative;
+	display: flex;
+	align-items: center;
+
+	select {
+		width: 100%;
+		height: 38px;
+		padding: 0 36px 0 12px;
+		border: 1px solid $line-strong;
+		border-radius: 8px;
+		background: $sheet;
+		color: $text-primary;
+		font-size: 14px;
+		appearance: none;
+		cursor: pointer;
+
+		&:disabled {
+			color: $text-muted;
+			cursor: progress;
+		}
+	}
+
+	.selectChevron {
+		position: absolute;
+		right: 10px;
+		pointer-events: none;
+	}
+}
+
+.selectChevron {
+	flex-shrink: 0;
+	color: $text-secondary;
+}
+
+.multiSelect {
+	position: relative;
+}
+
+.selectBox {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-height: 38px;
+	padding: 4px 4px 4px 8px;
+	border: 1px solid $line-strong;
+	border-radius: 8px;
+	background: $sheet;
+}
+
+.selectToggle {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	min-width: 60px;
+	height: 28px;
+	padding: 0 6px 0 4px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: $text-primary;
+	cursor: pointer;
+	text-align: left;
+
+	> :only-child {
+		margin-left: auto;
+	}
+}
+
+.selectPlaceholder {
+	color: $text-muted;
+	font-size: 14px;
+}
+
+.valuePill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px 2px 8px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.valuePillDecision {
+	background: $decision-tint;
+	color: $decision-text;
+}
+
+.valuePillStatus {
+	background: $indigo-tint;
+	color: $indigo-strong;
+}
+
+.valuePillRemove {
+	display: inline-flex;
+	padding: 2px;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+
+	&:hover {
+		background: rgba(19, 26, 46, 0.08);
+	}
+}
+
+.optionList {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	left: 0;
+	z-index: 50;
+	max-height: 232px;
+	margin: 0;
+	padding: 6px;
+	overflow-y: auto;
+	border: 1px solid $line;
+	border-radius: 10px;
+	background: $sheet;
+	box-shadow: $shadow-lifted;
+	list-style: none;
+	outline: none;
+}
+
+.option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border-radius: 6px;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.optionActive {
+	background: $subtle;
+}
+
+.checkbox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	border: 1px solid $line-strong;
+	border-radius: 4px;
+	background: $sheet;
+	color: $sheet;
+}
+
+.checkboxOn {
+	border-color: $indigo;
+	background: $indigo;
+}
+
+// Group builder match preview
+.matchCount {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	color: $text-secondary;
+
+	strong {
+		color: $text-primary;
+		font-size: 20px;
+		font-weight: 600;
+		line-height: 24px;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.matchList {
+	display: flex;
+	flex-direction: column;
+	border-radius: 8px;
+	background: $subtle;
+}
+
+.matchRow {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.matchName {
+	font-weight: 500;
+}
+
+.matchEmail {
+	min-width: 0;
+	overflow: hidden;
+	color: $text-muted;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.seeAll {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	align-self: flex-start;
+	padding: 8px 12px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: $indigo;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
+
+// -------------------------------------------------------------
+// Preview as recipient
+// -------------------------------------------------------------
+
+.previewPicker {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.stepper {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.stepButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 38px;
+	padding: 0;
+	border: 1px solid $line-strong;
+	border-radius: 8px;
+	background: $sheet;
+	color: $text-primary;
+	cursor: pointer;
+
+	&:hover:not(:disabled) {
+		background: $subtle;
+	}
+
+	&:disabled {
+		color: $line-strong;
+		cursor: not-allowed;
+	}
+}
+
+.stepCount {
+	min-width: 64px;
+	font-size: 13px;
+	font-weight: 500;
+	color: $text-secondary;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+.rendered {
+	overflow: hidden;
+	border: 1px solid $line;
+	border-radius: 10px;
+	transition: opacity 150ms $ease-out;
+
+	&[aria-busy="true"] {
+		opacity: 0.6;
+	}
+}
+
+.renderedHead {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr);
+	gap: 6px 10px;
+	margin: 0;
+	padding: 14px 20px;
+	background: $subtle;
+	font-size: 13px;
+	line-height: 18px;
+
+	dt {
+		font-weight: 500;
+		color: $text-muted;
+	}
+
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+.renderedSubject {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.renderedFrame {
+	display: block;
+	width: 100%;
+	min-height: 160px;
+	border: 0;
+}
+
+// -------------------------------------------------------------
+// Group members
+// -------------------------------------------------------------
+
+.search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 38px;
+	padding: 0 12px;
+	border: 1px solid $line-strong;
+	border-radius: 8px;
+	color: $text-muted;
+
+	&:focus-within {
+		outline: 2px solid $indigo;
+		outline-offset: 2px;
+	}
+
+	input {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		border: 0;
+		outline: none;
+		background: transparent;
+		color: $text-primary;
+		font-size: 14px;
+
+		&::placeholder {
+			color: $text-muted;
+		}
+	}
+}
+
+.tableWrap {
+	max-height: 360px;
+	overflow-y: auto;
+	border: 1px solid $line;
+	border-radius: 8px;
+}
+
+.membersTable {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	line-height: 18px;
+
+	th {
+		position: sticky;
+		top: 0;
+		padding: 8px 14px;
+		border-bottom: 1px solid $line;
+		background: $subtle;
+		color: $text-muted;
+		font-size: 12px;
+		font-weight: 500;
+		text-align: left;
+	}
+
+	td {
+		padding: 10px 14px;
+		border-bottom: 1px solid $line;
+		color: $text-secondary;
+		vertical-align: top;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+}
+
+.memberName {
+	width: 40%;
+
+	&#{&} {
+		color: $text-primary;
+		font-weight: 500;
+	}
+}
+
+.memberEmail {
+	overflow-wrap: anywhere;
+}
+
+.tag {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 1px 6px;
+	border: 1px solid $line;
+	border-radius: 4px;
+	background: $subtle;
+	color: $text-secondary;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.tableEmpty {
+	text-align: center;
+
+	&#{&} {
+		padding: 24px 14px;
+		color: $text-muted;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.menu,
+	.popover,
+	.dialog[open] {
+		animation: none;
+	}
+}

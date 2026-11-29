@@ -1,18 +1,26 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import clsx from "clsx";
+import type { Editor } from "@tiptap/react";
 
-import Box from "@cloudscape-design/components/box";
-import Link from "@cloudscape-design/components/link";
-import SpaceBetween from "@cloudscape-design/components/space-between";
-
+import PreviewPanel from "./PreviewPanel";
 import RecipientField from "./RecipientField";
+import RecipientLedger, { ledgerTotals } from "./RecipientLedger";
+import RichEditor from "./RichEditor";
+import styles from "./composer.module.scss";
+import { geistMono, geistSans } from "./fonts";
+import { buildLedger } from "./ledger";
 import {
+	ComposeDraft,
 	GroupPreview,
 	RecipientItem,
 	RecipientSpec,
-	groupKey,
+	normalizeEmail,
 } from "./types";
+import useComposePreview from "./useComposePreview";
 
 type Field = keyof RecipientSpec;
+const PREVIEW_SENDER = "default";
+const PREVIEW_REPLY_TO = "zothacks2026@gmail.com";
 
 function Composer() {
 	const [spec, setSpec] = useState<RecipientSpec>({
@@ -22,6 +30,10 @@ function Composer() {
 	});
 	const [previews, setPreviews] = useState<Record<string, GroupPreview>>({});
 	const [showCcBcc, setShowCcBcc] = useState(false);
+	const [subjectHtml, setSubjectHtml] = useState("");
+	const [bodyHtml, setBodyHtml] = useState("");
+	const [previewOpen, setPreviewOpen] = useState(false);
+	const [previewEmail, setPreviewEmail] = useState<string | null>(null);
 
 	const setField = (field: Field) => (items: RecipientItem[]) =>
 		setSpec((prev) => ({ ...prev, [field]: items }));
@@ -29,42 +41,165 @@ function Composer() {
 	const onPreviewLoaded = (key: string, preview: GroupPreview) =>
 		setPreviews((prev) => ({ ...prev, [key]: preview }));
 
-	// Approximate: sums token counts without deduplicating across fields.
-	const total = (Object.values(spec) as RecipientItem[][])
-		.flat()
-		.reduce(
-			(sum, item) =>
-				sum +
-				(item.type === "address" ? 1 : (previews[groupKey(item)]?.count ?? 0)),
-			0,
-		);
+	const typedTo = useMemo(() => {
+		const set = new Set<string>();
+		for (const item of spec.to) {
+			if (item.type === "address") {
+				set.add(normalizeEmail(item.email));
+			}
+		}
+		return set;
+	}, [spec.to]);
 
-	const field = (name: Field, label: string) => (
-		<RecipientField
-			label={label}
-			items={spec[name]}
-			onChange={setField(name)}
-			previews={previews}
-			onPreviewLoaded={onPreviewLoaded}
-		/>
+	const ledger = useMemo(() => buildLedger(spec, previews), [spec, previews]);
+
+	const draft: ComposeDraft = useMemo(
+		() => ({
+			subject_html: subjectHtml,
+			body_html: bodyHtml,
+			recipients: spec,
+			sender: PREVIEW_SENDER,
+			reply_to: PREVIEW_REPLY_TO,
+			preview_email: previewEmail ?? undefined,
+		}),
+		[subjectHtml, bodyHtml, spec, previewEmail],
 	);
 
+	const { preview, pending, error, retry } = useComposePreview(draft);
+	const totals = ledgerTotals(ledger, preview, pending || error);
+
+	const lastEditor = useRef<Editor | null>(null);
+	const rememberEditor = (editor: Editor) => {
+		lastEditor.current = editor;
+	};
+
 	return (
-		<SpaceBetween size="m">
-			{field("to", "To")}
-			{!showCcBcc && (
-				<Link onFollow={() => setShowCcBcc(true)}>Cc Bcc</Link>
+		<div
+			className={clsx(
+				styles.composerRoot,
+				geistSans.variable,
+				geistMono.variable,
 			)}
-			{showCcBcc && (
-				<>
-					{field("cc", "Cc")}
-					{field("bcc", "Bcc")}
-				</>
-			)}
-			<Box color="text-body-secondary">
-				{total} recipient{total === 1 ? "" : "s"}
-			</Box>
-		</SpaceBetween>
+		>
+			<div className={styles.composerLayout}>
+				<div className={styles.sheetColumn}>
+					<div className={styles.sheet}>
+						<RecipientField
+							label="To"
+							items={spec.to}
+							onChange={setField("to")}
+							previews={previews}
+							onPreviewLoaded={onPreviewLoaded}
+							typedTo={typedTo}
+							placeholder="Type an email or add a group"
+							trailing={
+								!showCcBcc && (
+									<button
+										type="button"
+										className={styles.buttonGhost}
+										onClick={() => setShowCcBcc(true)}
+									>
+										Cc Bcc
+									</button>
+								)
+							}
+						/>
+						{showCcBcc && (
+							<>
+								<RecipientField
+									label="Cc"
+									items={spec.cc}
+									onChange={setField("cc")}
+									previews={previews}
+									onPreviewLoaded={onPreviewLoaded}
+									typedTo={typedTo}
+									placeholder="Add Cc recipients"
+								/>
+								<RecipientField
+									label="Bcc"
+									items={spec.bcc}
+									onChange={setField("bcc")}
+									previews={previews}
+									onPreviewLoaded={onPreviewLoaded}
+									typedTo={typedTo}
+									placeholder="Add Bcc recipients"
+								/>
+							</>
+						)}
+						<div className={styles.subjectRow}>
+							<span className={styles.rowLabel} aria-hidden>
+								Subject
+							</span>
+							<div className={styles.rowBody}>
+								<RichEditor
+									value={subjectHtml}
+									onChange={setSubjectHtml}
+									singleLine
+									ariaLabel="Subject"
+									placeholder="Add a subject"
+									onFocusEditor={rememberEditor}
+								/>
+							</div>
+						</div>
+						<div className={styles.bodyRow}>
+							<RichEditor
+								value={bodyHtml}
+								onChange={setBodyHtml}
+								ariaLabel="Email body"
+								placeholder="Write your email here… type { to insert a field"
+								onFocusEditor={rememberEditor}
+								getInsertTarget={() => lastEditor.current}
+							/>
+						</div>
+						<div className={styles.footer}>
+							<div className={styles.footerActions}>
+								<button
+									type="button"
+									className={styles.buttonPrimary}
+									disabled
+									title="Sending isn't available yet"
+								>
+									{totals.people > 0
+										? `Send to ${totals.people} ${
+												totals.people === 1 ? "person" : "people"
+										  }`
+										: "Send"}
+								</button>
+								<button
+									type="button"
+									className={styles.buttonSecondary}
+									onClick={() => setPreviewOpen(true)}
+									disabled={totals.total === 0}
+								>
+									Preview as recipient
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<RecipientLedger
+					ledger={ledger}
+					spec={spec}
+					previews={previews}
+					preview={preview}
+					pending={pending}
+					error={error}
+					onRetry={retry}
+				/>
+			</div>
+
+			<PreviewPanel
+				open={previewOpen}
+				onClose={() => setPreviewOpen(false)}
+				preview={preview}
+				pending={pending}
+				error={error}
+				onRetry={retry}
+				recipients={ledger.recipients}
+				selectedEmail={previewEmail}
+				onSelectEmail={setPreviewEmail}
+			/>
+		</div>
 	);
 }
 

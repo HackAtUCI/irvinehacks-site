@@ -1,10 +1,12 @@
+from typing import Optional
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from admin import recipient_resolver
+from admin import email_rendering, recipient_resolver
 from auth.authorization import require_role
 from models.ApplicationData import Decision
-from models.email_compose import APPLICANT_ROLES, GroupSpec
+from models.email_compose import APPLICANT_ROLES, ComposeDraft, GroupSpec
 from models.user_record import Role, Status
 
 router = APIRouter(dependencies=[Depends(require_role({Role.DIRECTOR}))])
@@ -29,6 +31,24 @@ class RoleOption(BaseModel):
 class FilterOptions(BaseModel):
     statuses: list[Status]
     decisions: list[Decision]
+
+
+class PreviewRequest(ComposeDraft):
+    preview_email: Optional[str] = None
+
+
+class RenderedEmail(BaseModel):
+    to: str
+    subject: str
+    html: str
+
+
+class ComposePreview(BaseModel):
+    total: int
+    cc: list[str]
+    bcc: list[str]
+    blank_fields: dict[str, int]
+    sample: Optional[RenderedEmail] = None
 
 
 @router.post("/groups/preview")
@@ -62,3 +82,47 @@ async def get_roles() -> list[RoleOption]:
 async def get_filters() -> FilterOptions:
     """Status and decision values available as group filters."""
     return FilterOptions(statuses=list(Status), decisions=list(Decision))
+
+
+@router.post("/preview")
+async def preview_compose(draft: PreviewRequest) -> ComposePreview:
+    """Preview recipient totals, blank merge fields and one rendered sample."""
+    resolved = await recipient_resolver.resolve_recipients(draft.recipients)
+    subject_html = email_rendering.sanitize_html(draft.subject_html)
+    body_html = email_rendering.sanitize_html(draft.body_html)
+    used = email_rendering.fields_used(subject_html) | email_rendering.fields_used(
+        body_html
+    )
+
+    people = resolved.personalized
+    all_values = [email_rendering.person_values(p) for p in people]
+    blank_fields = {
+        field: count
+        for field in email_rendering.FIELD_LABELS
+        if field in used
+        for count in [sum(1 for values in all_values if not values[field])]
+        if count
+    }
+
+    sample: Optional[RenderedEmail] = None
+    if people:
+        index = 0
+        if draft.preview_email:
+            wanted = draft.preview_email.strip().lower()
+            index = next(
+                (i for i, p in enumerate(people) if p.email.lower() == wanted), 0
+            )
+        values = all_values[index]
+        sample = RenderedEmail(
+            to=people[index].email,
+            subject=email_rendering.render_subject(subject_html, values),
+            html=email_rendering.render_html(body_html, values),
+        )
+
+    return ComposePreview(
+        total=len(people),
+        cc=resolved.cc,
+        bcc=resolved.bcc,
+        blank_fields=blank_fields,
+        sample=sample,
+    )

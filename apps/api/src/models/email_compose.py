@@ -62,3 +62,11 @@ class ResolvedRecipients(BaseModel):
     personalized: list[Person]
     cc: list[str]
     bcc: list[str]
+
+
+class ComposeDraft(BaseModel):
+    subject_html: str
+    body_html: str
+    recipients: RecipientSpec
+    sender: str
+    reply_to: EmailStr

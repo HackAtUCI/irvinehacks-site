@@ -12,7 +12,7 @@ import Select from "@cloudscape-design/components/select";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 
 import useComposeOptions from "@/lib/admin/useComposeOptions";
-import { GroupItem, GroupPreview } from "./types";
+import { GroupItem, GroupPreview, groupKey } from "./types";
 
 const NOT_APPLIED = "__not_applied__";
 
@@ -35,7 +35,11 @@ function GroupBuilderModal({
 	const [selection, setSelection] = useState<string | null>(null);
 	const [statuses, setStatuses] = useState<string[]>([]);
 	const [decisions, setDecisions] = useState<string[]>([]);
-	const [preview, setPreview] = useState<GroupPreview | null>(null);
+	// Keep the fetched preview together with the group key it belongs to.
+	const [fetched, setFetched] = useState<{
+		key: string;
+		preview: GroupPreview;
+	} | null>(null);
 	const [previewError, setPreviewError] = useState(false);
 
 	const isApplicantRole = roles.find((r) => r.role === selection)?.is_applicant;
@@ -51,15 +55,22 @@ function GroupBuilderModal({
 		};
 	}, [selection, statuses, decisions, isApplicantRole]);
 
+	// Only trust a preview that was fetched for the current group.
+	const preview =
+		group && fetched && fetched.key === groupKey(group)
+			? fetched.preview
+			: null;
+
 	useEffect(() => {
-		setPreview(null);
+		setFetched(null);
 		setPreviewError(false);
 		if (!group || !visible) return undefined;
+		const key = groupKey(group);
 		let cancelled = false;
 		axios
 			.post<GroupPreview>("/api/director/compose/groups/preview", group)
 			.then((res) => {
-				if (!cancelled) setPreview(res.data);
+				if (!cancelled) setFetched({ key, preview: res.data });
 			})
 			.catch(() => {
 				if (!cancelled) setPreviewError(true);

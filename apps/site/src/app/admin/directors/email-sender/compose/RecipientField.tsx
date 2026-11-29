@@ -62,6 +62,8 @@ function RecipientField({
 
 	const handleAddGroup = (group: GroupItem, preview: GroupPreview) => {
 		const key = groupKey(group);
+		// Intentional: the cache is shared by To/Cc/Bcc, and the freshly fetched
+		// preview is the latest count for this group, so always overwrite it.
 		onPreviewLoaded(key, preview);
 		if (!items.some((i) => i.type !== "address" && groupKey(i) === key)) {
 			onChange([...items, group]);
@@ -80,9 +82,11 @@ function RecipientField({
 	});
 
 	// TokenGroup labels are plain strings, so group previews open from links.
-	const groupPreviews = items.flatMap((item) =>
-		item.type === "address" ? [] : [previews[groupKey(item)]],
-	);
+	const groupPreviews = items.flatMap((item) => {
+		if (item.type === "address") return [];
+		const key = groupKey(item);
+		return previews[key] ? [{ key, preview: previews[key] }] : [];
+	});
 
 	return (
 		<>
@@ -126,17 +130,11 @@ function RecipientField({
 					)}
 					{groupPreviews.length > 0 && (
 						<SpaceBetween size="xs" direction="horizontal">
-							{groupPreviews.map(
-								(preview) =>
-									preview && (
-										<Link
-											key={preview.label}
-											onFollow={() => setPreviewing(preview)}
-										>
-											{`View ${preview.label}`}
-										</Link>
-									),
-							)}
+							{groupPreviews.map(({ key, preview }) => (
+								<Link key={key} onFollow={() => setPreviewing(preview)}>
+									{`View ${preview.label}`}
+								</Link>
+							))}
 						</SpaceBetween>
 					)}
 				</SpaceBetween>

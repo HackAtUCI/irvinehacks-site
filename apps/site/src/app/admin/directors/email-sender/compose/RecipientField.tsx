@@ -33,6 +33,7 @@ interface RecipientFieldProps {
 	typedTo: Set<string>;
 	placeholder?: string;
 	trailing?: ReactNode;
+	autoFocus?: boolean;
 }
 
 type Editing = { index: number | "new"; style: CSSProperties } | null;
@@ -46,6 +47,7 @@ function RecipientField({
 	typedTo,
 	placeholder = "Type an email or add a group",
 	trailing,
+	autoFocus,
 }: RecipientFieldProps) {
 	const [text, setText] = useState("");
 	const [error, setError] = useState("");
@@ -83,7 +85,7 @@ function RecipientField({
 		setText(invalid.join(", "));
 		setError(
 			invalid.length
-				? `“${invalid[0]}” isn't a valid email address. Fix it or press Backspace to clear it.`
+				? `“${invalid[0]}” isn't a valid email address.`
 				: "",
 		);
 	};
@@ -225,6 +227,7 @@ function RecipientField({
 					</button>
 					<input
 						ref={inputRef}
+						autoFocus={autoFocus}
 						id={inputId}
 						className={styles.recipientInput}
 						type="text"
@@ -250,6 +253,7 @@ function RecipientField({
 								commit();
 							} else if (
 								event.key === "Backspace" &&
+								!event.repeat &&
 								text === "" &&
 								items.length > 0
 							) {

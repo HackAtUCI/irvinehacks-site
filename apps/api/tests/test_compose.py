@@ -122,8 +122,6 @@ def preview_payload(**overrides: object) -> dict[str, object]:
         "subject_html": "Hello",
         "body_html": PREVIEW_BODY,
         "recipients": {"to": [{"type": "role", "role": "Hacker"}]},
-        "sender": "IrvineHacks",
-        "reply_to": "team@irvinehacks.com",
     }
     payload.update(overrides)
     return payload

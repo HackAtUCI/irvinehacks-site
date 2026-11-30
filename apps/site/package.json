@@ -31,7 +31,6 @@
 		"date-fns-tz": "^2.0.0",
 		"dayjs": "^1.11.10",
 		"framer-motion": "^10.16.14",
-		"geist": "^1.9.2",
 		"html5-qrcode": "^2.3.8",
 		"lucide-react": "^0.292.0",
 		"next": "13.5.6",

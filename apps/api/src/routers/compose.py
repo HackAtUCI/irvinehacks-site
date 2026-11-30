@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from admin import email_rendering, recipient_resolver
 from auth.authorization import require_role
 from models.ApplicationData import Decision
-from models.email_compose import APPLICANT_ROLES, ComposeDraft, GroupSpec
+from models.email_compose import APPLICANT_ROLES, GroupSpec, RecipientSpec
 from models.user_record import Role, Status
 
 router = APIRouter(dependencies=[Depends(require_role({Role.DIRECTOR}))])
@@ -33,7 +33,10 @@ class FilterOptions(BaseModel):
     decisions: list[Decision]
 
 
-class PreviewRequest(ComposeDraft):
+class PreviewRequest(BaseModel):
+    subject_html: str
+    body_html: str
+    recipients: RecipientSpec
     preview_email: Optional[str] = None
 
 
@@ -96,13 +99,13 @@ async def preview_compose(draft: PreviewRequest) -> ComposePreview:
 
     people = resolved.personalized
     all_values = [email_rendering.person_values(p) for p in people]
-    blank_fields = {
-        field: count
-        for field in email_rendering.FIELD_LABELS
-        if field in used
-        for count in [sum(1 for values in all_values if not values[field])]
-        if count
-    }
+    blank_fields: dict[str, int] = {}
+    for field in email_rendering.FIELD_LABELS:
+        if field not in used:
+            continue
+        blanks = sum(1 for values in all_values if not values[field])
+        if blanks:
+            blank_fields[field] = blanks
 
     sample: Optional[RenderedEmail] = None
     if people:

@@ -62,7 +62,6 @@ function GroupMembersDialog({
 							Show {Math.min(PAGE, matches.length - shown)} more
 						</button>
 					)}
-					<span className={styles.spacer} />
 					<button
 						type="button"
 						className={styles.buttonSecondary}

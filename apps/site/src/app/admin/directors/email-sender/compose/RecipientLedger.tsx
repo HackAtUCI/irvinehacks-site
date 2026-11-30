@@ -76,7 +76,7 @@ function RecipientLedger({
 
 			{empty ? (
 				<p className={styles.emptyState}>
-					Add a group or an address to To and the count shows up here.
+					Add a group or an address to show count.
 				</p>
 			) : (
 				<>
@@ -120,9 +120,6 @@ function RecipientLedger({
 						<>
 							<hr className={styles.rule} />
 							<div className={styles.ledgerSection}>
-								<p className={styles.sectionLabel}>
-									Copies · one each, not personalized
-								</p>
 								{ledger.copies.map((row) => (
 									<div key={row.id} className={styles.ledgerRow}>
 										<div className={styles.ledgerRowText}>

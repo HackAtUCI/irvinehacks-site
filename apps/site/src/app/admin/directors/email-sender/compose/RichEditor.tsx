@@ -16,6 +16,7 @@ import {
 } from "@tiptap/react";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Fragment, Node as PMNode, Slice } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import {
 	Bold,
@@ -153,19 +154,21 @@ function RichEditor({
 					openBraceMenuRef.current();
 					return true;
 				},
-				handlePaste: singleLine
-					? (view, event) => {
-							const html = event.clipboardData?.getData("text/html") ?? "";
-							// Chips copied from another editor paste as chips.
-							if (html.includes("data-field")) return false;
-							const text = event.clipboardData?.getData("text/plain");
-							if (!text) return false;
-							view.dispatch(
-								view.state.tr.insertText(text.replace(/\s+/g, " ").trim()),
-							);
+				transformPasted: (slice, view) => {
+					if (!singleLine) return slice;
+					const parts: PMNode[] = [];
+					slice.content.descendants((node) => {
+						if (node.isTextblock) {
+							if (parts.length) parts.push(view.state.schema.text(" "));
 							return true;
-					  }
-					: undefined,
+						}
+						if (node.isText || node.type.name === FIELD_CHIP_NODE) {
+							parts.push(node.mark([]));
+						}
+						return !node.isInline;
+					});
+					return new Slice(Fragment.fromArray(parts), 0, 0);
+				},
 			},
 			onUpdate: ({ editor: current }) => {
 				const html = current.isEmpty ? "" : current.getHTML();

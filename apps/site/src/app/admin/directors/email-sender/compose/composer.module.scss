@@ -400,7 +400,7 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
 .recipientInput {
 	flex: 1;
-	min-width: 160px;
+	min-width: 120px;
 	height: 28px;
 	padding: 0;
 	border: 0;
@@ -488,8 +488,10 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
+	flex-shrink: 0;
 	height: 32px;
 	padding: 6px 8px 6px 10px;
+	white-space: nowrap;
 	border: 1px solid $field-line;
 	border-radius: 8px;
 	background: $field-tint;
@@ -761,13 +763,6 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	gap: 10px;
 }
 
-.sectionLabel {
-	font-size: 12px;
-	font-weight: 500;
-	line-height: 16px;
-	color: $text-muted;
-}
-
 .ledgerRow {
 	display: flex;
 	align-items: flex-start;
@@ -992,6 +987,10 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	min-height: 0;
 	padding: 16px 24px;
 	overflow-y: auto;
+	overscroll-behavior: contain;
+	> * {
+		flex-shrink: 0;
+	}
 }
 
 .dialogFooter {
@@ -1442,6 +1441,22 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	&#{&} {
 		padding: 24px 14px;
 		color: $text-muted;
+	}
+}
+
+@media (max-width: 480px) {
+	.recipientRow,
+	.subjectRow {
+		gap: 8px;
+		padding-inline: 14px;
+	}
+
+	.rowLabel {
+		width: 56px;
+	}
+
+	.toolbar {
+		padding-inline: 10px;
 	}
 }
 

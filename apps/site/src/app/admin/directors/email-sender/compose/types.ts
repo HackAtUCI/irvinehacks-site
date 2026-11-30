@@ -33,7 +33,7 @@ export function groupKey(group: GroupItem): string {
 				group.role,
 				[...group.statuses].sort(),
 				[...group.decisions].sort(),
-		  ])
+			])
 		: "not_applied";
 }
 
@@ -55,8 +55,6 @@ export type ComposeDraft = {
 	subject_html: string;
 	body_html: string;
 	recipients: RecipientSpec;
-	sender: string;
-	reply_to: string;
 	preview_email?: string;
 };
 export type RenderedEmail = { to: string; subject: string; html: string };

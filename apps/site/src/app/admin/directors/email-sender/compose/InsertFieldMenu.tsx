@@ -79,10 +79,7 @@ function InsertFieldMenu({ style, onSelect, onDismiss }: InsertFieldMenuProps) {
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => onSelect(field.key)}
 				>
-					<span className={styles.menuItemText}>
-						<span className={styles.menuItemName}>{field.label}</span>
-						<span className={styles.menuItemExample}>e.g. {field.example}</span>
-					</span>
+					<span className={styles.menuItemName}>{field.label}</span>
 					<span className={styles.menuItemKey}>{field.key}</span>
 				</div>
 			))}

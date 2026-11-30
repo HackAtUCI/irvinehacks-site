@@ -38,12 +38,12 @@ export function groupKey(group: GroupItem): string {
 }
 
 export const FIELDS = [
-	{ key: "first_name", label: "First name", example: "Peter" },
-	{ key: "last_name", label: "Last name", example: "Anteater" },
-	{ key: "email", label: "Email", example: "panteate@uci.edu" },
-	{ key: "role", label: "Role", example: "Hacker" },
-	{ key: "status", label: "Status", example: "Accepted" },
-	{ key: "decision", label: "Decision", example: "Accepted" },
+	{ key: "first_name", label: "First name" },
+	{ key: "last_name", label: "Last name" },
+	{ key: "email", label: "Email" },
+	{ key: "role", label: "Role" },
+	{ key: "status", label: "Status" },
+	{ key: "decision", label: "Decision" },
 ] as const;
 export type FieldKey = (typeof FIELDS)[number]["key"];
 
@@ -55,6 +55,7 @@ export type ComposeDraft = {
 	subject_html: string;
 	body_html: string;
 	recipients: RecipientSpec;
+	include_signature: boolean;
 	preview_email?: string;
 };
 export type RenderedEmail = { to: string; subject: string; html: string };

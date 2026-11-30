@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from admin import email_rendering, recipient_resolver
+from admin import email_rendering, email_signature, recipient_resolver
 from auth.authorization import require_role
 from models.ApplicationData import Decision
 from models.email_compose import APPLICANT_ROLES, GroupSpec, RecipientSpec
@@ -37,6 +37,7 @@ class PreviewRequest(BaseModel):
     subject_html: str
     body_html: str
     recipients: RecipientSpec
+    include_signature: bool = True
     preview_email: Optional[str] = None
 
 
@@ -93,6 +94,8 @@ async def preview_compose(draft: PreviewRequest) -> ComposePreview:
     resolved = await recipient_resolver.resolve_recipients(draft.recipients)
     subject_html = email_rendering.sanitize_html(draft.subject_html)
     body_html = email_rendering.sanitize_html(draft.body_html)
+    if draft.include_signature:
+        body_html += email_signature.signature_html()
     used = email_rendering.fields_used(subject_html) | email_rendering.fields_used(
         body_html
     )
@@ -129,3 +132,13 @@ async def preview_compose(draft: PreviewRequest) -> ComposePreview:
         blank_fields=blank_fields,
         sample=sample,
     )
+
+
+class Signature(BaseModel):
+    lines: list[str]
+
+
+@router.get("/signature")
+async def get_signature() -> Signature:
+    """The current hackathon's sign-off, appended to composed emails."""
+    return Signature(lines=email_signature.signature_lines())

@@ -4,7 +4,9 @@ from fastapi import FastAPI
 
 from auth.user_identity import NativeUser, UserTestClient
 from models.user_record import Role
+from admin import email_signature
 from routers import compose
+from utils.hackathon_context import HackathonName, hackathon_name_ctx
 
 USER_REVIEWER = NativeUser(
     ucinetid="alicia",
@@ -187,3 +189,38 @@ def test_preview_no_recipients(
     assert data["total"] == 0
     assert data["sample"] is None
     assert data["blank_fields"] == {}
+
+
+@patch("services.mongodb_handler.retrieve", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_preview_appends_signature_unless_turned_off(
+    mock_retrieve_one: AsyncMock, mock_retrieve: AsyncMock
+) -> None:
+    mock_retrieve_one.return_value = DIRECTOR_IDENTITY
+    mock_retrieve.return_value = [{"_id": "edu.uci.petr", "first_name": "Peter"}]
+
+    html = director_client.post("/preview", json=preview_payload()).json()["sample"][
+        "html"
+    ]
+    assert html.endswith(email_signature.signature_html())
+
+    res = director_client.post(
+        "/preview", json=preview_payload(include_signature=False)
+    )
+    assert email_signature.signature_html() not in res.json()["sample"]["html"]
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_signature_follows_hackathon(mock_retrieve_one: AsyncMock) -> None:
+    mock_retrieve_one.return_value = DIRECTOR_IDENTITY
+
+    res = director_client.get("/signature")
+    irvine = email_signature.SIGNATURES[HackathonName.IRVINEHACKS]
+    assert res.json() == {"lines": irvine}
+
+    token = hackathon_name_ctx.set(HackathonName.ZOTHACKS)
+    try:
+        zot = email_signature.SIGNATURES[HackathonName.ZOTHACKS]
+        assert email_signature.signature_lines() == zot
+    finally:
+        hackathon_name_ctx.reset(token)

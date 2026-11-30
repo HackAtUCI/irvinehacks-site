@@ -101,6 +101,20 @@ function buildExtensions(singleLine: boolean, placeholder: string): Extensions {
 	];
 }
 
+// Google docs <br> fix
+function cleanPastedHtml(html: string): string {
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	doc.querySelectorAll("br").forEach((br) => {
+		if (!br.parentElement?.closest("p, li, h1, h2, h3, h4, h5, h6, blockquote")) {
+			br.remove();
+		}
+	});
+	doc.querySelectorAll("p").forEach((p) => {
+		if (!p.textContent?.trim() && !p.querySelector("[data-field]")) p.remove();
+	});
+	return doc.body.innerHTML;
+}
+
 function normalizeHref(raw: string): string {
 	const href = raw.trim();
 	if (/^(https?:|mailto:)/i.test(href)) return href;
@@ -154,6 +168,7 @@ function RichEditor({
 					openBraceMenuRef.current();
 					return true;
 				},
+				transformPastedHTML: cleanPastedHtml,
 				transformPasted: (slice, view) => {
 					if (!singleLine) return slice;
 					const parts: PMNode[] = [];

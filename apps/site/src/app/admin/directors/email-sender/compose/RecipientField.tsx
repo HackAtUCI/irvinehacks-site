@@ -31,7 +31,6 @@ interface RecipientFieldProps {
 	previews: Record<string, GroupPreview>;
 	onPreviewLoaded: (key: string, preview: GroupPreview) => void;
 	typedTo: Set<string>;
-	placeholder?: string;
 	trailing?: ReactNode;
 	autoFocus?: boolean;
 }
@@ -45,7 +44,6 @@ function RecipientField({
 	previews,
 	onPreviewLoaded,
 	typedTo,
-	placeholder = "Type an email or add a group",
 	trailing,
 	autoFocus,
 }: RecipientFieldProps) {
@@ -216,15 +214,6 @@ function RecipientField({
 							</span>
 						);
 					})}
-					<button
-						type="button"
-						className={styles.addGroup}
-						aria-haspopup="dialog"
-						onClick={(event) => openEditor("new", event.currentTarget)}
-					>
-						<Plus size={14} aria-hidden />
-						Group
-					</button>
 					<input
 						ref={inputRef}
 						autoFocus={autoFocus}
@@ -235,7 +224,6 @@ function RecipientField({
 						autoComplete="off"
 						spellCheck={false}
 						value={text}
-						placeholder={items.length === 0 ? placeholder : ""}
 						aria-invalid={!!error}
 						aria-describedby={error ? errorId : undefined}
 						onChange={(event) => {
@@ -270,7 +258,18 @@ function RecipientField({
 					</p>
 				)}
 			</div>
-			{trailing}
+			<div className={styles.rowActions}>
+				<button
+					type="button"
+					className={styles.addGroup}
+					aria-haspopup="dialog"
+					onClick={(event) => openEditor("new", event.currentTarget)}
+				>
+					<Plus size={14} aria-hidden />
+					Group
+				</button>
+				{trailing}
+			</div>
 			{editing && (
 				<GroupBuilderPopover
 					key={editing.index}

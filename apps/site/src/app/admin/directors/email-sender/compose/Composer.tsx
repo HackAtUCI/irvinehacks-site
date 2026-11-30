@@ -17,6 +17,7 @@ import {
 	normalizeEmail,
 } from "./types";
 import useComposePreview from "./useComposePreview";
+import useSignature from "./useSignature";
 
 type Field = keyof RecipientSpec;
 
@@ -32,6 +33,8 @@ function Composer() {
 	const [bodyHtml, setBodyHtml] = useState("");
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const [previewEmail, setPreviewEmail] = useState<string | null>(null);
+	const [includeSignature, setIncludeSignature] = useState(true);
+	const signature = useSignature();
 
 	const setField = (field: Field) => (items: RecipientItem[]) =>
 		setSpec((prev) => ({ ...prev, [field]: items }));
@@ -56,9 +59,10 @@ function Composer() {
 			subject_html: subjectHtml,
 			body_html: bodyHtml,
 			recipients: spec,
+			include_signature: includeSignature,
 			preview_email: previewEmail ?? undefined,
 		}),
-		[subjectHtml, bodyHtml, spec, previewEmail],
+		[subjectHtml, bodyHtml, spec, includeSignature, previewEmail],
 	);
 
 	const { preview, pending, error, retry } = useComposePreview(draft);
@@ -110,7 +114,6 @@ function Composer() {
 							previews={previews}
 							onPreviewLoaded={onPreviewLoaded}
 							typedTo={typedTo}
-							placeholder="Type an email or add a group"
 							trailing={
 								!showCcBcc && (
 									<button
@@ -135,7 +138,6 @@ function Composer() {
 									previews={previews}
 									onPreviewLoaded={onPreviewLoaded}
 									typedTo={typedTo}
-									placeholder="Add Cc recipients"
 								/>
 								<RecipientField
 									label="Bcc"
@@ -144,7 +146,6 @@ function Composer() {
 									previews={previews}
 									onPreviewLoaded={onPreviewLoaded}
 									typedTo={typedTo}
-									placeholder="Add Bcc recipients"
 								/>
 							</div>
 						)}
@@ -158,7 +159,6 @@ function Composer() {
 									onChange={setSubjectHtml}
 									singleLine
 									ariaLabel="Subject"
-									placeholder="Add a subject"
 									onFocusEditor={rememberEditor}
 								/>
 							</div>
@@ -168,10 +168,24 @@ function Composer() {
 								value={bodyHtml}
 								onChange={setBodyHtml}
 								ariaLabel="Email body"
-								placeholder="Write your email here… type { to insert a field"
 								onFocusEditor={rememberEditor}
 								getInsertTarget={() => lastEditor.current}
 							/>
+						</div>
+						<div className={styles.signatureRow}>
+							{includeSignature && signature.length > 0 && (
+								<p className={styles.signatureText} aria-label="Signature">
+									{signature.join("\n")}
+								</p>
+							)}
+							<label className={styles.checkboxLabel}>
+								<input
+									type="checkbox"
+									checked={includeSignature}
+									onChange={(event) => setIncludeSignature(event.target.checked)}
+								/>
+								Include signature
+							</label>
 						</div>
 						<div className={styles.footer}>
 							<div className={styles.footerActions}>
@@ -190,8 +204,11 @@ function Composer() {
 								<button
 									type="button"
 									className={styles.buttonSecondary}
-									onClick={() => setPreviewOpen(true)}
-									disabled={totals.total === 0}
+									aria-disabled={totals.total === 0}
+									title={
+										totals.total === 0 ? "Add recipient to see preview" : undefined
+									}
+									onClick={() => totals.total > 0 && setPreviewOpen(true)}
 								>
 									Preview as recipient
 								</button>

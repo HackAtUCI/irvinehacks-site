@@ -42,13 +42,13 @@ export const teamMembers = {
 			image: "/team/reneem.webp",
 			linkedInUrl: "https://www.linkedin.com/in/reneem-saadeh/",
 		},
-		{       
+		{
 			name: "Abhinav Varahala",
 			position: "Corporate Intern",
 			image: "/team/abhinav.webp",
 			linkedInUrl: "http://www.linkedin.com/in/abhinav-varahala/",
 		},
-		{       
+		{
 			name: "Amrit Ilindra",
 			position: "Corporate Intern",
 			image: "/team/amrit.webp",
@@ -60,7 +60,7 @@ export const teamMembers = {
 			image: "/team/bryan.webp",
 			linkedInUrl: "http://www.linkedin.com/in/bryanfong07/",
 		},
-		{       
+		{
 			name: "Prakruthi Praveen",
 			position: "Corporate Intern",
 			image: "/team/prakruthi.webp",
@@ -192,7 +192,6 @@ export const teamMembers = {
 			image: "/team/shruthi.webp",
 			linkedInUrl: "https://www.linkedin.com/in/shrugubbala/",
 		},
-
 	],
 
 	Design: [

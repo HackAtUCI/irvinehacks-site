@@ -52,11 +52,46 @@ const NAV_WIDTH = 434;
 const NAV_STAGE_HEIGHT = 347;
 
 const COMMITTEE_TABS: TabConfig[] = [
-	{ name: "Logistics", untornStub: stubLog, tornStub: tornLog, left: 35, top: 134, width: 58 },
-	{ name: "Corporate", untornStub: stubCorp, tornStub: tornCorp, left: 108, top: 144, width: 65 },
-	{ name: "Marketing", untornStub: stubMark, tornStub: tornMark, left: 207, top: 146, width: 48 },
-	{ name: "Design", untornStub: stubDes, tornStub: tornDes, left: 284, top: 151, width: 58 },
-	{ name: "Tech", untornStub: stubTech, tornStub: tornTech, left: 371, top: 158, width: 48 },
+	{
+		name: "Logistics",
+		untornStub: stubLog,
+		tornStub: tornLog,
+		left: 35,
+		top: 134,
+		width: 58,
+	},
+	{
+		name: "Corporate",
+		untornStub: stubCorp,
+		tornStub: tornCorp,
+		left: 108,
+		top: 144,
+		width: 65,
+	},
+	{
+		name: "Marketing",
+		untornStub: stubMark,
+		tornStub: tornMark,
+		left: 207,
+		top: 146,
+		width: 48,
+	},
+	{
+		name: "Design",
+		untornStub: stubDes,
+		tornStub: tornDes,
+		left: 284,
+		top: 151,
+		width: 58,
+	},
+	{
+		name: "Tech",
+		untornStub: stubTech,
+		tornStub: tornTech,
+		left: 371,
+		top: 158,
+		width: 48,
+	},
 ];
 
 const TORN_EDGES = [
@@ -95,11 +130,18 @@ const TORN_EDGES = [
 ];
 
 export default function TeamSection() {
-	const [selectedCommittee, setSelectedCommittee] = useState<Committee>("Logistics");
+	const [selectedCommittee, setSelectedCommittee] =
+		useState<Committee>("Logistics");
 	const members: TeamMember[] = teamMembers[selectedCommittee];
-	const directors = members.filter((member) => member.position.includes("Director"));
-	const organizers = members.filter((member) => member.position.includes("Organizer"));
-	const interns = members.filter((member) => member.position.includes("Intern"));
+	const directors = members.filter((member) =>
+		member.position.includes("Director"),
+	);
+	const organizers = members.filter((member) =>
+		member.position.includes("Organizer"),
+	);
+	const interns = members.filter((member) =>
+		member.position.includes("Intern"),
+	);
 
 	return (
 		<section className="relative w-full overflow-hidden bg-cream">
@@ -109,7 +151,7 @@ export default function TeamSection() {
 				<div className="mt-1.5 h-[11px] w-full bg-stripe-green lg:mt-[9px] lg:h-[18px]" />
 			</div>
 
-            <div className="mx-auto flex w-full max-w-[960px] flex-col items-center px-4 py-14 sm:px-8 lg:py-20">
+			<div className="mx-auto flex w-full max-w-[960px] flex-col items-center px-4 py-14 sm:px-8 lg:py-20">
 				<div className="mb-10 rounded-[8px] bg-ink px-10 py-3.5 shadow-md sm:px-12 sm:py-4">
 					<span className="font-nunito text-[22px] font-bold tracking-[0.25em] text-white sm:text-[28px]">
 						STAFF ONLY
@@ -118,19 +160,17 @@ export default function TeamSection() {
 
 				<div
 					className="isolate relative w-full border-[12px] border-[#3c2e2d] bg-[#ad9a8c] bg-repeat px-4 pb-6 pt-6 shadow-xl sm:px-10"
-                    style={{
-                        minHeight: "min(1600px, 166vw)",
-                        backgroundImage: `url(${corkboard.src})`,
-                    }}
+					style={{
+						minHeight: "min(1600px, 166vw)",
+						backgroundImage: `url(${corkboard.src})`,
+					}}
 				>
-
-
-                    <Image
-                        src={petrSoda}
-                        alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-2 -top-[200px] z-30 h-auto w-[195px] sm:-right-20 sm:-top-[245px] sm:w-[400px]"
-                    />
+					<Image
+						src={petrSoda}
+						alt=""
+						aria-hidden="true"
+						className="pointer-events-none absolute -right-2 -top-[200px] z-30 h-auto w-[195px] sm:-right-20 sm:-top-[245px] sm:w-[400px]"
+					/>
 					<div
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-0 z-0 opacity-30 mix-blend-overlay"
@@ -224,7 +264,10 @@ export default function TeamSection() {
 										}`}
 										style={{
 											left: `${(tab.left / NAV_WIDTH) * 100}%`,
-											top: `${((tab.top + (isSelected ? 30 : 0)) / NAV_STAGE_HEIGHT) * 100}%`,
+											top: `${
+												((tab.top + (isSelected ? 30 : 0)) / NAV_STAGE_HEIGHT) *
+												100
+											}%`,
 											width: `${(tab.width / NAV_WIDTH) * 100}%`,
 										}}
 									>
@@ -299,7 +342,10 @@ function DirectorBadge({
 	rotation: number;
 }) {
 	return (
-		<div className="relative w-[216px]" style={{ transform: `rotate(${rotation}deg)` }}>
+		<div
+			className="relative w-[216px]"
+			style={{ transform: `rotate(${rotation}deg)` }}
+		>
 			<Image
 				src={loophole}
 				alt=""

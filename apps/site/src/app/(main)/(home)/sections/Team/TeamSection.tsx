@@ -117,8 +117,11 @@ export default function TeamSection() {
 				</div>
 
 				<div
-					className="isolate relative w-full border-[12px] border-[#3c2e2d] bg-[#ad9a8c] px-4 pb-6 pt-6 shadow-xl sm:px-10"
-					style={{ minHeight: "min(1600px, 166vw)" }}
+					className="isolate relative w-full border-[12px] border-[#3c2e2d] bg-[#ad9a8c] bg-repeat px-4 pb-6 pt-6 shadow-xl sm:px-10"
+                    style={{
+                        minHeight: "min(1600px, 166vw)",
+                        backgroundImage: `url(${corkboard.src})`,
+                    }}
 				>
 
 

@@ -20,6 +20,8 @@ import ApplicantStatus from "@/app/admin/applicants/components/ApplicantStatus";
 import { createLabelFunction } from "@/lib/admin/createLabelFunction";
 import NotificationContext from "@/lib/admin/NotificationContext";
 import useHackerApplicants from "@/lib/admin/useHackerApplicants";
+import UserContext from "@/lib/admin/UserContext";
+import { isDirector } from "@/lib/admin/authorization";
 import { Decision } from "@/lib/userRecord";
 import ExcludeUIDsModal from "./ExcludeUIDsModal";
 import ApplicantNameLink from "./components/ApplicantNameLink";
@@ -135,6 +137,7 @@ const DEFAULT_SORTING = {
 };
 
 function Scores() {
+	const { roles } = useContext(UserContext);
 	const { setNotifications } = useContext(NotificationContext);
 	const { applicantList, loading, refetch } = useHackerApplicants();
 
@@ -211,24 +214,27 @@ function Scores() {
 	return (
 		<SpaceBetween size="l">
 			<Header variant="h1">Scores</Header>
-			<Container header={<Header variant="h2">Decision</Header>}>
-				<SpaceBetween size="m">
-					<DecisionCountInputs
-						onSuccess={(message) => {
-							showNotification("success", message);
-							refetch();
-						}}
-						onError={(message) => showNotification("error", message)}
-					/>
-					<Box color="text-body-secondary">
-						Ranks reviewed hackers by normalized score. Re-apply after
-						normalizing scores to see updated ranks.
-					</Box>
-					<Box color="text-body-secondary">
-						{decisionTally.accepted} accepted · {decisionTally.waitlisted} waitlisted · {decisionTally.rejected} rejected
-					</Box>
-				</SpaceBetween>
-			</Container>
+			{isDirector(roles) && (
+				<Container header={<Header variant="h2">Decision</Header>}>
+					<SpaceBetween size="m">
+						<DecisionCountInputs
+							onSuccess={(message) => {
+								showNotification("success", message);
+								refetch();
+							}}
+							onError={(message) => showNotification("error", message)}
+						/>
+						<Box color="text-body-secondary">
+							Ranks reviewed hackers by normalized score. Re-apply after
+							normalizing scores to see updated ranks.
+						</Box>
+						<Box color="text-body-secondary">
+							{decisionTally.accepted} accepted · {decisionTally.waitlisted}{" "}
+							waitlisted · {decisionTally.rejected} rejected
+						</Box>
+					</SpaceBetween>
+				</Container>
+			)}
 			<Table
 				{...collectionProps}
 				loading={loading}

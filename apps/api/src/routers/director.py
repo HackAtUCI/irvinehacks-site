@@ -408,7 +408,7 @@ async def _assign_hacker_decisions(
     counts: Counter[Decision] = Counter()
     for record in records:
         decision = record.get("decision")
-        if decision not in RELEASE_DECISIONS:
+        if not isinstance(decision, Decision) or decision not in RELEASE_DECISIONS:
             continue
         counts[decision] += 1
         operations.append(
@@ -550,14 +550,7 @@ async def release_hacker_decisions() -> ReleaseDecisionResponse:
             "status": {"$in": [Status.REVIEWED, *RELEASE_STATUSES]},
             "decision_email_sent_at": {"$exists": False},
         },
-        [
-            "_id",
-            "application_data",
-            "first_name",
-            "decision",
-            "status",
-            "auto_decision_reason",
-        ],
+        ["_id", "first_name", "decision", "application_data.email"],
     )
 
     return await _process_hacker_release_batch(records)

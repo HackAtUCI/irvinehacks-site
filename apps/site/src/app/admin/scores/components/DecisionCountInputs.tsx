@@ -30,12 +30,8 @@ function DecisionCountInputs({ onSuccess, onError }: DecisionCountInputsProps) {
 	const [submitting, setSubmitting] = useState(false);
 
 	// Show the saved value until the user types something
-	const accept =
-		acceptInput ??
-		(counts?.accept_count != null ? String(counts.accept_count) : "");
-	const waitlist =
-		waitlistInput ??
-		(counts?.waitlist_count != null ? String(counts.waitlist_count) : "");
+	const accept = acceptInput ?? String(counts?.accept_count ?? "");
+	const waitlist = waitlistInput ?? String(counts?.waitlist_count ?? "");
 	const canSubmit = isValidCount(accept) && isValidCount(waitlist);
 
 	async function submit() {

@@ -46,15 +46,16 @@ export default function SponsorsShelf() {
 				Sponsors
 			</h2>
 
-			<div className="relative mx-auto w-[calc(690*var(--u))] md:w-[calc(1440*var(--u))] md:pb-[calc(217*var(--u))]">
+			{/* Top space is padding (not the unit's margin) so it can't collapse out of
+			    this wrapper, which the mascot and flier are positioned against on md+ */}
+			<div
+				className="relative mx-auto w-[calc(690*var(--u))] md:w-[calc(1440*var(--u))] md:pb-[calc(217*var(--u))]"
+				style={{ paddingTop: u(TOP_SPACE) }}
+			>
 				{/* Shelf unit */}
 				<div
 					className="relative md:ml-[calc(374*var(--u))]"
-					style={{
-						width: u(UNIT_W),
-						height: u(UNIT_H),
-						marginTop: u(TOP_SPACE),
-					}}
+					style={{ width: u(UNIT_W), height: u(UNIT_H) }}
 				>
 					{/* Faded shelves to the left and right, and the floor (desktop only) */}
 					<Image
@@ -136,7 +137,7 @@ export default function SponsorsShelf() {
 						aria-hidden="true"
 						sizes="335px"
 						className="pointer-events-none absolute z-20 h-auto max-w-none"
-						style={{ left: u(1.84), top: u(-111.29), width: u(335) }}
+						style={{ left: u(1.84), top: u(-118.66), width: u(335) }}
 					/>
 					<Image
 						src={flareLarge}
@@ -144,7 +145,7 @@ export default function SponsorsShelf() {
 						aria-hidden="true"
 						sizes="47px"
 						className="pointer-events-none absolute z-20 h-auto max-w-none -translate-x-1/2 -translate-y-1/2"
-						style={{ left: u(400.3), top: u(-77.6), width: u(47) }}
+						style={{ left: u(366.78), top: u(-79.63), width: u(46.81) }}
 					/>
 					<Image
 						src={flareSmall}
@@ -152,7 +153,7 @@ export default function SponsorsShelf() {
 						aria-hidden="true"
 						sizes="61px"
 						className="pointer-events-none absolute z-20 h-auto max-w-none -translate-x-1/2 -translate-y-1/2"
-						style={{ left: u(438.97), top: u(-15.53), width: u(60.67) }}
+						style={{ left: u(378.67), top: u(-45.79), width: u(60.45) }}
 					/>
 				</div>
 
@@ -165,7 +166,7 @@ export default function SponsorsShelf() {
 						className="z-20 h-auto max-w-none shrink-0 [--u:0.36px] md:absolute md:left-[calc(50*var(--u))] md:top-[calc(1018*var(--u))] md:[--u:inherit]"
 						style={{ width: u(376) }}
 					/>
-					<SponsorFlier className="z-20 [--u:0.72px] md:absolute md:left-[calc(962*var(--u))] md:top-[calc(767.42*var(--u))] md:[--u:inherit]" />
+					<SponsorFlier className="z-20 [--u:0.72px] md:absolute md:left-[calc(962*var(--u))] md:top-[calc(737*var(--u))] md:[--u:inherit]" />
 				</div>
 			</div>
 		</section>

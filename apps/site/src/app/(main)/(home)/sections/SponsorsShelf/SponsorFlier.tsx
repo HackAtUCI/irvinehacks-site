@@ -13,9 +13,9 @@ import starBottom from "@/assets/sponsors/flier/star-bottom.svg";
 
 const EMAIL = "hack@uci.edu";
 
-/** Paper size in Figma px; the paper is rotated -6.6° inside a 251×268 box */
-const PAPER_W = 224.4;
-const PAPER_H = 244.4;
+/** Paper size in Figma px; the paper is rotated -7.95° inside a 251×268 box */
+const PAPER_W = 220;
+const PAPER_H = 240;
 
 /** Decorations: center point on the paper, width, rotation (all from Figma) */
 const DECORATIONS: {
@@ -27,7 +27,7 @@ const DECORATIONS: {
 }[] = [
 	{ src: squiggleTop, cx: 30.61, cy: 27.3, w: 24.96, rotate: -10.93 },
 	{ src: squiggleBottom, cx: 83.69, cy: 213.25, w: 24.96, rotate: -138.77 },
-	{ src: heart, cx: 144.99, cy: 209.97, w: 11.31, rotate: -18.79 },
+	{ src: heart, cx: 142.14, cy: 206.19, w: 11.31, rotate: -18.79 },
 	{ src: dot, cx: 62.25, cy: 31.49, w: 6, rotate: 7.95 },
 	{ src: dot, cx: 199.88, cy: 173.89, w: 6, rotate: 7.95 },
 	{ src: dot, cx: 37.64, cy: 207.79, w: 6, rotate: 7.95 },
@@ -51,7 +51,7 @@ export default function SponsorFlier({
 			style={{ width: u(251.07), height: u(268.11) }}
 		>
 			<div
-				className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-[6.6deg] bg-coupon-bg text-center text-flier-ink shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)]"
+				className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-[7.95deg] bg-coupon-bg text-center text-flier-ink shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)]"
 				style={{ width: u(PAPER_W), height: u(PAPER_H) }}
 			>
 				{DECORATIONS.map(({ src, cx, cy, w, rotate }) => (
@@ -79,14 +79,24 @@ export default function SponsorFlier({
 				</span>
 
 				<p
-					className="absolute left-1/2 m-0 -translate-x-1/2 font-handwritten leading-normal"
-					style={{ top: u(50.58), width: u(188), fontSize: u(40) }}
+					className="absolute m-0 -translate-x-1/2 font-handwritten leading-normal"
+					style={{
+						left: u(112.18),
+						top: u(50.58),
+						width: u(188),
+						fontSize: u(40),
+					}}
 				>
 					Sponsor Us!
 				</p>
 				<p
-					className="absolute left-1/2 m-0 -translate-x-1/2 font-handwritten leading-normal"
-					style={{ top: u(107), width: u(188), fontSize: u(24) }}
+					className="absolute m-0 -translate-x-1/2 font-handwritten leading-normal"
+					style={{
+						left: u(111.37),
+						top: u(107),
+						width: u(188),
+						fontSize: u(24),
+					}}
 				>
 					Email us at{" "}
 					<a
@@ -117,7 +127,7 @@ export default function SponsorFlier({
 				aria-hidden="true"
 				sizes="44px"
 				className="pointer-events-none absolute h-auto max-w-none -translate-x-1/2 -translate-y-1/2"
-				style={{ left: u(120.45), top: u(-18.3), width: u(44) }}
+				style={{ left: u(99.04), top: u(12.1), width: u(44) }}
 			/>
 		</div>
 	);

@@ -730,6 +730,7 @@ def test_hacker_applicants_returns_correct_applicants(
             "first_name": "sydnee",
             "last_name": "unknown",
             "status": "REVIEWED",
+            "decision": "ACCEPTED",
             "application_data": {
                 "school": "Hamburger University",
                 "submission_time": datetime(2023, 1, 12, 9, 0, 0),
@@ -802,12 +803,9 @@ def test_hacker_applicants_returns_correct_applicants(
         },
     ]
 
-    returned_thresholds: dict[str, object] = {"accept": 12, "waitlist": 5}
-
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -832,6 +830,7 @@ def test_hacker_applicants_allows_zothacks_hacker_without_resume(
             "first_name": "Peter",
             "last_name": "Anteater",
             "status": "PENDING_REVIEW",
+            "decision": "ACCEPTED",
             "roles": ["Applicant", "Hacker"],
             "application_data": {
                 "school_year": "2nd Year",
@@ -844,12 +843,10 @@ def test_hacker_applicants_allows_zothacks_hacker_without_resume(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 12, "waitlist": 5}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -874,6 +871,7 @@ def test_hacker_applicants_allows_zothacks_hacker_review_breakdown(
             "first_name": "Peter",
             "last_name": "Anteater",
             "status": "PENDING_REVIEW",
+            "decision": "ACCEPTED",
             "roles": ["Applicant", "Hacker"],
             "application_data": {
                 "school_year": "2nd Year",
@@ -898,12 +896,10 @@ def test_hacker_applicants_allows_zothacks_hacker_review_breakdown(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 60, "waitlist": 40}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -928,6 +924,7 @@ def test_hacker_applicants_marks_global_resume_overqualified_rejected(
             "first_name": "no",
             "last_name": "no",
             "status": "REVIEWED",
+            "decision": "REJECTED",
             "roles": ["Applicant", "Hacker"],
             "application_data": {
                 "school_year": "1st Year",
@@ -946,12 +943,10 @@ def test_hacker_applicants_marks_global_resume_overqualified_rejected(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 60, "waitlist": 40}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -1002,12 +997,10 @@ def test_hacker_applicants_redacts_identity_for_reviewers(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 12, "waitlist": 5}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         HACKER_REVIEWER_IDENTITY,
-        returned_thresholds,
         HACKER_REVIEWER_IDENTITY,
         HACKER_REVIEWER_IDENTITY,
     ]
@@ -2151,3 +2144,68 @@ def test_non_organizer_cannot_export_applicants(
 
     assert res.status_code == 403
     mock_mongodb_handler_retrieve.assert_not_awaited()
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+@patch("services.mongodb_handler.retrieve", autospec=True)
+def test_hacker_applicants_have_no_decision_until_decisions_are_applied(
+    mock_mongodb_handler_retrieve: AsyncMock,
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve.return_value = [
+        {
+            "_id": "edu.uci.sydnee",
+            "first_name": "sydnee",
+            "last_name": "unknown",
+            "status": "REVIEWED",
+            "roles": ["Applicant", "Hacker"],
+            "application_data": {
+                "school": "Hamburger University",
+                "submission_time": datetime(2023, 1, 12, 9, 0, 0),
+                "email": "sydnee@uci.edu",
+                "reviews": [],
+                "review_breakdown": {},
+            },
+        }
+    ]
+    mock_mongodb_handler_retrieve_one.side_effect = [
+        DIRECTOR_IDENTITY,
+        DIRECTOR_IDENTITY,
+    ]
+
+    res = director_client.get("/applicants/hackers")
+
+    assert res.status_code == 200
+    assert res.json()[0]["decision"] is None
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_get_decision_counts_returns_saved_counts(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.side_effect = [
+        DIRECTOR_IDENTITY,
+        {"accept_count": 400, "waitlist_count": 150},
+    ]
+
+    res = director_client.get("/get-decision-counts")
+
+    assert res.status_code == 200
+    assert res.json() == {"accept_count": 400, "waitlist_count": 150}
+    mock_mongodb_handler_retrieve_one.assert_awaited_with(
+        Collection.SETTINGS,
+        {"_id": admin.DECISION_COUNTS_SETTINGS_ID},
+        ["accept_count", "waitlist_count"],
+    )
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_get_decision_counts_is_empty_before_first_apply(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.side_effect = [DIRECTOR_IDENTITY, None]
+
+    res = director_client.get("/get-decision-counts")
+
+    assert res.status_code == 200
+    assert res.json() == {"accept_count": None, "waitlist_count": None}

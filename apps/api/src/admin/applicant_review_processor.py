@@ -57,8 +57,8 @@ def include_hacker_app_fields(applicant_record: dict[str, Any]) -> None:
 
 
 def include_hacker_app_fields_with_global_and_breakdown(
-        applicant_record: dict[str, Any]
-    ) -> None:
+    applicant_record: dict[str, Any]
+) -> None:
     """For applicant summary where global and breakdown scores are used"""
     _apply_auto_decision_if_any(applicant_record)
     _include_reviewers(applicant_record)
@@ -182,9 +182,7 @@ def _get_avg_normalized_score(application_data: dict[str, Any]) -> Optional[floa
         return None
 
     scores = [
-        score
-        for score in normalized_scores.values()
-        if isinstance(score, (int, float))
+        score for score in normalized_scores.values() if isinstance(score, (int, float))
     ]
     if not scores:
         return None
@@ -224,7 +222,7 @@ def assign_hacker_decisions_by_rank(
             continue
         ranked.append((score, record))
 
-    # Highest score first; _id breaks ties 
+    # Highest score first; _id breaks ties
     ranked.sort(key=lambda pair: (-pair[0], pair[1]["_id"]))
 
     for position, (_, record) in enumerate(ranked):

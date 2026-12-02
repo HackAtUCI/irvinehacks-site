@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { PointerEvent } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import Image from "next/image";
+import { motion, useMotionValue, useSpring, useTransform, useAnimationControls } from "framer-motion";import Image from "next/image";
 import type { StaticImageData } from "next/image";
 import { teamMembers } from "@/lib/data/team";
 
@@ -167,6 +166,92 @@ function useRepel(maxDistance: number, stiffness: number) {
 	return { x, y, onPointerMove, onPointerLeave };
 }
 
+function CommitteeTab({
+	tab,
+	isSelected,
+	onSelect,
+}: {
+	tab: TabConfig;
+	isSelected: boolean;
+	onSelect: (name: Committee) => void;
+}) {
+	const controls = useAnimationControls();
+	const dragY = useMotionValue(0);
+
+	// Slight tug tilt while pulling down, returning to 0deg
+	const rotate = useTransform(dragY, [0, 12, 24, 36], [0, -3.5, 0, 3.5]);
+
+	useEffect(() => {
+		if (isSelected) {
+			controls.start({
+				y: 24,
+				rotate: [0, -4, 0],
+				transition: {
+					y: { type: "spring", stiffness: 280, damping: 28 },
+					rotate: { duration: 0.35, times: [0, 0.5, 1], ease: "easeOut" },
+				},
+			});
+		} else {
+			controls.start({
+				y: 0,
+				rotate: 0,
+				transition: { type: "spring", stiffness: 300, damping: 30 },
+			});
+		}
+	}, [controls, isSelected]);
+
+	return (
+		<motion.button
+			type="button"
+			aria-label={`Show ${tab.name} team`}
+			aria-pressed={isSelected}
+			className={`group absolute flex items-center justify-center p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-blue ${
+				isSelected ? "z-30" : "z-0"
+			}`}
+			style={{
+				left: `${(tab.left / NAV_WIDTH) * 100}%`,
+				top: `${(tab.top / NAV_STAGE_HEIGHT) * 100}%`,
+				width: `${(tab.width / NAV_WIDTH) * 100}%`,
+				y: dragY,
+				rotate,
+				transformOrigin: "top center",
+			}}
+			animate={controls}
+			onTap={() => onSelect(tab.name)}
+			onDragEnd={(_, info) => {
+				const pulledFarEnough = info.offset.y > 20;
+				if (pulledFarEnough) onSelect(tab.name);
+
+				controls.start({
+					y: pulledFarEnough || isSelected ? 24 : 0,
+					rotate: 0,
+					transition: { type: "spring", stiffness: 320, damping: 28 },
+				});
+			}}
+			drag="y"
+			dragConstraints={{ top: 0, bottom: isSelected ? 26 : 16 }}
+			dragElastic={0.03}
+			dragMomentum={false}
+		>
+			<Image
+				src={isSelected ? tab.tornStub : tab.untornStub}
+				alt=""
+				aria-hidden="true"
+				className="pointer-events-none block h-auto w-full"
+			/>
+			<span
+				className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap font-nunito text-[14px] text-ink xs:text-[16px] sm:text-[18px] lg:text-[20px] ${
+					isSelected
+						? "font-bold"
+						: "font-normal group-hover:font-bold group-focus-visible:font-bold"
+				}`}
+			>
+				{tab.name}
+			</span>
+		</motion.button>
+	);
+}
+
 export default function TeamSection() {
 	const [selectedCommittee, setSelectedCommittee] =
 		useState<Committee>("Logistics");
@@ -221,7 +306,7 @@ export default function TeamSection() {
 					/>
 					<div
 						aria-hidden="true"
-						className="pointer-events-none absolute left-0 top-0 z-20 h-[600px] w-full"
+						className="pointer-events-none absolute left-0 top-0 z-20 hidden h-[600px] w-full md:block"
 					>
 						<Image
 							src={orange}
@@ -285,45 +370,15 @@ export default function TeamSection() {
 								className="pointer-events-none absolute left-[88.6%] top-0 z-30 h-auto w-[7.8%]"
 							/>
 
-							{COMMITTEE_TABS.map((tab) => {
-								const isSelected = selectedCommittee === tab.name;
+							{COMMITTEE_TABS.map((tab) => (
+								<CommitteeTab
+									key={tab.name}
+									tab={tab}
+									isSelected={selectedCommittee === tab.name}
+									onSelect={setSelectedCommittee}
+								/>
+							))}
 
-								return (
-									<button
-										key={tab.name}
-										type="button"
-										aria-label={`Show ${tab.name} team`}
-										aria-pressed={isSelected}
-										onClick={() => setSelectedCommittee(tab.name)}
-										className={`absolute flex items-center justify-center p-0 transition-transform duration-200 hover:font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-blue ${
-											isSelected
-												? "z-30 translate-y-3" : "z-30"
-										}`}
-										style={{
-											left: `${(tab.left / NAV_WIDTH) * 100}%`,
-											top: `${
-												((tab.top + (isSelected ? 30 : 0)) / NAV_STAGE_HEIGHT) *
-												100
-											}%`,
-											width: `${(tab.width / NAV_WIDTH) * 100}%`,
-										}}
-									>
-										<Image
-											src={isSelected ? tab.tornStub : tab.untornStub}
-											alt=""
-											aria-hidden="true"
-											className="pointer-events-none block h-auto w-full"
-										/>
-										<span
-											className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap font-nunito text-[14px] text-ink xs:text-[16px] sm:text-[18px] lg:text-[20px] ${
-												isSelected ? "font-bold" : "font-normal group-hover:font-bold group-focus-visible:font-bold"
-											}`}
-										>
-											{tab.name}
-										</span>
-									</button>
-								);
-							})}
 						</div>
 
 						<div className="mb-14 flex w-full max-w-[720px] flex-wrap justify-center gap-6">

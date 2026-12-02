@@ -67,6 +67,13 @@ const config: Config = {
 				"stripe-blue": "var(--color-stripe-blue)",
 				"stripe-green": "var(--color-stripe-green)",
 				"sticker-green": "var(--color-sticker-green)",
+				"coupon-blue": "var(--color-coupon-blue)",
+				"coupon-green": "var(--color-coupon-green)",
+				"coupon-cream": "var(--color-coupon-cream)",
+				"tape-gray": "var(--color-tape-gray)",
+				"shelf-brown": "var(--color-shelf-brown)",
+				"shelf-cream": "var(--color-shelf-cream)",
+				"flier-ink": "var(--color-flier-ink)",
 			},
 		},
 		screens: {

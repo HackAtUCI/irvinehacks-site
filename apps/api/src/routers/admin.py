@@ -344,6 +344,11 @@ class ReviewAssignmentSettings(BaseModel):
     minimum_reviews_per_organizer: Optional[int] = None
 
 
+class DecisionCounts(BaseModel):
+    accept_count: Optional[int] = None
+    waitlist_count: Optional[int] = None
+
+
 class WaiverStatusRequest(BaseModel):
     is_signed: bool
 
@@ -361,6 +366,7 @@ async def _persist_auto_decision_status_if_needed(record: dict[str, object]) -> 
 
 
 REVIEW_ASSIGNMENT_SETTINGS_ID = "hacker_review_assignment_settings"
+DECISION_COUNTS_SETTINGS_ID = "hacker_decision_counts"
 
 
 async def retrieve_hacker_review_assignment_settings() -> ReviewAssignmentSettings:
@@ -591,6 +597,7 @@ async def hacker_applicants(
         [
             "_id",
             "status",
+            "decision",
             "first_name",
             "last_name",
             "roles",
@@ -616,11 +623,6 @@ async def hacker_applicants(
         ],
         sort=[("application_data.submission_time", DESCENDING)],
     )
-    thresholds: Optional[dict[str, float]] = await retrieve_thresholds()
-
-    if not thresholds:
-        log.error("Could not retrieve thresholds")
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     for record in records:
         auto_status_update = applicant_review_processor.get_auto_decision_status_update(
@@ -642,20 +644,13 @@ async def hacker_applicants(
             isinstance(application_data, dict)
             and "tech_inspiration_saq" in application_data
         ):
-            applicant_review_processor.include_hacker_app_fields(
-                record, thresholds["accept"], thresholds["waitlist"]
-            )
+            applicant_review_processor.include_hacker_app_fields(record)
         else:
-            include_hacker_app_fields_with_global_and_breakdown(
-                record, thresholds["accept"], thresholds["waitlist"]
-            )
+            include_hacker_app_fields_with_global_and_breakdown(record)
         record["director_previous_experience_reviewed"] = bool(
             isinstance(application_data, dict)
             and application_data.get("director_previous_experience_review")
         )
-        # applicant_review_processor.include_hacker_app_fields(
-        #     record, thresholds["accept"], thresholds["waitlist"]
-        # )
 
     try:
         if not await _user_has_role(user.uid, Role.DIRECTOR):
@@ -1280,24 +1275,23 @@ async def delete_notes(
     )
 
 
-@router.get("/get-thresholds")
-async def get_hacker_score_thresholds(
+@router.get("/get-decision-counts")
+async def get_hacker_decision_counts(
     user: Annotated[User, Depends(require_manager)],
-) -> Optional[dict[str, Any]]:
-    """
-    Gets accepted and waitlisted thresholds
-    """
-    log.info("%s requested thresholds", user)
+) -> DecisionCounts:
+    """Gets how many hackers to accept and waitlist."""
+    log.info("%s requested decision counts", user)
 
     try:
         record = await mongodb_handler.retrieve_one(
             Collection.SETTINGS,
-            {"_id": "hacker_score_thresholds"},
+            {"_id": DECISION_COUNTS_SETTINGS_ID},
+            ["accept_count", "waitlist_count"],
         )
     except RuntimeError:
-        log.error("%s could not retrieve thresholds", user)
+        log.error("%s could not retrieve decision counts", user)
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-    return record
+    return DecisionCounts.model_validate(record or {})
 
 
 @router.post("/waitlist-release/{uid}")
@@ -1499,12 +1493,6 @@ async def normalize_detailed_scores_for_all_hacker_apps() -> dict[str, int]:
     except RuntimeError:
         log.error("Could not update/add normalized scores to hacker applicants")
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-async def retrieve_thresholds() -> Optional[dict[str, Any]]:
-    return await mongodb_handler.retrieve_one(
-        Collection.SETTINGS, {"_id": "hacker_score_thresholds"}, ["accept", "waitlist"]
-    )
 
 
 @router.get(

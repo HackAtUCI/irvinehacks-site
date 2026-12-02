@@ -1,6 +1,7 @@
 import asyncio
 import os
 
+from collections import Counter
 from datetime import datetime
 from logging import getLogger
 from typing import Annotated, Any, Literal, Mapping, Optional, Sequence
@@ -17,9 +18,6 @@ from pydantic import (
 from pymongo import UpdateOne
 
 from admin import applicant_review_processor
-from admin.applicant_review_processor import (
-    include_hacker_app_fields_with_global_and_breakdown,
-)
 from auth.authorization import require_role
 from auth.user_identity import User, uci_email, utc_now
 from models.ApplicationData import Decision
@@ -27,9 +25,9 @@ from models.user_record import Role, Status
 from services import mongodb_handler, ses_handler
 from services.mongodb_handler import BaseRecord, Collection
 from routers.admin import (
+    DECISION_COUNTS_SETTINGS_ID,
     REVIEW_ASSIGNMENT_SETTINGS_ID,
     ReviewAssignmentSettings,
-    retrieve_thresholds,
 )
 from utils import email_handler
 from utils.email_handler import recover_email_from_uid
@@ -64,6 +62,12 @@ class ApplyReminderSenders(BaseModel):
 class ApplyReminderRecipients(BaseModel):
     _id: str
     recipients: list[str]
+
+
+class DecisionCountsResponse(BaseModel):
+    accepted: int
+    waitlisted: int
+    rejected: int
 
 
 class ReleaseDecisionResponse(BaseModel):
@@ -372,9 +376,9 @@ async def rsvp_reminder() -> ReleaseDecisionResponse:
     return await _rsvp_reminder(Role.HACKER)
 
 
-async def _sync_hacker_decisions_with_thresholds(
-    thresholds: dict[str, float],
-) -> int:
+async def _assign_hacker_decisions(
+    accept_count: int, waitlist_count: int
+) -> DecisionCountsResponse:
     records = await mongodb_handler.retrieve(
         Collection.USERS,
         {
@@ -385,41 +389,28 @@ async def _sync_hacker_decisions_with_thresholds(
         [
             "_id",
             "roles",
-            "status",
             "auto_decision_reason",
             "application_data.reviews",
-            "application_data.review_breakdown",
             "application_data.global_field_scores",
             "application_data.normalized_scores",
             "application_data.extra_points",
-            "application_data.tech_inspiration_saq",
             "application_data.is_18_older",
             "application_data.education_level",
             "application_data.graduation_year",
         ],
     )
 
+    unranked = applicant_review_processor.assign_hacker_decisions_by_rank(
+        records, accept_count, waitlist_count
+    )
+
     operations = []
+    counts: Counter[Decision] = Counter()
     for record in records:
-        application_data = record.get("application_data", {})
-        if (
-            isinstance(application_data, Mapping)
-            and "tech_inspiration_saq" in application_data
-        ):
-            include_decision = (
-                applicant_review_processor
-                ._include_decision_based_on_threshold_and_score_breakdown
-            )
-            include_decision(record, thresholds["accept"], thresholds["waitlist"])
-        else:
-            applicant_review_processor._include_decision_based_on_threshold(
-                record, thresholds["accept"], thresholds["waitlist"]
-            )
-
         decision = record.get("decision")
-        if decision not in RELEASE_DECISIONS:
+        if not isinstance(decision, Decision) or decision not in RELEASE_DECISIONS:
             continue
-
+        counts[decision] += 1
         operations.append(
             UpdateOne(
                 {"_id": record["_id"]},
@@ -432,72 +423,49 @@ async def _sync_hacker_decisions_with_thresholds(
             )
         )
 
-    if not operations:
-        return 0
+    if operations:
+        await mongodb_handler.bulk_update(Collection.USERS, operations)
 
-    await mongodb_handler.bulk_update(Collection.USERS, operations)
-    return len(operations)
+    log.info(
+        "Assigned decisions to %d hackers (%d without a normalized score skipped)",
+        len(operations),
+        unranked,
+    )
+    return DecisionCountsResponse(
+        accepted=counts[Decision.ACCEPTED],
+        waitlisted=counts[Decision.WAITLISTED],
+        rejected=counts[Decision.REJECTED],
+    )
 
 
-@router.post("/set-thresholds")
-async def set_hacker_score_thresholds(
+@router.post("/set-decision-counts")
+async def set_hacker_decision_counts(
     user: Annotated[User, Depends(require_director)],
-    accept: Optional[float] = Body(default=None),
-    waitlist: Optional[float] = Body(default=None),
-) -> None:
-    """
-    Sets accepted and waitlisted normalized score thresholds.
-    Any score under waitlisted is considered rejected.
-    """
-
-    existing_thresholds: Optional[dict[str, float]] = await retrieve_thresholds()
-    thresholds = dict(existing_thresholds or {})
-
-    if accept is not None:
-        thresholds["accept"] = accept
-    if waitlist is not None:
-        thresholds["waitlist"] = waitlist
-
-    if (
-        "accept" not in thresholds
-        or "waitlist" not in thresholds
-        or (accept is not None and (accept < -10 or accept > 10))
-        or (waitlist is not None and (waitlist < -10 or waitlist > 10))
-        or (
-            accept is not None
-            and waitlist is not None
-            and waitlist > accept
-        )
-        or thresholds["waitlist"] > thresholds["accept"]
-    ):
-        log.error("Invalid threshold score submitted.")
-        raise HTTPException(status.HTTP_400_BAD_REQUEST)
-
-    log.info("%s changed thresholds: Accept-%s | Waitlist-%s", user, accept, waitlist)
-
-    update_query = {}
-    if accept is not None:
-        update_query["accept"] = accept
-    if waitlist is not None:
-        update_query["waitlist"] = waitlist
+    accept_count: int = Body(ge=0),
+    waitlist_count: int = Body(ge=0),
+) -> DecisionCountsResponse:
+    """Accept the top `accept_count` hackers by normalized score, waitlist the
+    next `waitlist_count`, and reject the rest."""
+    log.info(
+        "%s set decision counts: Accept-%d | Waitlist-%d",
+        user,
+        accept_count,
+        waitlist_count,
+    )
 
     try:
+        result = await _assign_hacker_decisions(accept_count, waitlist_count)
         await mongodb_handler.raw_update_one(
             Collection.SETTINGS,
-            {"_id": "hacker_score_thresholds"},
-            {"$set": update_query},
+            {"_id": DECISION_COUNTS_SETTINGS_ID},
+            {"$set": {"accept_count": accept_count, "waitlist_count": waitlist_count}},
             upsert=True,
         )
-        synced_count = await _sync_hacker_decisions_with_thresholds(thresholds)
-        log.info("Synced %d hacker decisions from thresholds", synced_count)
     except RuntimeError:
-        log.error(
-            "%s could not change thresholds: Accept-%s | Waitlist-%s",
-            user,
-            accept,
-            waitlist,
-        )
+        log.error("%s could not set decision counts", user)
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    return result
 
 
 @router.post("/avg-score-setting", dependencies=[Depends(require_director)])
@@ -574,7 +542,7 @@ async def _release_non_hacker_decisions(
 
 @router.post("/release/hackers", dependencies=[Depends(require_director)])
 async def release_hacker_decisions() -> ReleaseDecisionResponse:
-    """Update hacker applicant status based on decision and send decision emails."""
+    """Send decision emails to hackers who have a decision."""
     records = await mongodb_handler.retrieve(
         Collection.USERS,
         {
@@ -582,40 +550,8 @@ async def release_hacker_decisions() -> ReleaseDecisionResponse:
             "status": {"$in": [Status.REVIEWED, *RELEASE_STATUSES]},
             "decision_email_sent_at": {"$exists": False},
         },
-        [
-            "_id",
-            "application_data",
-            "first_name",
-            "decision",
-            "status",
-            "auto_decision_reason",
-        ],
+        ["_id", "first_name", "decision", "application_data.email"],
     )
-
-    thresholds: Optional[dict[str, float]] = await retrieve_thresholds()
-
-    if not thresholds:
-        log.error("Could not retrieve thresholds")
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-    for record in records:
-        if record.get("decision") in RELEASE_DECISIONS:
-            continue
-
-        application_data = record.get("application_data", {})
-        if (
-            isinstance(application_data, Mapping)
-            and "tech_inspiration_saq" in application_data
-        ):
-            include_hacker_app_fields_with_global_and_breakdown(
-                record,
-                thresholds["accept"],
-                thresholds["waitlist"],
-            )
-        else:
-            applicant_review_processor.include_hacker_app_fields(
-                record, thresholds["accept"], thresholds["waitlist"]
-            )
 
     return await _process_hacker_release_batch(records)
 

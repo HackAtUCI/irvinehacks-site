@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Optional
 from unittest.mock import ANY, AsyncMock, MagicMock, call, patch
 
 from fastapi import FastAPI
@@ -8,6 +8,7 @@ from auth.user_identity import NativeUser, UserTestClient
 from models.ApplicationData import Decision
 from models.user_record import Role, Status
 from routers import director
+from routers.admin import DECISION_COUNTS_SETTINGS_ID
 from services.mongodb_handler import Collection
 
 
@@ -242,159 +243,141 @@ def test_get_apply_reminder_senders(
     )
 
 
-@patch("routers.director._sync_hacker_decisions_with_thresholds", autospec=True)
+@patch("routers.director._assign_hacker_decisions", autospec=True)
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
 @patch("services.mongodb_handler.raw_update_one", autospec=True)
-def test_set_thresholds_correctly(
+def test_set_decision_counts_correctly(
     mock_mongodb_handler_raw_update_one: AsyncMock,
     mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_sync_hacker_decisions: AsyncMock,
+    mock_assign_hacker_decisions: AsyncMock,
 ) -> None:
-    """Test that the /set-thresholds route returns correctly"""
-    mock_mongodb_handler_retrieve_one.side_effect = [
-        DIRECTOR_IDENTITY,
-        {"accept": 7.5, "waitlist": 6.3},
-    ]
+    """Test that /set-decision-counts assigns decisions and saves the counts."""
+    mock_mongodb_handler_retrieve_one.return_value = DIRECTOR_IDENTITY
+    mock_assign_hacker_decisions.return_value = director.DecisionCountsResponse(
+        accepted=400, waitlisted=150, rejected=75
+    )
 
     res = director_client.post(
-        "/set-thresholds", json={"accept": "10", "waitlist": "5"}
+        "/set-decision-counts", json={"accept_count": 400, "waitlist_count": 150}
     )
 
     assert res.status_code == 200
+    assert res.json() == {"accepted": 400, "waitlisted": 150, "rejected": 75}
+    mock_assign_hacker_decisions.assert_awaited_once_with(400, 150)
     mock_mongodb_handler_raw_update_one.assert_awaited_once_with(
         Collection.SETTINGS,
-        {"_id": "hacker_score_thresholds"},
-        {"$set": {"accept": 10, "waitlist": 5}},
+        {"_id": DECISION_COUNTS_SETTINGS_ID},
+        {"$set": {"accept_count": 400, "waitlist_count": 150}},
         upsert=True,
     )
-    mock_sync_hacker_decisions.assert_awaited_once_with({"accept": 10, "waitlist": 5})
 
 
-@patch("routers.director._sync_hacker_decisions_with_thresholds", autospec=True)
+@patch("routers.director._assign_hacker_decisions", autospec=True)
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-def test_set_normalized_thresholds_correctly(
-    mock_mongodb_handler_raw_update_one: AsyncMock,
+def test_set_decision_counts_rejects_negative_counts(
     mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_sync_hacker_decisions: AsyncMock,
+    mock_assign_hacker_decisions: AsyncMock,
 ) -> None:
-    """Test that the /set-thresholds route accepts normalized threshold values."""
-    mock_mongodb_handler_retrieve_one.side_effect = [
-        DIRECTOR_IDENTITY,
-        {"accept": 7.5, "waitlist": 6.3},
-    ]
+    mock_mongodb_handler_retrieve_one.return_value = DIRECTOR_IDENTITY
 
     res = director_client.post(
-        "/set-thresholds", json={"accept": "0.49", "waitlist": "-0.25"}
+        "/set-decision-counts", json={"accept_count": -1, "waitlist_count": 5}
     )
 
-    assert res.status_code == 200
-    mock_mongodb_handler_raw_update_one.assert_awaited_once_with(
-        Collection.SETTINGS,
-        {"_id": "hacker_score_thresholds"},
-        {"$set": {"accept": 0.49, "waitlist": -0.25}},
-        upsert=True,
+    assert res.status_code == 422
+    mock_assign_hacker_decisions.assert_not_awaited()
+
+
+@patch("routers.director._assign_hacker_decisions", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+@patch("services.mongodb_handler.raw_update_one", autospec=True)
+def test_set_decision_counts_does_not_save_counts_when_assigning_fails(
+    mock_mongodb_handler_raw_update_one: AsyncMock,
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+    mock_assign_hacker_decisions: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.return_value = DIRECTOR_IDENTITY
+    mock_assign_hacker_decisions.side_effect = RuntimeError("db down")
+
+    res = director_client.post(
+        "/set-decision-counts", json={"accept_count": 400, "waitlist_count": 150}
     )
-    mock_sync_hacker_decisions.assert_awaited_once_with(
-        {"accept": 0.49, "waitlist": -0.25}
-    )
+
+    assert res.status_code == 500
+    mock_mongodb_handler_raw_update_one.assert_not_awaited()
 
 
 @patch("services.mongodb_handler.bulk_update", autospec=True)
 @patch("services.mongodb_handler.retrieve", autospec=True)
-async def test_sync_hacker_decisions_with_thresholds_uses_normalized_scores(
+async def test_assign_hacker_decisions_writes_ranked_decisions(
     mock_mongodb_handler_retrieve: AsyncMock,
     mock_mongodb_handler_bulk_update: AsyncMock,
 ) -> None:
+    def hacker(
+        uid: str, score: Optional[float] = None, is_18_older: bool = True
+    ) -> dict[str, Any]:
+        application_data: dict[str, Any] = {"is_18_older": is_18_older, "reviews": []}
+        if score is not None:
+            application_data["normalized_scores"] = {"reviewer": score}
+        return {
+            "_id": uid,
+            "roles": [Role.APPLICANT, Role.HACKER],
+            "application_data": application_data,
+        }
+
     mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.accepted",
-            "roles": [Role.APPLICANT, Role.HACKER],
-            "status": Status.REVIEWED,
-            "application_data": {
-                "tech_inspiration_saq": "AI response",
-                "reviews": [[datetime(2026, 10, 6), "edu.uci.reviewer", 0]],
-                "review_breakdown": {
-                    "reviewer": {
-                        "collaboration_saq": 8,
-                        "tech_inspiration_saq": 8,
-                        "uci_gift_saq": 8,
-                        "peter_thought_process_saq": 8,
-                    }
-                },
-                "normalized_scores": {"reviewer": 0.5},
-            },
-        },
-        {
-            "_id": "edu.uci.waitlisted",
-            "roles": [Role.APPLICANT, Role.HACKER],
-            "status": Status.REVIEWED,
-            "application_data": {
-                "tech_inspiration_saq": "AI response",
-                "reviews": [[datetime(2026, 10, 6), "edu.uci.reviewer", 100]],
-                "review_breakdown": {
-                    "reviewer": {
-                        "collaboration_saq": 6,
-                        "tech_inspiration_saq": 6,
-                        "uci_gift_saq": 6,
-                        "peter_thought_process_saq": 6,
-                    }
-                },
-                "normalized_scores": {"reviewer": 0.0},
-            },
-        },
-        {
-            "_id": "edu.uci.rejected",
-            "roles": [Role.APPLICANT, Role.HACKER],
-            "status": Status.REVIEWED,
-            "application_data": {
-                "tech_inspiration_saq": "AI response",
-                "reviews": [[datetime(2026, 10, 6), "edu.uci.reviewer", 100]],
-                "review_breakdown": {
-                    "reviewer": {
-                        "collaboration_saq": 4,
-                        "tech_inspiration_saq": 4,
-                        "uci_gift_saq": 4,
-                        "peter_thought_process_saq": 4,
-                    }
-                },
-                "normalized_scores": {"reviewer": -0.5},
-            },
-        },
+        hacker("edu.uci.waitlisted", 0.0),
+        hacker("edu.uci.accepted", 0.5),
+        hacker("edu.uci.rejected", -0.5),
+        hacker("edu.uci.minor", 1.0, is_18_older=False),
+        hacker("edu.uci.unranked"),
     ]
 
-    synced_count = await director._sync_hacker_decisions_with_thresholds(
-        {"accept": 0.49, "waitlist": -0.25}
-    )
+    result = await director._assign_hacker_decisions(accept_count=1, waitlist_count=1)
 
-    assert synced_count == 3
+    # The minor is auto-rejected without using a slot; the unscored one is skipped
+    assert result == director.DecisionCountsResponse(
+        accepted=1, waitlisted=1, rejected=2
+    )
+    assert mock_mongodb_handler_retrieve.await_args is not None
+    assert mock_mongodb_handler_retrieve.await_args.args[1] == {
+        "roles": Role.HACKER,
+        "status": Status.REVIEWED,
+        "decision_email_sent_at": {"$exists": False},
+    }
     mock_mongodb_handler_bulk_update.assert_awaited_once()
     assert mock_mongodb_handler_bulk_update.await_args is not None
     operations = mock_mongodb_handler_bulk_update.await_args.args[1]
-    assert [operation._filter["_id"] for operation in operations] == [
-        "edu.uci.accepted",
-        "edu.uci.waitlisted",
-        "edu.uci.rejected",
-    ]
-    assert [operation._doc["$set"]["decision"] for operation in operations] == [
-        Decision.ACCEPTED,
-        Decision.WAITLISTED,
-        Decision.REJECTED,
+    assert [
+        (
+            operation._filter["_id"],
+            operation._doc["$set"]["decision"],
+            operation._doc["$set"]["auto_decision_reason"],
+        )
+        for operation in operations
+    ] == [
+        ("edu.uci.waitlisted", Decision.WAITLISTED, None),
+        ("edu.uci.accepted", Decision.ACCEPTED, None),
+        ("edu.uci.rejected", Decision.REJECTED, None),
+        ("edu.uci.minor", Decision.REJECTED, "UNDER_18"),
     ]
 
 
+@patch("routers.director._assign_hacker_decisions", autospec=True)
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_organizer_set_thresholds_forbidden(
+def test_organizer_set_decision_counts_forbidden(
     mock_mongodb_handler_retrieve_one: AsyncMock,
+    mock_assign_hacker_decisions: AsyncMock,
 ) -> None:
-    """Test whether anyone below a director can change threshold."""
+    """Test whether anyone below a director can change decision counts."""
     mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
 
     res = reviewer_client.post(
-        "/set-thresholds", json={"accept": "12", "waitlist": "5"}
+        "/set-decision-counts", json={"accept_count": 12, "waitlist_count": 5}
     )
 
     assert res.status_code == 403
+    mock_assign_hacker_decisions.assert_not_awaited()
 
 
 @patch("routers.director._process_hacker_release_batch", autospec=True)
@@ -405,26 +388,17 @@ def test_release_hacker_decisions_works(
     mock_mongodb_handler_retrieve: AsyncMock,
     mock_process_hacker_release_batch: AsyncMock,
 ) -> None:
-    """Test that the /release/hackers route works"""
+    """Test that the /release/hackers route releases the stored decisions."""
     returned_records: list[dict[str, Any]] = [
         {
             "_id": "edu.uci.sydnee",
             "first_name": "sydnee",
-            "application_data": {
-                "reviews": [
-                    [datetime(2023, 1, 19), "edu.uci.alicia", 100],
-                    [datetime(2023, 1, 19), "edu.uci.alicia2", 300],
-                ]
-            },
+            "decision": Decision.ACCEPTED,
+            "application_data": {"email": "sydnee@uci.edu"},
         }
     ]
 
-    threshold_record: dict[str, Any] = {"accept": 10, "waitlist": 5}
-
-    mock_mongodb_handler_retrieve_one.side_effect = [
-        DIRECTOR_IDENTITY,
-        threshold_record,
-    ]
+    mock_mongodb_handler_retrieve_one.return_value = DIRECTOR_IDENTITY
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_process_hacker_release_batch.return_value = {
         "processed": 1,
@@ -436,7 +410,16 @@ def test_release_hacker_decisions_works(
 
     assert res.status_code == 200
     assert res.json() == {"processed": 1, "remaining": 0, "complete": True}
-    assert returned_records[0]["decision"] == Decision.ACCEPTED
+    mock_mongodb_handler_retrieve.assert_awaited_once_with(
+        Collection.USERS,
+        {
+            "roles": {"$in": [Role.HACKER]},
+            "status": {"$in": [Status.REVIEWED, *director.RELEASE_STATUSES]},
+            "decision_email_sent_at": {"$exists": False},
+        },
+        ["_id", "first_name", "decision", "application_data.email"],
+    )
+    mock_process_hacker_release_batch.assert_awaited_once_with(returned_records)
 
 
 @patch("routers.director.DECISION_EMAIL_BATCH_SIZE", 2)

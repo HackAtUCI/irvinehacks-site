@@ -7,6 +7,7 @@ import {
 	Badge,
 	Box,
 	Button,
+	Container,
 	FlashbarProps,
 	Header,
 	SpaceBetween,
@@ -19,9 +20,12 @@ import ApplicantStatus from "@/app/admin/applicants/components/ApplicantStatus";
 import { createLabelFunction } from "@/lib/admin/createLabelFunction";
 import NotificationContext from "@/lib/admin/NotificationContext";
 import useHackerApplicants from "@/lib/admin/useHackerApplicants";
+import UserContext from "@/lib/admin/UserContext";
+import { isDirector } from "@/lib/admin/authorization";
 import { Decision } from "@/lib/userRecord";
 import ExcludeUIDsModal from "./ExcludeUIDsModal";
 import ApplicantNameLink from "./components/ApplicantNameLink";
+import DecisionCountInputs from "./components/DecisionCountInputs";
 import IconLink from "./components/IconLink";
 import LinkedInIcon from "./components/LinkedInIcon";
 import ScoreFilters from "./components/ScoreFilters";
@@ -133,12 +137,23 @@ const DEFAULT_SORTING = {
 };
 
 function Scores() {
+	const { roles } = useContext(UserContext);
 	const { setNotifications } = useContext(NotificationContext);
 	const { applicantList, loading, refetch } = useHackerApplicants();
 
 	const [isExcludeModalVisible, setIsExcludeModalVisible] = useState(false);
 
 	const rows = useMemo(() => buildScoreRows(applicantList), [applicantList]);
+
+	const decisionTally = useMemo(() => {
+		const tally = { accepted: 0, waitlisted: 0, rejected: 0 };
+		for (const { decision } of rows) {
+			if (decision === Decision.Accepted) tally.accepted++;
+			else if (decision === Decision.Waitlisted) tally.waitlisted++;
+			else if (decision === Decision.Rejected) tally.rejected++;
+		}
+		return tally;
+	}, [rows]);
 
 	const [filters, setFilters] = useState(EMPTY_FILTERS);
 	const clearFilters = () => setFilters(EMPTY_FILTERS);
@@ -199,6 +214,27 @@ function Scores() {
 	return (
 		<SpaceBetween size="l">
 			<Header variant="h1">Scores</Header>
+			{isDirector(roles) && (
+				<Container header={<Header variant="h2">Decision</Header>}>
+					<SpaceBetween size="m">
+						<DecisionCountInputs
+							onSuccess={(message) => {
+								showNotification("success", message);
+								refetch();
+							}}
+							onError={(message) => showNotification("error", message)}
+						/>
+						<Box color="text-body-secondary">
+							Ranks reviewed hackers by normalized score. Re-apply after
+							normalizing scores to see updated ranks.
+						</Box>
+						<Box color="text-body-secondary">
+							{decisionTally.accepted} accepted · {decisionTally.waitlisted}{" "}
+							waitlisted · {decisionTally.rejected} rejected
+						</Box>
+					</SpaceBetween>
+				</Container>
+			)}
 			<Table
 				{...collectionProps}
 				loading={loading}

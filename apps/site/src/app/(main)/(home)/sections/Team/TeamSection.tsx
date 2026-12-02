@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { PointerEvent } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
 import { teamMembers } from "@/lib/data/team";
@@ -15,10 +17,11 @@ import loophole from "@/assets/team/loophole.svg";
 import tape from "@/assets/team/tape.svg";
 import teamNav from "@/assets/team/team-nav.svg";
 import corkboard from "@/assets/team/corkboard-texture.png";
-import torn0 from "@/assets/team/torn-0.svg";
-import torn1 from "@/assets/team/torn-1.svg";
-import torn2 from "@/assets/team/torn-2.svg";
-import torn3 from "@/assets/team/torn-3.svg";
+import torn0 from "@/assets/team/union-design.svg";
+import torn1 from "@/assets/team/union-corp.svg";
+import torn2 from "@/assets/team/union-tech.svg";
+import torn3 from "@/assets/team/union-mark.svg";
+import torn4 from "@/assets/team/union-log.svg";
 import stubCorp from "@/assets/team/stub-corporate.svg";
 import stubDes from "@/assets/team/stub-design.svg";
 import stubLog from "@/assets/team/stub-logistics.svg";
@@ -73,14 +76,14 @@ const COMMITTEE_TABS: TabConfig[] = [
 		untornStub: stubMark,
 		tornStub: tornMark,
 		left: 207,
-		top: 146,
+		top: 156,
 		width: 48,
 	},
 	{
 		name: "Design",
 		untornStub: stubDes,
 		tornStub: tornDes,
-		left: 284,
+		left: 295,
 		top: 151,
 		width: 58,
 	},
@@ -96,38 +99,73 @@ const COMMITTEE_TABS: TabConfig[] = [
 
 const TORN_EDGES = [
 	{
+		image: torn4,
+		left: -11,
+		top: 140,
+		width: 150,
+		height: 45,
+	},
+	{
 		image: torn1,
-		left: -3,
-		top: 144,
-		width: 60,
-		height: 70,
+		left: 93,
+		top: 150,
+		width: 125.791,
+		height: 52.207,
 		transform: "rotate(3deg)",
 	},
 	{
 		image: torn3,
-		left: 86,
-		top: 140,
-		width: 140,
-		height: 70,
-		transform: "rotate(1deg)",
+		left: 163,
+		top: 155,
+		width: 130,
+		height: 50,
 	},
 	{
 		image: torn0,
-		left: 241,
-		top: 158,
-		width: 60,
-		height: 60,
-		transform: "rotate(-176deg) scaleY(-1)",
+		left: 268,
+		top: 166,
+		width: 127.237,
+		height: 50.088,
+		transform: "rotate(-180deg) scaleY(-1) scaleX(-1)",
 	},
 	{
 		image: torn2,
-		left: 325,
-		top: 170,
-		width: 60,
-		height: 60,
-		transform: "rotate(-176deg) scaleY(-1)",
+		left: 339.7,
+		top: 173,
+		width: 86.347,
+		height: 44.229,
+		transform: "rotate(-180deg) scaleY(-1) scaleX(-1)",
 	},
 ];
+
+// creates the "resistance" described in Figma comments
+function useRepel(maxDistance: number, stiffness: number) {
+	const targetX = useMotionValue(0);
+	const targetY = useMotionValue(0);
+	const x = useSpring(targetX, { stiffness, damping: 22 });
+	const y = useSpring(targetY, { stiffness, damping: 22 });
+
+	function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+		// calculate distance from pointer to center of elem
+		const rect = event.currentTarget.getBoundingClientRect();
+		const dx = rect.left + rect.width / 2 - event.clientX;
+        const dy = rect.top + rect.height / 2 - event.clientY;
+        const distance = Math.hypot(dx, dy) || 1;
+        const strength = Math.min(1, distance / (Math.min(rect.width, rect.height) / 2));
+
+		targetX.set((dx / distance) * maxDistance * strength);
+        targetY.set((dy / distance) * maxDistance * strength);
+	}
+
+	function onPointerLeave() {
+		// reset when the pointer leaves the element
+		targetX.set(0);
+		targetY.set(0);
+	}
+
+	// return the spring values and event handlers
+	return { x, y, onPointerMove, onPointerLeave };
+}
 
 export default function TeamSection() {
 	const [selectedCommittee, setSelectedCommittee] =
@@ -257,10 +295,9 @@ export default function TeamSection() {
 										aria-label={`Show ${tab.name} team`}
 										aria-pressed={isSelected}
 										onClick={() => setSelectedCommittee(tab.name)}
-										className={`absolute flex items-center justify-center p-0 transition-transform duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-blue ${
+										className={`absolute flex items-center justify-center p-0 transition-transform duration-200 hover:font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-blue ${
 											isSelected
-												? "z-30 translate-y-3"
-												: "z-30 hover:-translate-y-3"
+												? "z-30 translate-y-3" : "z-30"
 										}`}
 										style={{
 											left: `${(tab.left / NAV_WIDTH) * 100}%`,
@@ -279,7 +316,7 @@ export default function TeamSection() {
 										/>
 										<span
 											className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap font-nunito text-[14px] text-ink xs:text-[16px] sm:text-[18px] lg:text-[20px] ${
-												isSelected ? "font-bold" : "font-normal"
+												isSelected ? "font-bold" : "font-normal group-hover:font-bold group-focus-visible:font-bold"
 											}`}
 										>
 											{tab.name}
@@ -341,10 +378,13 @@ function DirectorBadge({
 	linkedinIcon: StaticImageData;
 	rotation: number;
 }) {
+	const { x, y, onPointerMove, onPointerLeave } = useRepel(24, 130);
 	return (
-		<div
+		<motion.div
 			className="relative w-[216px]"
-			style={{ transform: `rotate(${rotation}deg)` }}
+			style = {{ x, y, rotate: rotation }}
+			onPointerMove={onPointerMove}
+			onPointerLeave={onPointerLeave}
 		>
 			<Image
 				src={loophole}
@@ -384,7 +424,7 @@ function DirectorBadge({
 					</span>
 				</div>
 			</div>
-		</div>
+		</motion.div>
 	);
 }
 
@@ -395,8 +435,14 @@ function PolaroidCard({
 	member: TeamMember;
 	linkedinIcon: StaticImageData;
 }) {
+	const { x, y, onPointerMove, onPointerLeave } = useRepel(8, 220);
 	return (
-		<div className="relative w-[162px] pt-[15px]">
+		<motion.div
+		className="relative w-[162px] pt-[15px]"
+		style={{ x, y }}
+		onPointerMove={onPointerMove}
+		onPointerLeave={onPointerLeave}
+		>
 			<Image
 				src={tape}
 				alt=""
@@ -431,6 +477,6 @@ function PolaroidCard({
 					<Image src={linkedinIcon} alt="LinkedIn" className="h-5 w-5" />
 				</a>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

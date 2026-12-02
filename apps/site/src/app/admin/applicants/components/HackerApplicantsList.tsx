@@ -371,9 +371,7 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 			empty={emptyContent}
 			header={
 				<div>
-					<Header>
-						Hacker Applicants {counter}
-					</Header>
+					<Header>Hacker Applicants {counter}</Header>
 					<Checkbox
 						checked={top400}
 						onChange={({ detail }) => setTop400(detail.checked)}

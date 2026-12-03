@@ -501,7 +501,7 @@ function CommitteeTab({
 								top: toNavPercent(tornStub.top, NAV_TOP, NAV_HEIGHT),
 								width: toNavPercent(tornStub.image.width - 8, 0, NAV_WIDTH),
 								height: toNavPercent(tornStub.image.height - 8, 0, NAV_HEIGHT),
-							}
+						  }
 						: {
 								left: toNavPercent(untornStub.left, NAV_LEFT, NAV_WIDTH),
 								top: toNavPercent(untornStub.top + 20, NAV_TOP, NAV_HEIGHT),
@@ -512,7 +512,7 @@ function CommitteeTab({
 									NAV_HEIGHT,
 								),
 								touchAction: "none",
-							}
+						  }
 				}
 				onPointerDown={() => {
 					wasDragged.current = false;

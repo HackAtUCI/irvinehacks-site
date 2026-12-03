@@ -1,5 +1,6 @@
 import ComingSoonHero from "./sections/ComingSoon/ComingSoonHero";
 import InterestFormsSection from "./sections/ComingSoon/InterestFormsSection";
+import TeamSection from "./sections/Team/TeamSection";
 
 export const revalidate = 60;
 
@@ -8,6 +9,7 @@ export default function Home() {
 		<main className="w-full bg-cream">
 			<ComingSoonHero />
 			<InterestFormsSection />
+			<TeamSection />
 		</main>
 	);
 }

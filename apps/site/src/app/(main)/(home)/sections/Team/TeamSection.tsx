@@ -392,7 +392,7 @@ function CommitteeTab({
 		tornY.set(
 			reduceMotion
 				? 0
-				: (untornStub.top - tornStub.top) * navScale + pull.get(),
+				: (tab.untornLabel.top - tab.tornLabel.top) * navScale + pull.get(),
 		);
 		tornRotate.set(0);
 

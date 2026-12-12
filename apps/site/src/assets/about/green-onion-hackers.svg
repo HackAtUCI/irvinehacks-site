@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="84.1041" height="150.753" viewBox="0 0 84.1041 150.753" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Green Onion">
+<path id="Vector 195" d="M84.104 13.4884L72.9959 7.93439L42.8455 62.6814L20.6293 103.94L0 150.753L7.93434 148.372L84.104 13.4884Z" fill="url(#paint0_linear_0_14)"/>
+<path id="Vector 193" d="M61.0946 4.76061L48.3996 0L23.8032 90.4515L27.7703 94.4187L61.0946 4.76061Z" fill="#BBD067"/>
+<g id="Vector 194">
+<use xlink:href="#stroke0_0_14" fill="#458E57"/>
+<use xlink:href="#stroke0_0_14" fill="url(#paint1_linear_0_14)"/>
+</g>
+<path id="Vector 192" d="M39.8496 19.4518H24.7744L20.8072 105.143H28.7416L39.8496 19.4518Z" fill="url(#paint2_linear_0_14)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_14" x1="54.3323" y1="61.5483" x2="35.1117" y2="96.1841" gradientUnits="userSpaceOnUse">
+<stop stop-color="#498D5A"/>
+<stop offset="0.471898" stop-color="#BBD067"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_14" x1="39.1311" y1="75.1515" x2="35.9317" y2="85.769" gradientUnits="userSpaceOnUse">
+<stop stop-color="#498D5A"/>
+<stop offset="1" stop-color="#BBD067"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_14" x1="26.8737" y1="86.8185" x2="24.3865" y2="93.7252" gradientUnits="userSpaceOnUse">
+<stop stop-color="#498D5A"/>
+<stop offset="1" stop-color="#BBD067"/>
+</linearGradient>
+<path id="stroke0_0_14" d="M68.2352 26.9768L55.5402 23.0097L23.0094 99.1794L27.77 100.766L68.2352 26.9768Z"/>
+</defs>
+</svg>

@@ -14,28 +14,30 @@ export default function SponsorTracks() {
 			aria-labelledby="sponsor-tracks-heading"
 			className="relative w-full overflow-x-clip bg-sponsor-wall px-6 py-12"
 		>
-			<motion.div
-				className="relative z-10"
-				initial={reduceMotion ? false : { y: -24, opacity: 0 }}
-				whileInView={{ y: 0, opacity: 1 }}
-				viewport={{ once: true }}
-				transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
+			<h2
+				id="sponsor-tracks-heading"
+				className="relative z-10 mx-auto my-0 w-fit -rotate-1 bg-ink px-4 py-3 text-center font-chakra text-xl font-bold uppercase tracking-[0.14em] text-sunglow lg:px-8 lg:py-3.5 lg:text-[32.174px] lg:leading-[42px] lg:tracking-[6.894px]"
 			>
-				<h2
-					id="sponsor-tracks-heading"
-					className="relative z-10 mx-auto my-0 w-fit -rotate-1 bg-ink px-4 py-3 text-center font-chakra text-xl font-bold uppercase tracking-[0.14em] text-sunglow lg:px-8 lg:py-3.5 lg:text-[32.174px] lg:leading-[42px] lg:tracking-[6.894px]"
-				>
-					Sponsor Tracks
-				</h2>
-			</motion.div>
-			<div className="mx-auto mt-6 grid max-w-[1440px] grid-cols-1 justify-items-center gap-8 lg:grid-cols-2 lg:pb-[9%] lg:[&>*:nth-child(even)]:translate-y-[26%]">
+				Sponsor Tracks
+			</h2>
+			<div className="mx-auto mt-10 grid max-w-[1440px] grid-cols-1 justify-items-center gap-8 lg:mt-14 lg:grid-cols-2 lg:pb-[9%] lg:[&>*:nth-child(even)]:translate-y-[26%]">
 				{[
 					{ id: "top-left", x: -48, logo: firstAmericanLogo },
 					{ id: "top-right", x: 48, reverseTilt: true },
-					{ id: "bottom-left", x: -48, reverseTilt: true },
+					{
+						id: "bottom-left",
+						x: -48,
+						reverseTilt: true,
+						className: "lg:translate-x-[3%]",
+					},
 					{ id: "bottom-right", x: 48 },
-				].map(({ id, x, reverseTilt, logo }) => (
-					<div key={id} className="w-full max-w-[460px] lg:max-w-[667px]">
+				].map(({ id, x, reverseTilt, logo, className }) => (
+					<div
+						key={id}
+						className={`w-full max-w-[460px] lg:max-w-[667px] ${
+							className ?? ""
+						}`}
+					>
 						<motion.div
 							initial={reduceMotion ? false : { x, opacity: 0 }}
 							whileInView={{ x: 0, opacity: 1 }}

@@ -22,6 +22,8 @@ export default function ComingSoonHero() {
 					alt="IrvineHacks 2027 storefront background"
 					fill
 					priority
+					quality={100}
+					sizes="100vw"
 					className="object-cover object-center"
 				/>
 			</div>

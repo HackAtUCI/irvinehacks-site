@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import heroBase from "@/assets/coming-soon/hero-base.png";
+import heroBase from "@/assets/coming-soon/hero-base.svg";
 import comingSoonSticker from "@/assets/coming-soon/coming-soon-sticker.svg";
 
 export default function ComingSoonHero() {

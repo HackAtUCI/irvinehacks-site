@@ -67,6 +67,14 @@ const config: Config = {
 				"stripe-blue": "var(--color-stripe-blue)",
 				"stripe-green": "var(--color-stripe-green)",
 				"sticker-green": "var(--color-sticker-green)",
+				sunglow: "var(--color-sunglow)",
+
+				"prize-wall": "var(--color-prize-wall)",
+				"sponsor-wall": "var(--color-sponsor-wall)",
+				"sponsor-cardboard": "var(--color-sponsor-cardboard)",
+				"sponsor-cardboard-edge": "var(--color-sponsor-cardboard-edge)",
+				boulder: "var(--color-boulder)",
+				"cod-gray": "var(--color-cod-gray)",
 			},
 		},
 		screens: {

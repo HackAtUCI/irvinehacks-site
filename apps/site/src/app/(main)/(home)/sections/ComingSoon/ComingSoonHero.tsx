@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import heroBase from "@/assets/coming-soon/hero-base.png";
+import heroBase from "@/assets/coming-soon/hero-base.svg";
 import comingSoonSticker from "@/assets/coming-soon/coming-soon-sticker.svg";
 
 export default function ComingSoonHero() {
@@ -22,8 +22,6 @@ export default function ComingSoonHero() {
 					alt="IrvineHacks 2027 storefront background"
 					fill
 					priority
-					quality={100}
-					sizes="100vw"
 					className="object-cover object-center"
 				/>
 			</div>

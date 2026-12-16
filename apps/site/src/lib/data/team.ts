@@ -244,7 +244,7 @@ export const teamMembers = {
 		{
 			name: "Joshua Sullivan",
 			position: "Tech Director",
-			image: "/team/josh.jpg",
+			image: "/team/josh.webp",
 			linkedInUrl: "https://www.linkedin.com/in/joshua-micah-sullivan/",
 		},
 		{

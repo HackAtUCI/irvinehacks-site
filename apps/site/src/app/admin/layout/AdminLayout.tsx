@@ -14,6 +14,7 @@ import Spinner from "@cloudscape-design/components/spinner";
 import axios from "axios";
 import { SWRConfig } from "swr";
 
+import { ACTIVE_ADMIN_HACKATHON } from "@/lib/admin/activeHackathon";
 import { hasAdminRole, isDirector } from "@/lib/admin/authorization";
 import UserContext from "@/lib/admin/UserContext";
 import NotificationContext from "@/lib/admin/NotificationContext";
@@ -21,7 +22,7 @@ import useUserIdentityStatic from "@/lib/admin/useUserIdentityStatic";
 
 import AdminSidebar from "./AdminSidebar";
 import Breadcrumbs from "./Breadcrumbs";
-import { ACTIVE_ADMIN_HACKATHON, HACKATHON_COOKIE_MAX_AGE } from "./common";
+import { HACKATHON_COOKIE_MAX_AGE } from "./common";
 import SessionTimeoutModal from "./SessionTimeoutModal";
 import { useSessionTimeout } from "@/lib/admin/useSessionTimeout";
 

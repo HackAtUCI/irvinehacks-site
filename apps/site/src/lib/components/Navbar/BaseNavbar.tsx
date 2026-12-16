@@ -9,8 +9,7 @@ import navTicket from "@/assets/coming-soon/nav-ticket.svg";
 import barcodeNav from "@/assets/coming-soon/barcode-nav.svg";
 import StickerText from "@/lib/components/StickerText";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function BaseNavbar(_props: PropsWithChildren) {
+export default function BaseNavbar({ children }: PropsWithChildren) {
 	const handleInterestFormClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
 		if (window.location.pathname === "/") {
 			e.preventDefault();
@@ -40,7 +39,7 @@ export default function BaseNavbar(_props: PropsWithChildren) {
 				aria-label="Primary navigation"
 				className="pointer-events-auto flex h-[68px] items-center rounded-[12px] border-[4px] border-white bg-coral px-2.5 drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] sm:h-[82px] sm:border-[5px] sm:px-3 lg:h-[88px]"
 			>
-				<div className="flex items-center gap-4 sm:gap-10 lg:gap-[75px]">
+				<div className="flex items-center gap-4 sm:gap-8 lg:gap-12">
 					<a
 						href="/#interest-forms"
 						onClick={handleInterestFormClick}
@@ -58,7 +57,13 @@ export default function BaseNavbar(_props: PropsWithChildren) {
 						</span>
 					</a>
 
-					<div className="relative flex h-[48px] w-[54px] shrink-0 items-end sm:h-[56px] sm:w-[62px]">
+					{children && (
+						<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6 lg:gap-8">
+							{children}
+						</div>
+					)}
+
+					<div className="relative hidden h-[48px] w-[54px] shrink-0 items-end sm:flex sm:h-[56px] sm:w-[62px]">
 						<Image
 							src={barcodeNav}
 							alt="IrvineHacks 2027 barcode"

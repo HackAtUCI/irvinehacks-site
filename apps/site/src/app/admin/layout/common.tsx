@@ -3,10 +3,6 @@ import { useRouter } from "next/navigation";
 import { LinkProps } from "@cloudscape-design/components/link";
 
 export const BASE_PATH = "/admin/dashboard";
-export const ACTIVE_ADMIN_HACKATHON =
-	process.env.NEXT_PUBLIC_ACTIVE_HACKATHON === "irvinehacks"
-		? "irvinehacks"
-		: "zothacks";
 export const HACKATHON_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
 export type HackathonMode = "irvinehacks" | "zothacks";

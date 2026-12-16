@@ -24,6 +24,8 @@ interface PreviewPanelProps {
 	error: boolean;
 	onRetry: () => void;
 	recipients: PersonSummary[];
+	/** Some group isn't counted, so `recipients` is missing people. */
+	incomplete: boolean;
 	selectedEmail: string | null;
 	onSelectEmail: (email: string) => void;
 }
@@ -52,6 +54,7 @@ function PreviewPanel({
 	error,
 	onRetry,
 	recipients,
+	incomplete,
 	selectedEmail,
 	onSelectEmail,
 }: PreviewPanelProps) {
@@ -144,7 +147,7 @@ function PreviewPanel({
 							<ChevronLeft size={16} aria-hidden />
 						</button>
 						<span className={styles.stepCount}>
-							{index + 1} of {recipients.length}
+							{index + 1} of {incomplete ? "—" : recipients.length}
 						</span>
 						<button
 							type="button"
@@ -157,6 +160,13 @@ function PreviewPanel({
 						</button>
 					</div>
 				</div>
+			)}
+
+			{incomplete && (
+				<p className={styles.meta}>
+					Some people aren&apos;t listed, because a group hasn&apos;t been
+					counted.
+				</p>
 			)}
 
 			{error && (

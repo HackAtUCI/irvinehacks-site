@@ -1,6 +1,7 @@
 import {
 	CSSProperties,
 	KeyboardEvent,
+	ReactNode,
 	useEffect,
 	useMemo,
 	useRef,
@@ -33,9 +34,15 @@ import InsertFieldMenu from "./InsertFieldMenu";
 import styles from "./composer.module.scss";
 import { FieldKey } from "./types";
 
+/** Matches the width of .linkPopover in composer.module.scss. */
+const LINK_POPOVER_WIDTH = 480;
+
 interface RichEditorProps {
 	value: string;
 	onChange: (html: string) => void;
+	/** The editor's own version of HTML set from outside. Not an edit. */
+	onLoaded?: (html: string) => void;
+	toolbarExtra?: ReactNode;
 	singleLine?: boolean;
 	ariaLabel: string;
 	placeholder?: string;
@@ -105,7 +112,9 @@ function buildExtensions(singleLine: boolean, placeholder: string): Extensions {
 function cleanPastedHtml(html: string): string {
 	const doc = new DOMParser().parseFromString(html, "text/html");
 	doc.querySelectorAll("br").forEach((br) => {
-		if (!br.parentElement?.closest("p, li, h1, h2, h3, h4, h5, h6, blockquote")) {
+		if (
+			!br.parentElement?.closest("p, li, h1, h2, h3, h4, h5, h6, blockquote")
+		) {
 			br.remove();
 		}
 	});
@@ -125,6 +134,8 @@ function normalizeHref(raw: string): string {
 function RichEditor({
 	value,
 	onChange,
+	onLoaded,
+	toolbarExtra,
 	singleLine = false,
 	ariaLabel,
 	placeholder = "",
@@ -133,11 +144,18 @@ function RichEditor({
 }: RichEditorProps) {
 	const wrapRef = useRef<HTMLDivElement>(null);
 	const insertButtonRef = useRef<HTMLButtonElement>(null);
+	const toolbarRef = useRef<HTMLDivElement>(null);
 	const linkButtonRef = useRef<HTMLButtonElement>(null);
 	const [menu, setMenu] = useState<MenuState>(null);
-	const [link, setLink] = useState<{ href: string; left: number } | null>(null);
+	const [link, setLink] = useState<{
+		href: string;
+		top: number;
+		left: number;
+	} | null>(null);
 	const onChangeRef = useRef(onChange);
 	onChangeRef.current = onChange;
+	const onLoadedRef = useRef(onLoaded);
+	onLoadedRef.current = onLoaded;
 	const onFocusRef = useRef(onFocusEditor);
 	onFocusRef.current = onFocusEditor;
 	const lastEmitted = useRef(value);
@@ -197,8 +215,11 @@ function RichEditor({
 
 	useEffect(() => {
 		if (!editor || value === lastEmitted.current) return;
-		lastEmitted.current = value;
 		editor.commands.setContent(value, false);
+		const html = editor.isEmpty ? "" : editor.getHTML();
+		lastEmitted.current = html;
+		setLink(null);
+		if (html !== value) onLoadedRef.current?.(html);
 	}, [editor, value]);
 
 	openBraceMenuRef.current = () => {
@@ -258,9 +279,15 @@ function RichEditor({
 	const openLink = () => {
 		if (!editor) return;
 		const button = linkButtonRef.current;
+		const toolbar = toolbarRef.current;
+		// Keep the popover's right edge inside the editor on narrow screens.
+		const space = toolbar?.offsetParent?.clientWidth ?? LINK_POPOVER_WIDTH;
+		const width = Math.min(LINK_POPOVER_WIDTH, space - 32);
+		const maxLeft = Math.max(16, space - width - 16);
 		setLink({
 			href: editor.getAttributes("link").href ?? "",
-			left: button ? button.offsetLeft : 16,
+			top: toolbar ? toolbar.offsetTop + toolbar.offsetHeight + 3 : 52,
+			left: Math.min(button?.offsetLeft ?? 16, maxLeft),
 		});
 	};
 
@@ -315,7 +342,12 @@ function RichEditor({
 			className={singleLine ? styles.editorWrapSingle : styles.editorWrapBody}
 		>
 			{!singleLine && (
-				<div className={styles.toolbar} role="toolbar" aria-label="Formatting">
+				<div
+					ref={toolbarRef}
+					className={styles.toolbar}
+					role="toolbar"
+					aria-label="Formatting"
+				>
 					{tool(
 						"Bold",
 						<Bold size={18} aria-hidden />,
@@ -348,24 +380,26 @@ function RichEditor({
 						openLink,
 						linkButtonRef,
 					)}
-					<span className={styles.spacer} />
-					<button
-						ref={insertButtonRef}
-						type="button"
-						className={styles.insertField}
-						aria-haspopup="listbox"
-						aria-expanded={menu?.mode === "button"}
-						data-field-menu-trigger
-						disabled={!editor}
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={openButtonMenu}
-					>
-						<span className={styles.insertFieldBraces} aria-hidden>
-							{"{ }"}
-						</span>
-						Insert field
-						<ChevronDown size={14} aria-hidden />
-					</button>
+					<div className={styles.toolbarEnd}>
+						{toolbarExtra}
+						<button
+							ref={insertButtonRef}
+							type="button"
+							className={styles.insertField}
+							aria-haspopup="listbox"
+							aria-expanded={menu?.mode === "button"}
+							data-field-menu-trigger
+							disabled={!editor}
+							onMouseDown={(event) => event.preventDefault()}
+							onClick={openButtonMenu}
+						>
+							<span className={styles.insertFieldBraces} aria-hidden>
+								{"{ }"}
+							</span>
+							Insert field
+							<ChevronDown size={14} aria-hidden />
+						</button>
+					</div>
 				</div>
 			)}
 			<EditorContent editor={editor} className={styles.editorHost} />
@@ -379,6 +413,7 @@ function RichEditor({
 			{link && (
 				<LinkPopover
 					initial={link.href}
+					top={link.top}
 					left={link.left}
 					onApply={applyLink}
 					onCancel={() => {
@@ -393,12 +428,19 @@ function RichEditor({
 
 interface LinkPopoverProps {
 	initial: string;
+	top: number;
 	left: number;
 	onApply: (href: string) => void;
 	onCancel: () => void;
 }
 
-function LinkPopover({ initial, left, onApply, onCancel }: LinkPopoverProps) {
+function LinkPopover({
+	initial,
+	top,
+	left,
+	onApply,
+	onCancel,
+}: LinkPopoverProps) {
 	const [href, setHref] = useState(initial);
 	const inputRef = useRef<HTMLInputElement>(null);
 
@@ -417,7 +459,7 @@ function LinkPopover({ initial, left, onApply, onCancel }: LinkPopoverProps) {
 	};
 
 	return (
-		<div className={styles.linkPopover} style={{ left }}>
+		<div className={styles.linkPopover} style={{ top, left }}>
 			<input
 				ref={inputRef}
 				className={styles.input}

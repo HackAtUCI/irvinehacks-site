@@ -24,10 +24,16 @@ interface RecipientLedgerProps {
 	preview: ComposePreview | null;
 	pending: boolean;
 	error: boolean;
+	groupError: boolean;
 	onRetry: () => void;
 }
 
-export type Totals = { people: number; copies: number; total: number };
+/** `people` and `total` are null while a group they depend on is uncounted. */
+export type Totals = {
+	people: number | null;
+	copies: number;
+	total: number | null;
+};
 
 export function ledgerTotals(
 	ledger: Ledger,
@@ -35,11 +41,10 @@ export function ledgerTotals(
 	stale: boolean,
 ): Totals {
 	const exact = stale ? null : preview;
-	const people = exact?.total ?? ledger.peopleCount;
-	const copies = exact
-		? exact.cc.length + exact.bcc.length
-		: ledger.copyCount;
-	return { people, copies, total: people + copies };
+	const estimate = ledger.uncounted ? null : ledger.peopleCount;
+	const people = exact ? exact.total : estimate;
+	const copies = exact ? exact.cc.length + exact.bcc.length : ledger.copyCount;
+	return { people, copies, total: people === null ? null : people + copies };
 }
 
 function RecipientLedger({
@@ -49,6 +54,7 @@ function RecipientLedger({
 	preview,
 	pending,
 	error,
+	groupError,
 	onRetry,
 }: RecipientLedgerProps) {
 	const titleId = useId();
@@ -100,17 +106,17 @@ function RecipientLedger({
 									<span
 										className={clsx(
 											styles.count,
-											row.count === 0 && styles.countMuted,
+											!row.count && styles.countMuted,
 										)}
 									>
-										{row.count}
+										{row.count ?? "—"}
 									</span>
 								</div>
 							))}
 							{totals.copies > 0 && (
 								<div className={clsx(styles.ledgerRow, styles.ledgerSubtotal)}>
 									<span>People</span>
-									<span className={styles.count}>{totals.people}</span>
+									<span className={styles.count}>{totals.people ?? "—"}</span>
 								</div>
 							)}
 						</div>
@@ -146,17 +152,20 @@ function RecipientLedger({
 					<div className={styles.ledgerTotal}>
 						<span>Total emails</span>
 						<span className={styles.totalNumber} aria-live="polite">
-							{totals.total}
+							{totals.total ?? "—"}
 						</span>
 					</div>
 				</>
 			)}
 
-			{error && (
+			{(error || groupError) && (
 				<div className={styles.noticeError} role="alert">
 					<p>
-						Couldn&apos;t get the exact count. The numbers above are an
-						estimate.
+						{groupError
+							? ledger.uncounted
+								? "Couldn't count one of the groups."
+								: "Couldn't refresh one of the groups. Its count may be out of date."
+							: "Couldn't get the exact count. The numbers above are an estimate."}
 					</p>
 					<button
 						type="button"
@@ -169,7 +178,7 @@ function RecipientLedger({
 			)}
 
 			{Array.from(decisionGroups.entries()).map(([key, group]) => {
-				const count = previews[key]?.count ?? 0;
+				const count = previews[key]?.count;
 				return (
 					<div key={key} className={styles.noticeDecision}>
 						<AlertTriangle
@@ -178,7 +187,11 @@ function RecipientLedger({
 							className={styles.noticeIcon}
 						/>
 						<p>
-							{count} {groupNoun(group, count)} {count === 1 ? "is" : "are"}{" "}
+							{count === undefined
+								? "This group is"
+								: `${count} ${groupNoun(group, count)} ${
+										count === 1 ? "is" : "are"
+								  }`}{" "}
 							picked by decision, which isn&apos;t released yet. They may not
 							know {decisionKnows(group)}.
 						</p>

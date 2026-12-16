@@ -22,6 +22,7 @@ $field-line: #b5e2c8;
 $field-text: #14603a;
 
 $error: #b42318;
+$error-strong: #912018;
 $error-tint: #fef0ee;
 $scrim: rgba(14, 20, 48, 0.42);
 
@@ -157,12 +158,13 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	background: $indigo;
 	color: $sheet;
 
-	&:hover:not(:disabled) {
+	&:hover:not(:disabled):not([aria-disabled="true"]) {
 		border-color: $indigo-strong;
 		background: $indigo-strong;
 	}
 
-	&:disabled {
+	&:disabled,
+	&[aria-disabled="true"] {
 		border-color: $line-strong;
 		background: $line-strong;
 		color: $text-secondary;
@@ -208,6 +210,22 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
 	&:hover {
 		background: $error-tint;
+	}
+}
+
+.buttonDanger {
+	@include button-base;
+	border: 1px solid $error;
+	background: $error;
+	color: $sheet;
+
+	&:hover:not([aria-disabled="true"]) {
+		border-color: $error-strong;
+		background: $error-strong;
+	}
+
+	&[aria-disabled="true"] {
+		opacity: 0.6;
 	}
 }
 
@@ -485,10 +503,18 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
 .toolbar {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 2px;
+	gap: 6px 2px;
 	padding: 8px 16px;
 	border-bottom: 1px solid $line;
+}
+
+.toolbarEnd {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
 }
 
 .toolButton {
@@ -546,6 +572,28 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	&:hover:not(:disabled),
 	&[aria-expanded="true"] {
 		border-color: $field-text;
+	}
+}
+
+.templatesButton {
+	@include button-base;
+	gap: 6px;
+	flex-shrink: 0;
+	height: 32px;
+	padding: 6px 8px 6px 10px;
+	border: 1px solid $line-strong;
+	background: $sheet;
+	color: $text-primary;
+	font-size: 13px;
+
+	&:hover {
+		background: $subtle;
+	}
+
+	&[aria-expanded="true"] {
+		border-color: $indigo-line;
+		background: $indigo-tint;
+		color: $indigo-strong;
 	}
 }
 
@@ -648,7 +696,6 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
 .linkPopover {
 	position: absolute;
-	top: 52px;
 	z-index: 30;
 	display: flex;
 	align-items: center;
@@ -739,6 +786,194 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	font-size: 12px;
 	line-height: 16px;
 	color: $text-muted;
+}
+
+// -------------------------------------------------------------
+// Templates menu and Save as template
+// -------------------------------------------------------------
+
+.templatesMenu {
+	display: flex;
+	flex-direction: column;
+
+	.rule {
+		flex-shrink: 0;
+		width: auto;
+		margin: 6px 10px;
+	}
+}
+
+.templateRows {
+	max-height: min(360px, 50vh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.templateRow {
+	position: relative;
+
+	&:hover .templateItem,
+	&:focus-within .templateItem {
+		background: $subtle;
+	}
+
+	// Leaves room for the delete button, so counts line up on every row.
+	.templateItem {
+		padding-right: 42px;
+	}
+}
+
+.templateItem {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: $text-primary;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	text-align: left;
+	cursor: pointer;
+
+	&:hover,
+	&:focus {
+		background: $subtle;
+	}
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+}
+
+.templateName {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.templateCount {
+	flex-shrink: 0;
+	color: $text-muted;
+	font-size: 13px;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+.templateDelete {
+	position: absolute;
+	top: 2px;
+	right: 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: $text-muted;
+	cursor: pointer;
+	opacity: 0;
+
+	.templateRow:hover &,
+	.templateRow:focus-within & {
+		opacity: 1;
+	}
+
+	&:hover,
+	&:focus {
+		background: $error-tint;
+		color: $error;
+	}
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+
+	// Touch screens have no hover to reveal it.
+	@media (hover: none) {
+		opacity: 1;
+	}
+}
+
+.templatesStatus {
+	padding: 8px 10px;
+	color: $text-muted;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.inlineAction {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: $indigo;
+	font-weight: 600;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
+
+.savePopover {
+	gap: 12px;
+	padding: 16px;
+}
+
+.choiceCard {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px 12px;
+	border: 1px solid $line;
+	border-radius: 8px;
+
+	.input {
+		width: 100%;
+	}
+}
+
+.choiceCardOn {
+	border-color: $indigo;
+	background: $indigo-tint;
+}
+
+.choiceLabel {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	cursor: pointer;
+
+	input {
+		width: 16px;
+		height: 16px;
+		margin: 0;
+		accent-color: $indigo;
+	}
+}
+
+.replaceWarning {
+	color: $decision-text;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.dialogText {
+	color: $text-secondary;
+	font-size: 14px;
+	line-height: 20px;
 }
 
 // -------------------------------------------------------------
@@ -847,7 +1082,6 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 		font-weight: 600;
 	}
 }
-
 
 .ledgerTotal {
 	display: flex;

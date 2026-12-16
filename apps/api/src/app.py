@@ -7,6 +7,7 @@ from routers import (
     admin,
     checkin_leads,
     compose,
+    compose_library,
     director,
     discord,
     guest,
@@ -39,6 +40,9 @@ app.include_router(
 )
 app.include_router(director.router, prefix="/director", tags=["director"])
 app.include_router(compose.router, prefix="/director/compose", tags=["director"])
+app.include_router(
+    compose_library.router, prefix="/director/compose", tags=["director"]
+)
 app.include_router(slack.router, prefix="/slack", tags=["slack"])
 app.include_router(discord.router, prefix="/discord", tags=["discord"])
 

@@ -33,7 +33,7 @@ export function groupKey(group: GroupItem): string {
 				group.role,
 				[...group.statuses].sort(),
 				[...group.decisions].sort(),
-			])
+		  ])
 		: "not_applied";
 }
 
@@ -51,13 +51,37 @@ export function fieldLabel(key: string): string | undefined {
 	return FIELDS.find((f) => f.key === key)?.label;
 }
 
-export type ComposeDraft = {
+export type EmailContent = {
 	subject_html: string;
 	body_html: string;
 	recipients: RecipientSpec;
 	include_signature: boolean;
-	preview_email?: string;
 };
+export const EMPTY_EMAIL: EmailContent = {
+	subject_html: "",
+	body_html: "",
+	recipients: { to: [], cc: [], bcc: [] },
+	include_signature: true,
+};
+export type Template = EmailContent & {
+	id: string;
+	name: string;
+	updated_at: string;
+	people: number;
+	deletable: boolean;
+};
+export type Origin =
+	| { kind: "new" }
+	| { kind: "template"; id: string; name: string }
+	| {
+			kind: "draft";
+			id: string;
+			name: string;
+			revision: number;
+			savedAt: string;
+	  };
+
+export type ComposeDraft = EmailContent & { preview_email?: string };
 export type RenderedEmail = { to: string; subject: string; html: string };
 export type ComposePreview = {
 	total: number;
@@ -95,4 +119,11 @@ export function decisionKnows(group: GroupItem): string {
 		["ACCEPTED", "WAITLISTED", "REJECTED"].includes(only)
 		? `they're ${humanize(only).toLowerCase()}`
 		: "their decision";
+}
+
+/** Whether the HTML holds no text and no fields, so the API sees it as empty. */
+export function isBlankHtml(html: string): boolean {
+	if (html.includes("data-field")) return false;
+	const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ");
+	return text.trim() === "";
 }

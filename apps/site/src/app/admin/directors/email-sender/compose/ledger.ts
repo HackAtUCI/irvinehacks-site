@@ -14,7 +14,8 @@ const FIELD_NAMES: Record<Field, string> = { to: "To", cc: "Cc", bcc: "Bcc" };
 export type PeopleRow = {
 	id: string;
 	label: string;
-	count: number;
+	/** Null until the group has been counted. */
+	count: number | null;
 	decision: boolean;
 	note?: string;
 };
@@ -31,6 +32,8 @@ export type Ledger = {
 	copies: CopyRow[];
 	peopleCount: number;
 	copyCount: number;
+	/** Some group has no preview, so the counts here are incomplete. */
+	uncounted: boolean;
 	recipients: PersonSummary[];
 };
 
@@ -43,6 +46,7 @@ export function buildLedger(
 	const claimedBy = new Map<string, string>();
 	const groupRows: PeopleRow[] = [];
 	const typedRows: PeopleRow[] = [];
+	let uncounted = false;
 
 	for (const field of fields) {
 		spec[field].forEach((item, index) => {
@@ -54,6 +58,7 @@ export function buildLedger(
 				return;
 			}
 			const preview = previews[groupKey(item)];
+			if (!preview) uncounted = true;
 			const label = preview?.label ?? "Group";
 			let fresh = 0;
 			for (const person of preview?.people ?? []) {
@@ -68,7 +73,7 @@ export function buildLedger(
 			groupRows.push({
 				id: `${field}-${index}`,
 				label: field === "to" ? label : `${FIELD_NAMES[field]} · ${label}`,
-				count: fresh,
+				count: preview ? fresh : null,
 				decision: isDecisionGroup(item),
 				note:
 					overlap > 0
@@ -116,6 +121,7 @@ export function buildLedger(
 		copies,
 		peopleCount: ordered.size,
 		copyCount: copies.reduce((sum, row) => sum + row.count, 0),
+		uncounted,
 		recipients: Array.from(ordered.values()),
 	};
 }

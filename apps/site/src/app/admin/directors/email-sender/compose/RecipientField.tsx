@@ -82,9 +82,7 @@ function RecipientField({
 		if (next.length !== items.length) onChange(next);
 		setText(invalid.join(", "));
 		setError(
-			invalid.length
-				? `“${invalid[0]}” isn't a valid email address.`
-				: "",
+			invalid.length ? `“${invalid[0]}” isn't a valid email address.` : "",
 		);
 	};
 
@@ -193,15 +191,13 @@ function RecipientField({
 									className={styles.chipMain}
 									aria-haspopup="dialog"
 									aria-label={`Edit group ${name}${
-										preview ? `, ${preview.count} people` : ""
+										preview ? `, ${preview.count} people` : ", not counted yet"
 									}`}
 									onClick={(event) => openEditor(index, event.currentTarget)}
 								>
 									<Users size={14} aria-hidden />
 									<span className={styles.chipText}>{name}</span>
-									{preview && (
-										<span className={styles.badge}>{preview.count}</span>
-									)}
+									<span className={styles.badge}>{preview?.count ?? "—"}</span>
 								</button>
 								<button
 									type="button"

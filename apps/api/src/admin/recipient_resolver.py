@@ -109,9 +109,13 @@ async def _resolve_address(item: AddressItem) -> Person:
     return person
 
 
-async def resolve_recipients(spec: RecipientSpec) -> ResolvedRecipients:
+async def resolve_recipients(
+    spec: RecipientSpec, cache: Optional[dict[str, list[Person]]] = None
+) -> ResolvedRecipients:
     """Resolve To/CC/BCC into personalized people (from To, plus every group
-    member anywhere) and plain CC/BCC addresses not already personalized."""
+    member anywhere) and plain CC/BCC addresses not already personalized.
+
+    A `cache` lets callers share one lookup per group across several specs."""
     personalized: dict[str, Person] = {}
     from_group: set[str] = set()
     typed: dict[str, list[str]] = {"to": [], "cc": [], "bcc": []}
@@ -125,7 +129,14 @@ async def resolve_recipients(spec: RecipientSpec) -> ResolvedRecipients:
                 if field == "to" and key not in personalized:
                     personalized[key] = await _resolve_address(item)
             else:
-                for person in await resolve_group(item):
+                group_key = item.model_dump_json()
+                if cache is not None and group_key in cache:
+                    group_people = cache[group_key]
+                else:
+                    group_people = await resolve_group(item)
+                    if cache is not None:
+                        cache[group_key] = group_people
+                for person in group_people:
                     key = _key(person.email)
                     # Group data wins over typed-address data; the first group
                     # to include someone wins over later ones.

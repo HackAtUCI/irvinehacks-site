@@ -6,41 +6,51 @@ import PreviewPanel from "./PreviewPanel";
 import RecipientField from "./RecipientField";
 import RecipientLedger, { ledgerTotals } from "./RecipientLedger";
 import RichEditor from "./RichEditor";
+import TemplatesMenu from "./TemplatesMenu";
 import styles from "./composer.module.scss";
 import { geistMono, geistSans } from "./fonts";
 import { buildLedger } from "./ledger";
 import {
 	ComposeDraft,
-	GroupPreview,
 	RecipientItem,
 	RecipientSpec,
 	normalizeEmail,
 } from "./types";
 import useComposePreview from "./useComposePreview";
+import { Email } from "./useEmail";
+import useGroupPreviews from "./useGroupPreviews";
 import useSignature from "./useSignature";
 
 type Field = keyof RecipientSpec;
 
-function Composer() {
-	const [spec, setSpec] = useState<RecipientSpec>({
-		to: [],
-		cc: [],
-		bcc: [],
-	});
-	const [previews, setPreviews] = useState<Record<string, GroupPreview>>({});
+interface ComposerProps {
+	email: Email;
+}
+
+function Composer({ email }: ComposerProps) {
+	const { content, setContent, setLoadedHtml, loadId } = email;
+	const spec = content.recipients;
+	const groups = useGroupPreviews(spec, loadId);
+	const { previews, onPreviewLoaded } = groups;
 	const [showCcBcc, setShowCcBcc] = useState(false);
-	const [subjectHtml, setSubjectHtml] = useState("");
-	const [bodyHtml, setBodyHtml] = useState("");
+	// Cc takes focus when the rows are opened by hand, not by loading an email.
+	const [focusCcFor, setFocusCcFor] = useState<number | null>(null);
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const [previewEmail, setPreviewEmail] = useState<string | null>(null);
-	const [includeSignature, setIncludeSignature] = useState(true);
 	const signature = useSignature();
 
 	const setField = (field: Field) => (items: RecipientItem[]) =>
-		setSpec((prev) => ({ ...prev, [field]: items }));
+		setContent((prev) => ({
+			...prev,
+			recipients: { ...prev.recipients, [field]: items },
+		}));
 
-	const onPreviewLoaded = (key: string, preview: GroupPreview) =>
-		setPreviews((prev) => ({ ...prev, [key]: preview }));
+	const [shownLoad, setShownLoad] = useState(loadId);
+	if (shownLoad !== loadId) {
+		setShownLoad(loadId);
+		setPreviewEmail(null);
+		setShowCcBcc(spec.cc.length > 0 || spec.bcc.length > 0);
+	}
 
 	const typedTo = useMemo(() => {
 		const set = new Set<string>();
@@ -56,17 +66,41 @@ function Composer() {
 
 	const draft: ComposeDraft = useMemo(
 		() => ({
-			subject_html: subjectHtml,
-			body_html: bodyHtml,
-			recipients: spec,
-			include_signature: includeSignature,
+			...content,
 			preview_email: previewEmail ?? undefined,
 		}),
-		[subjectHtml, bodyHtml, spec, includeSignature, previewEmail],
+		[content, previewEmail],
 	);
 
 	const { preview, pending, error, retry } = useComposePreview(draft);
 	const totals = ledgerTotals(ledger, preview, pending || error);
+
+	// An uncounted group's people aren't in the ledger, but the sample may be one.
+	const sampleTo = preview?.sample?.to;
+	const previewPeople = useMemo(() => {
+		const { recipients, uncounted } = ledger;
+		if (!uncounted || !sampleTo) return recipients;
+		const address = normalizeEmail(sampleTo);
+		return recipients.some((person) => person.email === address)
+			? recipients
+			: [{ name: "", email: address }, ...recipients];
+	}, [ledger, sampleTo]);
+
+	let previewBlocked: string | undefined;
+	if (spec.to.length + spec.cc.length + spec.bcc.length === 0) {
+		previewBlocked = "Add recipient to see preview";
+	} else if (totals.total === 0) {
+		previewBlocked = "Nobody is in these groups yet";
+	} else if (totals.total === null) {
+		previewBlocked = pending
+			? "Counting recipients…"
+			: "Couldn't count the recipients";
+	}
+
+	const retryCount = () => {
+		if (error) retry();
+		groups.retry();
+	};
 
 	// Like Gmail: Cc/Bcc close again when you click or tab away from them while
 	// they hold nothing, including half-typed text still in an input.
@@ -108,6 +142,7 @@ function Composer() {
 				<div className={styles.sheetColumn}>
 					<div className={styles.sheet}>
 						<RecipientField
+							key={`to-${loadId}`}
 							label="To"
 							items={spec.to}
 							onChange={setField("to")}
@@ -121,6 +156,7 @@ function Composer() {
 										className={styles.buttonGhost}
 										onClick={() => {
 											setShowCcBcc(true);
+											setFocusCcFor(loadId);
 										}}
 									>
 										Cc Bcc
@@ -131,7 +167,8 @@ function Composer() {
 						{showCcBcc && (
 							<div ref={ccBccRef}>
 								<RecipientField
-									autoFocus
+									key={`cc-${loadId}`}
+									autoFocus={focusCcFor === loadId}
 									label="Cc"
 									items={spec.cc}
 									onChange={setField("cc")}
@@ -140,6 +177,7 @@ function Composer() {
 									typedTo={typedTo}
 								/>
 								<RecipientField
+									key={`bcc-${loadId}`}
 									label="Bcc"
 									items={spec.bcc}
 									onChange={setField("bcc")}
@@ -155,8 +193,11 @@ function Composer() {
 							</span>
 							<div className={styles.rowBody}>
 								<RichEditor
-									value={subjectHtml}
-									onChange={setSubjectHtml}
+									value={content.subject_html}
+									onChange={(html) =>
+										setContent((prev) => ({ ...prev, subject_html: html }))
+									}
+									onLoaded={(html) => setLoadedHtml({ subject_html: html })}
 									singleLine
 									ariaLabel="Subject"
 									onFocusEditor={rememberEditor}
@@ -165,15 +206,26 @@ function Composer() {
 						</div>
 						<div className={styles.bodyRow}>
 							<RichEditor
-								value={bodyHtml}
-								onChange={setBodyHtml}
+								value={content.body_html}
+								onChange={(html) =>
+									setContent((prev) => ({ ...prev, body_html: html }))
+								}
+								onLoaded={(html) => setLoadedHtml({ body_html: html })}
 								ariaLabel="Email body"
 								onFocusEditor={rememberEditor}
 								getInsertTarget={() => lastEditor.current}
+								toolbarExtra={
+									<TemplatesMenu
+										content={content}
+										origin={email.origin}
+										onLoad={email.load}
+										onDeleted={email.detach}
+									/>
+								}
 							/>
 						</div>
 						<div className={styles.signatureRow}>
-							{includeSignature && signature.length > 0 && (
+							{content.include_signature && signature.length > 0 && (
 								<p className={styles.signatureText} aria-label="Signature">
 									{signature.join("\n")}
 								</p>
@@ -181,8 +233,14 @@ function Composer() {
 							<label className={styles.checkboxLabel}>
 								<input
 									type="checkbox"
-									checked={includeSignature}
-									onChange={(event) => setIncludeSignature(event.target.checked)}
+									checked={content.include_signature}
+									onChange={(event) => {
+										const { checked } = event.target;
+										setContent((prev) => ({
+											...prev,
+											include_signature: checked,
+										}));
+									}}
 								/>
 								Include signature
 							</label>
@@ -195,7 +253,7 @@ function Composer() {
 									disabled
 									title="Sending isn't available yet"
 								>
-									{totals.people > 0
+									{totals.people
 										? `Send to ${totals.people} ${
 												totals.people === 1 ? "person" : "people"
 										  }`
@@ -204,11 +262,9 @@ function Composer() {
 								<button
 									type="button"
 									className={styles.buttonSecondary}
-									aria-disabled={totals.total === 0}
-									title={
-										totals.total === 0 ? "Add recipient to see preview" : undefined
-									}
-									onClick={() => totals.total > 0 && setPreviewOpen(true)}
+									aria-disabled={!!previewBlocked}
+									title={previewBlocked}
+									onClick={() => !previewBlocked && setPreviewOpen(true)}
 								>
 									Preview as recipient
 								</button>
@@ -223,7 +279,8 @@ function Composer() {
 					preview={preview}
 					pending={pending}
 					error={error}
-					onRetry={retry}
+					groupError={groups.error}
+					onRetry={retryCount}
 				/>
 			</div>
 
@@ -234,7 +291,8 @@ function Composer() {
 				pending={pending}
 				error={error}
 				onRetry={retry}
-				recipients={ledger.recipients}
+				recipients={previewPeople}
+				incomplete={ledger.uncounted}
 				selectedEmail={previewEmail}
 				onSelectEmail={setPreviewEmail}
 			/>

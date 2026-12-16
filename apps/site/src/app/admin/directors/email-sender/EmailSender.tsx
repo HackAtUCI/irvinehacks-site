@@ -9,12 +9,7 @@ import Header from "@cloudscape-design/components/header";
 
 import UserContext from "@/lib/admin/UserContext";
 import { isDirector } from "@/lib/admin/authorization";
-import ApplyReminder from "./components/ApplyReminder";
-import ReleaseNonHackerDecisions from "./components/ReleaseDecisions";
-import ReleaseHackerDecisions from "./components/ReleaseHackerDecisions";
-import RSVPReminder from "./components/RSVPReminder";
-import Logistics from "./components/Logistics";
-import Composer from "./compose/Composer";
+import EmailWorkspace from "./EmailWorkspace";
 
 function EmailSender() {
 	const router = useRouter();
@@ -28,14 +23,7 @@ function EmailSender() {
 	return (
 		<SpaceBetween size="l">
 			<Header>Email Sender</Header>
-			<Composer />
-			<Header>Existing sends</Header>
-			<ReleaseNonHackerDecisions />
-			<ReleaseHackerDecisions />
-			<RSVPReminder />
-			<ApplyReminder />
-			<Header>Logistics Emails</Header>
-			<Logistics />
+			<EmailWorkspace />
 		</SpaceBetween>
 	);
 }

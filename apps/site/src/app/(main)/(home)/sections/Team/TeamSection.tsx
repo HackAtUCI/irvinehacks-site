@@ -21,7 +21,6 @@ import pink from "@/assets/team/made-with-love.svg";
 import orange from "@/assets/team/orange-tag.svg";
 import roundLogo from "@/assets/team/round-logo.svg";
 import pushpin from "@/assets/team/pushpin.svg";
-import loophole from "@/assets/team/loophole.svg";
 import teamNav from "@/assets/team/team-nav.svg";
 import tornStubsAll from "@/assets/team/torn-stubs-all.svg";
 import corkboard from "@/assets/team/corkboard-texture.png";
@@ -157,9 +156,9 @@ const PETR = { left: 477.1, top: -315.9, width: 526.8 };
 
 // badges are tilted and spaced like the Figma (left, middle, right)
 const BADGE_STYLES = [
-	{ rotation: -2, className: "md:mt-[7.3px]" },
-	{ rotation: 9, className: "md:ml-[39.83px]" },
-	{ rotation: -4, className: "md:ml-[53.81px] md:mt-[11.5px]" },
+	{ rotation: -2, className: "md:mt-[12px]" },
+	{ rotation: 9, className: "md:ml-[68px]" },
+	{ rotation: -4, className: "md:ml-[44px] md:mt-[16px]" },
 ];
 
 // how far (px) a tab can be pulled, and how far you need to drag to tear it
@@ -688,7 +687,7 @@ export default function TeamSection() {
 									},
 								}}
 							>
-								<div className="relative z-10 mt-2 flex w-full flex-wrap items-start justify-center gap-x-6 gap-y-2 md:-mt-[17.2px] md:flex-nowrap md:gap-0">
+								<div className="relative z-10 mt-2 flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-4 md:-mt-[17.2px] md:flex-nowrap md:gap-0">
 									{directors.map((director, index) => (
 										<DirectorBadge
 											key={director.name}
@@ -745,9 +744,9 @@ function DirectorBadge({
 	badgeStyle: { rotation: number; className: string };
 }) {
 	const reduceMotion = useReducedMotion();
-	const { x, y, onPointerMove, onPointerLeave } = useRepel(16, 150, 14);
-	// tilts a little further in the direction it gets pushed
-	const rotate = useTransform(x, (value) => badgeStyle.rotation + value * 0.25);
+	const { x, y, onPointerMove, onPointerLeave } = useRepel(6, 150, 14);
+	// pivots around the stationary pushpin so the bottom swings away from the mouse
+	const rotate = useTransform(x, (value) => badgeStyle.rotation - value * 1.4);
 
 	return (
 		<div
@@ -756,6 +755,7 @@ function DirectorBadge({
 			onPointerLeave={onPointerLeave}
 		>
 			<motion.div
+				className="relative"
 				initial={
 					reduceMotion
 						? false
@@ -770,15 +770,61 @@ function DirectorBadge({
 					delay: 0.04 + index * 0.04,
 				}}
 			>
-				<motion.div className="relative w-[185.28px]" style={{ x, y, rotate }}>
+				{/* stationary pushpin pinned to the board; the badge below hangs and swings off it */}
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute left-1/2 top-[-46.23px] z-20 flex h-[47.74px] w-[70.4px] -translate-x-1/2 items-center justify-center"
+				>
+					<svg
+						viewBox="0 0 82 56"
+						fill="none"
+						className="h-auto w-[72.03px] max-w-none"
+						style={{ transform: `rotate(${badgeStyle.rotation + 2}deg)` }}
+					>
+						<path
+							d="M38.2762 47.5007C37.9177 46.6098 38.1396 42.8104 38.1396 42.8104L41.8156 42.7171C41.8156 42.7171 41.3766 47.3543 41.0729 47.8204C40.8581 48.15 40.0186 48.2134 39.5602 48.1964C39.0174 48.1763 38.479 48.0046 38.2762 47.5007Z"
+							fill="#AAD0FC"
+							strokeWidth="0.111266"
+							stroke="#AAD0FC"
+						/>
+						<path
+							d="M33.0614 20.6269L33.4206 16.4005L33.8272 15.6324L48.2368 16.2881L48.3335 21.3281C48.3335 21.3281 49.9629 22.2317 50.8499 23.0146C52.6953 24.6435 53.5304 25.9697 54.2446 28.3253C55.1023 31.1543 55.1303 33.1733 53.9642 35.8897C52.6942 38.8482 50.8442 40.0717 48.0012 41.5826C43.782 43.8249 40.4405 43.6511 35.8014 42.5076C32.8945 41.7911 30.8951 41.449 28.8604 39.2528C27.3632 37.6369 26.8147 36.3632 26.3196 34.2168C25.7866 31.9062 25.8224 30.4152 26.5175 28.1481C27.1396 26.1193 27.847 25.0328 29.2834 23.4708C30.5334 22.1115 33.0614 20.6269 33.0614 20.6269Z"
+							fill="#2581E6"
+							strokeWidth="0.111266"
+							stroke="#2581E6"
+						/>
+						<path
+							d="M30.8523 13.929C30.5157 13.3709 30.2012 12.1901 30.2012 12.1901L51.2413 13.5506C51.2413 13.5506 51.1203 14.2513 50.9466 14.5794C50.7433 14.9634 49.8177 15.8836 48.9704 16.5315C47.0224 18.021 45.677 18.2 43.2407 18.4794C41.3874 18.692 40.304 18.5768 38.47 18.2351C36.206 17.8133 34.7897 17.5756 32.9278 16.2203C31.8607 15.4436 31.5519 15.0891 30.8523 13.929Z"
+							fill="#AAD0FC"
+							strokeWidth="0.111266"
+							stroke="#AAD0FC"
+						/>
+						<path
+							d="M30.2514 8.70738C30.6952 7.71587 31.1695 7.08602 31.9724 6.35427C33.5721 4.89629 34.8305 4.48779 36.911 3.89091C39.2292 3.22584 40.9519 3.10344 43.3189 3.56584C47.1516 4.31459 50.0117 5.61875 51.6721 8.90735C52.7362 11.015 51.936 13.0496 50.421 14.8604C48.865 16.7203 46.6914 17.1256 44.534 17.4102C40.2745 17.9721 33.9121 16.8654 31.3998 14.1509C29.9937 12.6315 29.3638 10.6904 30.2514 8.70738Z"
+							fill="#2581E6"
+							strokeWidth="0.111266"
+							stroke="#2581E6"
+						/>
+					</svg>
+				</div>
+
+				<motion.div
+					className="relative w-[185.28px]"
+					style={{ x, y, rotate, transformOrigin: "50% -7px" }}
+				>
 				{/* the loophole SVG is exported at -2deg, so rotate it back to straight */}
-				<div className="absolute left-1/2 top-[-46.23px] z-10 flex h-[47.74px] w-[70.4px] -translate-x-1/2 items-center justify-center">
-					<Image
-						src={loophole}
-						alt=""
+				<div className="pointer-events-none absolute left-1/2 top-[-46.23px] z-10 flex h-[47.74px] w-[70.4px] -translate-x-1/2 items-center justify-center">
+					<svg
+						viewBox="0 0 82 56"
+						fill="none"
 						aria-hidden="true"
-						className="pointer-events-none h-auto w-[72.03px] max-w-none rotate-2"
-					/>
+						className="h-auto w-[72.03px] max-w-none rotate-2"
+					>
+						<path
+							d="M73.2457 37.202C77.6613 37.0478 81.3658 40.5023 81.52 44.9179L81.7992 52.913L61.8114 53.611L61.7416 51.6122C61.5874 47.1966 57.8829 43.7421 53.4673 43.8963L29.4819 44.7339C25.0663 44.8881 21.6118 48.5926 21.766 53.0082L21.8358 55.007L1.84794 55.705L1.56875 47.7098C1.41455 43.2943 4.86909 39.5897 9.28468 39.4355L73.2457 37.202Z"
+							fill="#F6F5F3"
+						/>
+					</svg>
 				</div>
 
 				<div
@@ -844,16 +890,9 @@ function PolaroidCard({
 	index: number;
 }) {
 	const reduceMotion = useReducedMotion();
-	// polaroids have more resistance: smaller reach and a stiffer spring
-	const { x, y, onPointerMove, onPointerLeave } = useRepel(7, 260, 24);
-	const rotate = useTransform(x, (value) => value * 0.15);
 
 	return (
-		<div
-			className="relative w-[142px] shrink-0 pt-[13.82px]"
-			onPointerMove={onPointerMove}
-			onPointerLeave={onPointerLeave}
-		>
+		<div className="relative w-[142px] shrink-0 pt-[13.82px]">
 			<motion.div
 				initial={
 					reduceMotion
@@ -869,7 +908,7 @@ function PolaroidCard({
 					delay: 0.04 + index * 0.04,
 				}}
 			>
-				<motion.div className="relative" style={{ x, y, rotate }}>
+				<div className="relative">
 				<div
 					aria-hidden="true"
 					className="absolute left-[40.64px] top-[-13.82px] z-10 h-5 w-[60px] rounded-[3.52px] bg-[rgba(255,204,64,0.9)]"
@@ -917,7 +956,7 @@ function PolaroidCard({
 						</div>
 					</div>
 				</div>
-				</motion.div>
+				</div>
 			</motion.div>
 		</div>
 	);

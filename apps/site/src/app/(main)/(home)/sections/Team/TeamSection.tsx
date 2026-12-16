@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
 import {
 	animate,
@@ -22,16 +22,8 @@ import roundLogo from "@/assets/team/round-logo.svg";
 import pushpin from "@/assets/team/pushpin.svg";
 import loophole from "@/assets/team/loophole.svg";
 import teamNav from "@/assets/team/team-nav.svg";
+import tornStubsAll from "@/assets/team/torn-stubs-all.svg";
 import corkboard from "@/assets/team/corkboard-texture.png";
-import unionLog from "@/assets/team/union-log.svg";
-import unionCorp from "@/assets/team/union-corp.svg";
-import unionMark from "@/assets/team/union-mark.svg";
-import unionDes from "@/assets/team/union-design.svg";
-import unionTech from "@/assets/team/union-tech.svg";
-import tornGapSmall from "@/assets/team/torn-gap-small.svg";
-import tornGapLarge from "@/assets/team/torn-gap-large.svg";
-import tornGapSmallFlipped from "@/assets/team/torn-gap-small-flipped.svg";
-import tornGapLargeFlipped from "@/assets/team/torn-gap-large-flipped.svg";
 import stubCorp from "@/assets/team/stub-corporate.svg";
 import stubDes from "@/assets/team/stub-design.svg";
 import stubLog from "@/assets/team/stub-logistics.svg";
@@ -70,10 +62,6 @@ interface TabConfig {
 	untornStub: NavPiece;
 	tornStub: NavPiece;
 	shadow: NavPiece;
-	// jagged edge left on the flyer after this tab is torn off
-	union: NavPiece;
-	// small jagged edges between the tabs that are still attached
-	tornEdges: NavPiece[];
 	untornLabel: { left: number; top: number };
 	tornLabel: { left: number; top: number };
 	labelRotation: number;
@@ -96,45 +84,13 @@ const CARD_SHADOW = "shadow-[1.76px_3.52px_3.52px_0px_rgba(0,0,0,0.25)]";
 // the flyer and everything attached to it is tilted 4deg
 const TILT = "rotate(4deg)";
 
-// the small jagged edges, one per gap between tabs (left to right).
-// the "flipped" SVGs are mirrored copies, so their shadow still falls down-right
-const EDGE_LEFT: NavPiece = {
-	image: tornGapSmall,
-	left: 222.77,
-	top: 159.45,
+// continuous jagged bottom edge across all 5 tab slots, tilted 4deg to match the flyer
+const TORN_EDGE: NavPiece = {
+	image: tornStubsAll,
+	left: 221.94,
+	top: 169.41,
 	transform: TILT,
 };
-const EDGE_LOG_CORP: NavPiece = {
-	image: tornGapSmall,
-	left: 304.57,
-	top: 165.18,
-	transform: TILT,
-};
-const EDGE_CORP_MARK: NavPiece = {
-	image: tornGapLarge,
-	left: 385.89,
-	top: 170.88,
-	transform: TILT,
-};
-const EDGE_MARK_DES: NavPiece = {
-	image: tornGapSmallFlipped,
-	left: 470.17,
-	top: 176.76,
-	transform: TILT,
-};
-const EDGE_DES_TECH: NavPiece = {
-	image: tornGapLargeFlipped,
-	left: 553.48,
-	top: 182.6,
-	transform: TILT,
-};
-const ALL_EDGES = [
-	EDGE_LEFT,
-	EDGE_LOG_CORP,
-	EDGE_CORP_MARK,
-	EDGE_MARK_DES,
-	EDGE_DES_TECH,
-];
 
 const COMMITTEE_TABS: TabConfig[] = [
 	{
@@ -142,8 +98,6 @@ const COMMITTEE_TABS: TabConfig[] = [
 		untornStub: { image: stubLog, left: 249.33, top: 160.39 },
 		tornStub: { image: tornLog, left: 246.43, top: 195.31 },
 		shadow: { image: shadowLog, left: 251.63, top: 186.79, transform: TILT },
-		union: { image: unionLog, left: 221.78, top: 158.03 },
-		tornEdges: [EDGE_CORP_MARK, EDGE_MARK_DES, EDGE_DES_TECH],
 		untornLabel: { left: 279.63, top: 250.94 },
 		tornLabel: { left: 277.4, top: 261.4 },
 		labelRotation: -83.03,
@@ -153,8 +107,6 @@ const COMMITTEE_TABS: TabConfig[] = [
 		untornStub: { image: stubCorp, left: 323.01, top: 165.56 },
 		tornStub: { image: tornCorp, left: 320.11, top: 200.47 },
 		shadow: { image: shadowCorp, left: 325.48, top: 189.3, transform: TILT },
-		union: { image: unionCorp, left: 303.58, top: 163.74 },
-		tornEdges: [EDGE_LEFT, EDGE_MARK_DES, EDGE_DES_TECH],
 		untornLabel: { left: 358.43, top: 255.66 },
 		tornLabel: { left: 359.06, top: 268.64 },
 		labelRotation: -80.12,
@@ -164,8 +116,6 @@ const COMMITTEE_TABS: TabConfig[] = [
 		untornStub: { image: stubMark, left: 422.79, top: 172.4 },
 		tornStub: { image: tornMark, left: 421.6, top: 212.64 },
 		shadow: { image: shadowMark, left: 423.32, top: 195.86, transform: TILT },
-		union: { image: unionMark, left: 386.06, top: 169.47 },
-		tornEdges: [EDGE_LEFT, EDGE_LOG_CORP, EDGE_DES_TECH],
 		untornLabel: { left: 446.75, top: 260.68 },
 		tornLabel: { left: 448.94, top: 275.77 },
 		labelRotation: -86,
@@ -175,8 +125,6 @@ const COMMITTEE_TABS: TabConfig[] = [
 		untornStub: { image: stubDes, left: 498.72, top: 177.84 },
 		tornStub: { image: tornDes, left: 495.05, top: 223.85 },
 		shadow: { image: shadowDes, left: 500.67, top: 214.28, transform: TILT },
-		union: { image: unionDes, left: 469.73, top: 175.32 },
-		tornEdges: [EDGE_LEFT, EDGE_LOG_CORP, EDGE_CORP_MARK],
 		untornLabel: { left: 526.39, top: 271.65 },
 		tornLabel: { left: 526.0, top: 289.9 },
 		labelRotation: -81.9,
@@ -186,8 +134,6 @@ const COMMITTEE_TABS: TabConfig[] = [
 		untornStub: { image: stubTech, left: 590.38, top: 184.12 },
 		tornStub: { image: tornTech, left: 586.98, top: 227.33 },
 		shadow: { image: shadowTech, left: 593.67, top: 185.65, transform: TILT },
-		union: { image: unionTech, left: 552.51, top: 181.18 },
-		tornEdges: [EDGE_LEFT, EDGE_LOG_CORP, EDGE_CORP_MARK, EDGE_MARK_DES],
 		untornLabel: { left: 614.13, top: 275.4 },
 		tornLabel: { left: 615.43, top: 295.47 },
 		labelRotation: -86,
@@ -221,7 +167,6 @@ const CORK_TILE_COUNT = 12;
 
 const MAX_PULL = 16;
 const TEAR_DISTANCE = 48;
-const CLICK_TUG = 10;
 
 // converts Figma px to a % of the nav, so the nav scales with its width
 function toNavPercent(value: number, start: number, size: number) {
@@ -362,8 +307,52 @@ function CommitteeTab({
 	// the torn-off tab's drop + sway after tearing
 	const tornY = useMotionValue(0);
 	const tornRotate = useMotionValue(0);
+	const untornOpacity = useMotionValue(isSelected ? 0 : 1);
+	const [isReattaching, setIsReattaching] = useState(false);
 
 	const wasDragged = useRef(false);
+	const prevIsSelected = useRef(isSelected);
+
+	// when another tab is selected, slide tornStub back up behind TORN_EDGE, then fade untornStub in
+	useEffect(() => {
+		const wasSelected = prevIsSelected.current;
+		prevIsSelected.current = isSelected;
+
+		if (wasSelected && !isSelected) {
+			if (reduceMotion) {
+				untornOpacity.set(1);
+				return;
+			}
+
+			let cancelled = false;
+			setIsReattaching(true);
+			untornOpacity.set(0);
+			const navScale = (navRef.current?.offsetWidth ?? NAV_WIDTH) / NAV_WIDTH;
+			const targetY = (tab.untornLabel.top - tab.tornLabel.top) * navScale;
+
+			(async () => {
+				await animate(tornY, targetY, {
+					duration: 0.22,
+					ease: "easeInOut",
+				});
+				if (cancelled) return;
+				await animate(untornOpacity, 1, { duration: 0.12, ease: "easeOut" });
+				if (!cancelled) setIsReattaching(false);
+			})();
+
+			return () => {
+				cancelled = true;
+			};
+		}
+	}, [
+		isSelected,
+		navRef,
+		reduceMotion,
+		tab.tornLabel.top,
+		tab.untornLabel.top,
+		tornY,
+		untornOpacity,
+	]);
 
 	// pulling gives a little at first, then resists more and more
 	function getPull(dragDistance: number) {
@@ -376,16 +365,8 @@ function CommitteeTab({
 		animate(pull, 0, { type: "spring", stiffness: 300, damping: 36 });
 	}
 
-	async function tearOff() {
+	function tearOff() {
 		if (isSelected) return;
-
-		if (!reduceMotion) {
-			// tug against the paper before it gives way
-			await animate(pull, Math.max(pull.get(), CLICK_TUG), {
-				duration: 0.25,
-				ease: "easeOut",
-			});
-		}
 
 		// the torn tab starts where the attached tab was, so it looks like it drops off
 		const navScale = (navRef.current?.offsetWidth ?? NAV_WIDTH) / NAV_WIDTH;
@@ -396,19 +377,20 @@ function CommitteeTab({
 		);
 		tornRotate.set(0);
 
+		setIsReattaching(false);
+		untornOpacity.set(0);
 		onSelect(tab.name);
 		pull.set(0);
 
 		if (!reduceMotion) {
 			animate(tornY, 0, {
-				type: "spring",
-				stiffness: 220,
-				damping: 26,
+				duration: 0.22,
+				ease: "easeInOut",
 			});
-			animate(tornRotate, [0, -1.5, 0.6, 0], {
-				duration: 0.6,
-				ease: "easeOut",
-				times: [0, 0.35, 0.7, 1],
+			animate(tornRotate, [0, -1.5, 0], {
+				duration: 0.28,
+				ease: "easeInOut",
+				times: [0, 0.45, 1],
 			});
 		}
 	}
@@ -422,6 +404,7 @@ function CommitteeTab({
 				style={{
 					y: pull,
 					rotate,
+					opacity: untornOpacity,
 					transformOrigin: `${toNavPercent(
 						pivotX,
 						NAV_LEFT,
@@ -455,13 +438,15 @@ function CommitteeTab({
 			{/* torn-off tab: drops from where the attached tab was, then sways */}
 			<motion.div
 				aria-hidden="true"
-				className="pointer-events-none absolute z-[3]"
+				className={`pointer-events-none absolute ${
+					isReattaching ? "z-[1]" : "z-[3]"
+				}`}
 				style={{
 					...getNavStyle(tornStub),
 					y: tornY,
 					rotate: tornRotate,
 					transformOrigin: "50% 0%",
-					visibility: isSelected ? "visible" : "hidden",
+					visibility: isSelected || isReattaching ? "visible" : "hidden",
 				}}
 			>
 				<Image
@@ -521,7 +506,7 @@ function CommitteeTab({
 					// small tug on hover as a hint that the tab can be pulled
 					if (isSelected || reduceMotion || event.pointerType !== "mouse")
 						return;
-					animate(pull, 3, { type: "spring", stiffness: 300, damping: 36 });
+					animate(pull, 4, { type: "spring", stiffness: 400, damping: 22 });
 				}}
 				onPointerLeave={() => {
 					if (!isSelected) springBack();
@@ -555,9 +540,6 @@ export default function TeamSection() {
 	const [selectedCommittee, setSelectedCommittee] =
 		useState<Committee>("Logistics");
 	const navRef = useRef<HTMLDivElement>(null);
-	const selectedTab =
-		COMMITTEE_TABS.find((tab) => tab.name === selectedCommittee) ??
-		COMMITTEE_TABS[0];
 
 	const members: TeamMember[] = teamMembers[selectedCommittee];
 	const directors = members.filter((member) =>
@@ -656,39 +638,13 @@ export default function TeamSection() {
 								style={getNavStyle(FLYER)}
 							/>
 
-							{/*
-							 * jagged edges: every one is always rendered (so nothing has to load on click)
-							 * and only shown when it belongs to the selected tab. this way they switch in
-							 * the same frame as the tab tears off, with no fade
-							 */}
-							{COMMITTEE_TABS.map((tab) => (
-								<Image
-									key={tab.name}
-									src={tab.union.image}
-									alt=""
-									aria-hidden="true"
-									className="pointer-events-none absolute z-[2]"
-									style={{
-										...getNavStyle(tab.union),
-										visibility: tab === selectedTab ? "visible" : "hidden",
-									}}
-								/>
-							))}
-							{ALL_EDGES.map((edge) => (
-								<Image
-									key={edge.left}
-									src={edge.image}
-									alt=""
-									aria-hidden="true"
-									className="pointer-events-none absolute z-[2]"
-									style={{
-										...getNavStyle(edge),
-										visibility: selectedTab.tornEdges.includes(edge)
-											? "visible"
-											: "hidden",
-									}}
-								/>
-							))}
+							<Image
+								src={TORN_EDGE.image}
+								alt=""
+								aria-hidden="true"
+								className="pointer-events-none absolute z-[2]"
+								style={getNavStyle(TORN_EDGE)}
+							/>
 
 							{COMMITTEE_TABS.map((tab) => (
 								<CommitteeTab

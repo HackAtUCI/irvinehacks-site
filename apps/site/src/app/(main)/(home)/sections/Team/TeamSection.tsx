@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
 import {
+	AnimatePresence,
 	animate,
 	motion,
 	useMotionValue,
@@ -540,6 +541,7 @@ export default function TeamSection() {
 	const [selectedCommittee, setSelectedCommittee] =
 		useState<Committee>("Logistics");
 	const navRef = useRef<HTMLDivElement>(null);
+	const reduceMotion = useReducedMotion();
 
 	const members: TeamMember[] = teamMembers[selectedCommittee];
 	const directors = members.filter((member) =>
@@ -674,28 +676,52 @@ export default function TeamSection() {
 							))}
 						</div>
 
-						<div className="relative z-10 mt-2 flex w-full flex-wrap items-start justify-center gap-x-6 gap-y-2 md:-mt-[17.2px] md:flex-nowrap md:gap-0">
-							{directors.map((director, index) => (
-								<DirectorBadge
-									key={director.name}
-									member={director}
-									badgeStyle={BADGE_STYLES[index % BADGE_STYLES.length]}
-								/>
-							))}
-						</div>
-
-						<div className="mt-8 flex w-full flex-col items-center gap-4 md:mt-[30.6px]">
-							{cardRows.map((row) => (
-								<div
-									key={row.map((member) => member.name).join("|")}
-									className="flex flex-wrap justify-center gap-x-6 gap-y-4"
-								>
-									{row.map((member) => (
-										<PolaroidCard key={member.name} member={member} />
+						<AnimatePresence mode="wait" initial={false}>
+							<motion.div
+								key={selectedCommittee}
+								exit={{
+									opacity: 0,
+									y: 60,
+									transition: {
+										duration: reduceMotion ? 0 : 0.18,
+										ease: "easeIn",
+									},
+								}}
+							>
+								<div className="relative z-10 mt-2 flex w-full flex-wrap items-start justify-center gap-x-6 gap-y-2 md:-mt-[17.2px] md:flex-nowrap md:gap-0">
+									{directors.map((director, index) => (
+										<DirectorBadge
+											key={director.name}
+											member={director}
+											index={index}
+											badgeStyle={BADGE_STYLES[index % BADGE_STYLES.length]}
+										/>
 									))}
 								</div>
-							))}
-						</div>
+
+								<div className="mt-8 flex w-full flex-col items-center gap-4 md:mt-[30.6px]">
+									{cardRows.map((row, rowIndex) => {
+										const rowOffset = cardRows
+											.slice(0, rowIndex)
+											.reduce((sum, prev) => sum + prev.length, 0);
+										return (
+											<div
+												key={row.map((member) => member.name).join("|")}
+												className="flex flex-wrap justify-center gap-x-6 gap-y-4"
+											>
+												{row.map((member, cardIndex) => (
+													<PolaroidCard
+														key={member.name}
+														member={member}
+														index={directors.length + rowOffset + cardIndex}
+													/>
+												))}
+											</div>
+										);
+									})}
+								</div>
+							</motion.div>
+						</AnimatePresence>
 					</div>
 				</div>
 			</div>
@@ -711,11 +737,14 @@ export default function TeamSection() {
 
 function DirectorBadge({
 	member,
+	index,
 	badgeStyle,
 }: {
 	member: TeamMember;
+	index: number;
 	badgeStyle: { rotation: number; className: string };
 }) {
+	const reduceMotion = useReducedMotion();
 	const { x, y, onPointerMove, onPointerLeave } = useRepel(16, 150, 14);
 	// tilts a little further in the direction it gets pushed
 	const rotate = useTransform(x, (value) => badgeStyle.rotation + value * 0.25);
@@ -726,7 +755,22 @@ function DirectorBadge({
 			onPointerMove={onPointerMove}
 			onPointerLeave={onPointerLeave}
 		>
-			<motion.div className="relative w-[185.28px]" style={{ x, y, rotate }}>
+			<motion.div
+				initial={
+					reduceMotion
+						? false
+						: { y: -220, opacity: 0, rotate: index % 2 ? 7 : -7 }
+				}
+				animate={{ y: 0, opacity: 1, rotate: 0 }}
+				transition={{
+					type: "spring",
+					stiffness: 230,
+					damping: 19,
+					mass: 0.8,
+					delay: 0.04 + index * 0.04,
+				}}
+			>
+				<motion.div className="relative w-[185.28px]" style={{ x, y, rotate }}>
 				{/* the loophole SVG is exported at -2deg, so rotate it back to straight */}
 				<div className="absolute left-1/2 top-[-46.23px] z-10 flex h-[47.74px] w-[70.4px] -translate-x-1/2 items-center justify-center">
 					<Image
@@ -786,12 +830,20 @@ function DirectorBadge({
 						</span>
 					</div>
 				</div>
+				</motion.div>
 			</motion.div>
 		</div>
 	);
 }
 
-function PolaroidCard({ member }: { member: TeamMember }) {
+function PolaroidCard({
+	member,
+	index,
+}: {
+	member: TeamMember;
+	index: number;
+}) {
+	const reduceMotion = useReducedMotion();
 	// polaroids have more resistance: smaller reach and a stiffer spring
 	const { x, y, onPointerMove, onPointerLeave } = useRepel(7, 260, 24);
 	const rotate = useTransform(x, (value) => value * 0.15);
@@ -802,7 +854,22 @@ function PolaroidCard({ member }: { member: TeamMember }) {
 			onPointerMove={onPointerMove}
 			onPointerLeave={onPointerLeave}
 		>
-			<motion.div className="relative" style={{ x, y, rotate }}>
+			<motion.div
+				initial={
+					reduceMotion
+						? false
+						: { y: -220, opacity: 0, rotate: index % 2 ? 7 : -7 }
+				}
+				animate={{ y: 0, opacity: 1, rotate: 0 }}
+				transition={{
+					type: "spring",
+					stiffness: 230,
+					damping: 19,
+					mass: 0.8,
+					delay: 0.04 + index * 0.04,
+				}}
+			>
+				<motion.div className="relative" style={{ x, y, rotate }}>
 				<div
 					aria-hidden="true"
 					className="absolute left-[40.64px] top-[-13.82px] z-10 h-5 w-[60px] rounded-[3.52px] bg-[rgba(255,204,64,0.9)]"
@@ -850,6 +917,7 @@ function PolaroidCard({ member }: { member: TeamMember }) {
 						</div>
 					</div>
 				</div>
+				</motion.div>
 			</motion.div>
 		</div>
 	);

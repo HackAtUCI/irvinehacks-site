@@ -100,12 +100,6 @@ export const teamMembers = {
 			linkedInUrl: "https://www.linkedin.com/in/elysiatrocio/",
 		},
 		{
-			name: "Jolene Chou",
-			position: "Logistics Organizer",
-			image: "/team/jolene.webp",
-			linkedInUrl: "https://www.linkedin.com/in/jolene-chou/",
-		},
-		{
 			name: "Kailey Trinh",
 			position: "Logistics Organizer",
 			image: "/team/kailey.webp",
@@ -250,7 +244,7 @@ export const teamMembers = {
 		{
 			name: "Joshua Sullivan",
 			position: "Tech Director",
-			image: "/team/josh.webp",
+			image: "/team/josh.jpg",
 			linkedInUrl: "https://www.linkedin.com/in/joshua-micah-sullivan/",
 		},
 		{

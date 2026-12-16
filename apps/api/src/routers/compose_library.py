@@ -101,7 +101,7 @@ async def replace_template(
 
 @router.delete("/templates/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_template(template_id: str) -> Response:
-    """Delete a template. Emails and drafts made from it are unaffected."""
+    """Delete a template. Emails made from it are unaffected."""
     if template_id in email_library.DECISION_TEMPLATE_IDS:
         raise HTTPException(status.HTTP_409_CONFLICT, CANNOT_DELETE)
     if not await mongodb_handler.delete_one(

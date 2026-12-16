@@ -98,7 +98,7 @@ function useEmail() {
 		[],
 	);
 
-	/** Keep the text but forget the template or draft, once that is deleted. */
+	/** Keep the text but forget the template, once that is deleted. */
 	const detach = useCallback(
 		(id: string) =>
 			setState((prev) =>

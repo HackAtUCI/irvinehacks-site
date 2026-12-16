@@ -3,7 +3,6 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import clsx from "clsx";
 
 import ConfirmDialog from "./ConfirmDialog";
-import SaveTemplatePopover from "./SaveTemplatePopover";
 import styles from "./composer.module.scss";
 import { EmailContent, Origin, Template } from "./types";
 import useTemplates from "./useTemplates";
@@ -12,47 +11,35 @@ const MENU_WIDTH = 340;
 const EDGE = 12;
 
 interface TemplatesMenuProps {
-	content: EmailContent;
-	origin: Origin;
 	onLoad: (content: EmailContent, origin: Origin) => void;
 	onDeleted: (id: string) => void;
 }
 
-type Panel = { kind: "menu" | "save"; style: CSSProperties } | null;
-
 /** The Templates button, with everything that opens from it. */
-function TemplatesMenu({
-	content,
-	origin,
-	onLoad,
-	onDeleted,
-}: TemplatesMenuProps) {
+function TemplatesMenu({ onLoad, onDeleted }: TemplatesMenuProps) {
 	const { remove } = useTemplates();
 	const triggerRef = useRef<HTMLButtonElement>(null);
-	const [panel, setPanel] = useState<Panel>(null);
-	const [saving, setSaving] = useState(false);
+	/** Where the menu sits while it is open. */
+	const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
 	const [deleting, setDeleting] = useState<Template | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [deleteError, setDeleteError] = useState("");
 
-	const open = (kind: "menu" | "save") => {
+	const open = () => {
 		const button = triggerRef.current;
 		if (!button) return;
 		const space = button.offsetParent?.clientWidth ?? MENU_WIDTH;
 		const width = Math.min(MENU_WIDTH, space - 2 * EDGE);
 		const right = button.offsetLeft + button.offsetWidth;
-		setPanel({
-			kind,
-			style: {
-				top: button.offsetTop + button.offsetHeight + 6,
-				left: Math.max(EDGE, right - width),
-				width,
-			},
+		setMenuStyle({
+			top: button.offsetTop + button.offsetHeight + 6,
+			left: Math.max(EDGE, right - width),
+			width,
 		});
 	};
 
 	const close = (refocus = true) => {
-		setPanel(null);
+		setMenuStyle(null);
 		if (refocus) triggerRef.current?.focus();
 	};
 
@@ -94,42 +81,25 @@ function TemplatesMenu({
 				type="button"
 				className={styles.templatesButton}
 				aria-haspopup="menu"
-				aria-expanded={panel !== null}
-				aria-disabled={saving}
+				aria-expanded={menuStyle !== null}
 				data-templates-trigger
-				onClick={() => {
-					// Closing mid-save would hide an error that arrives later.
-					if (saving) return;
-					if (panel) close();
-					else open("menu");
-				}}
+				onClick={() => (menuStyle ? close() : open())}
 			>
 				Templates
 				<ChevronDown size={14} aria-hidden />
 			</button>
-			{panel?.kind === "menu" && (
+			{menuStyle && (
 				<TemplateList
-					style={panel.style}
+					style={menuStyle}
 					onChoose={choose}
 					onDelete={askToDelete}
-					onSaveAs={() => open("save")}
 					onDismiss={close}
-				/>
-			)}
-			{panel?.kind === "save" && (
-				<SaveTemplatePopover
-					style={panel.style}
-					content={content}
-					origin={origin}
-					saving={saving}
-					onSavingChange={setSaving}
-					onClose={close}
 				/>
 			)}
 			<ConfirmDialog
 				open={deleting !== null}
 				title={`Delete “${deleting?.name ?? ""}”?`}
-				body="This removes it for every director. Emails and drafts made from it aren't affected."
+				body="This removes it for every director. Emails made from it aren't affected."
 				confirmLabel="Delete template"
 				busy={busy}
 				error={deleteError}
@@ -144,7 +114,6 @@ interface TemplateListProps {
 	style: CSSProperties;
 	onChoose: (template: Template) => void;
 	onDelete: (template: Template) => void;
-	onSaveAs: () => void;
 	onDismiss: (refocus?: boolean) => void;
 }
 
@@ -152,7 +121,6 @@ function TemplateList({
 	style,
 	onChoose,
 	onDelete,
-	onSaveAs,
 	onDismiss,
 }: TemplateListProps) {
 	// Opening the menu mounts this, which also refreshes the people counts.
@@ -307,17 +275,6 @@ function TemplateList({
 					{!loading && !error && "No templates yet"}
 				</div>
 			)}
-			<hr className={styles.rule} />
-			<button
-				type="button"
-				role="menuitem"
-				tabIndex={-1}
-				className={styles.templateItem}
-				data-menu-item
-				onClick={onSaveAs}
-			>
-				Save as template…
-			</button>
 		</div>
 	);
 }

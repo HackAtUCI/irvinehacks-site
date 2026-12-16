@@ -72,14 +72,7 @@ export type Template = EmailContent & {
 };
 export type Origin =
 	| { kind: "new" }
-	| { kind: "template"; id: string; name: string }
-	| {
-			kind: "draft";
-			id: string;
-			name: string;
-			revision: number;
-			savedAt: string;
-	  };
+	| { kind: "template"; id: string; name: string };
 
 export type ComposeDraft = EmailContent & { preview_email?: string };
 export type RenderedEmail = { to: string; subject: string; html: string };

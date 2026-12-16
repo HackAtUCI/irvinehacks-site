@@ -24,6 +24,7 @@ function useTemplates() {
 		try {
 			const res = await axios.post<Template>(URL, { name, ...content });
 			void mutate((list) => list && [...list, res.data]);
+			return res.data;
 		} catch (err) {
 			// The name may belong to a template this list doesn't have yet.
 			if (hasStatus(err, 409)) void mutate();
@@ -35,6 +36,7 @@ function useTemplates() {
 		try {
 			const res = await axios.put<Template>(templateUrl(id), content);
 			void mutate((list) => list?.map((t) => (t.id === id ? res.data : t)));
+			return res.data;
 		} catch (err) {
 			if (hasStatus(err, 404)) void mutate();
 			throw err;

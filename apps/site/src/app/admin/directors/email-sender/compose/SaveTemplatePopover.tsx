@@ -3,6 +3,7 @@ import axios from "axios";
 import {
 	CSSProperties,
 	FormEvent,
+	RefObject,
 	useEffect,
 	useId,
 	useRef,
@@ -12,17 +13,20 @@ import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 
 import styles from "./composer.module.scss";
-import { EmailContent, Origin, isBlankHtml } from "./types";
+import { EmailContent, Origin, Template, isBlankHtml } from "./types";
 import useTemplates from "./useTemplates";
 
 const MAX_NAME = 100;
 
 interface SaveTemplatePopoverProps {
-	style: CSSProperties;
+	style?: CSSProperties;
+	/** The button that opens and closes the popover. */
+	triggerRef: RefObject<HTMLButtonElement>;
 	content: EmailContent;
 	origin: Origin;
 	saving: boolean;
 	onSavingChange: (saving: boolean) => void;
+	onSaved: (template: Template) => void;
 	onClose: (refocus?: boolean) => void;
 }
 
@@ -42,10 +46,12 @@ function saveError(err: unknown): string {
 
 function SaveTemplatePopover({
 	style,
+	triggerRef,
 	content,
 	origin,
 	saving,
 	onSavingChange,
+	onSaved,
 	onClose,
 }: SaveTemplatePopoverProps) {
 	const {
@@ -85,12 +91,12 @@ function SaveTemplatePopover({
 		const onPointerDown = (event: PointerEvent) => {
 			const element = event.target as Element;
 			// The trigger button closes the popover itself.
-			if (element.closest("[data-templates-trigger]")) return;
+			if (triggerRef.current?.contains(element)) return;
 			if (!formRef.current?.contains(element)) dismissRef.current();
 		};
 		document.addEventListener("pointerdown", onPointerDown);
 		return () => document.removeEventListener("pointerdown", onPointerDown);
-	}, []);
+	}, [triggerRef]);
 
 	const choose = (next: "new" | "replace") => {
 		setChoice(next);
@@ -104,9 +110,9 @@ function SaveTemplatePopover({
 		setError("");
 		try {
 			if (mode === "new") {
-				await create(name.trim(), content);
+				onSaved(await create(name.trim(), content));
 			} else if (target) {
-				await replace(target.id, content);
+				onSaved(await replace(target.id, content));
 			}
 			onSavingChange(false);
 			onClose();

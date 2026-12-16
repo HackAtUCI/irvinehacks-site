@@ -6,6 +6,7 @@ import PreviewPanel from "./PreviewPanel";
 import RecipientField from "./RecipientField";
 import RecipientLedger, { ledgerTotals } from "./RecipientLedger";
 import RichEditor from "./RichEditor";
+import SaveTemplateControls from "./SaveTemplateControls";
 import TemplatesMenu from "./TemplatesMenu";
 import styles from "./composer.module.scss";
 import { geistMono, geistSans } from "./fonts";
@@ -215,12 +216,7 @@ function Composer({ email }: ComposerProps) {
 								onFocusEditor={rememberEditor}
 								getInsertTarget={() => lastEditor.current}
 								toolbarExtra={
-									<TemplatesMenu
-										content={content}
-										origin={email.origin}
-										onLoad={email.load}
-										onDeleted={email.detach}
-									/>
+									<TemplatesMenu onLoad={email.load} onDeleted={email.detach} />
 								}
 							/>
 						</div>
@@ -269,6 +265,7 @@ function Composer({ email }: ComposerProps) {
 									Preview as recipient
 								</button>
 							</div>
+							<SaveTemplateControls email={email} />
 						</div>
 					</div>
 				</div>

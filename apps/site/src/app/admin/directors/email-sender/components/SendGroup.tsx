@@ -2,8 +2,6 @@ import axios from "axios";
 
 import { useState } from "react";
 
-import { KeyedMutator } from "swr";
-
 import Button from "@cloudscape-design/components/button";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 import TextContent from "@cloudscape-design/components/text-content";
@@ -12,7 +10,6 @@ import Flashbar, {
 } from "@cloudscape-design/components/flashbar";
 
 import ConfirmationModal from "./ConfirmationModal";
-import { Sender } from "@/lib/admin/useEmailSenders";
 
 interface SendResponse {
 	processed?: number;
@@ -25,7 +22,6 @@ interface SendGroupProps {
 	buttonText: string;
 	modalText: string;
 	route: string;
-	mutate?: KeyedMutator<Sender[]>;
 }
 
 function SendGroup({
@@ -33,7 +29,6 @@ function SendGroup({
 	buttonText,
 	modalText,
 	route,
-	mutate,
 }: SendGroupProps) {
 	const [visible, setVisible] = useState(false);
 	const [flashBarItems, setFlashBarItems] = useState<
@@ -79,7 +74,6 @@ function SendGroup({
 					onDismiss: () => setFlashBarItems([]),
 				},
 			]);
-			mutate?.();
 		} catch {
 			console.error("Unable to send out emails");
 			setFlashBarItems([

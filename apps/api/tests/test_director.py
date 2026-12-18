@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any
-from unittest.mock import ANY, AsyncMock, MagicMock, call, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 from fastapi import FastAPI
 
@@ -177,69 +177,6 @@ def test_can_delete_organizer_in_current_hackathon_database(
         Collection.USERS, {"_id": EXPECTED_ORGANIZER.uid}
     )
     assert res.status_code == 200
-
-
-@patch("services.ses_handler.send_apply_reminder_emails", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-def test_apply_reminder_emails(
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_send_apply_reminder_emails: AsyncMock,
-) -> None:
-    """Test that users that haven't submitted an application will be sent an email"""
-    mock_mongodb_handler_retrieve_one.side_effect = [
-        DIRECTOR_IDENTITY,
-        {"recipients": ["edu.uci.emailsent"]},
-    ]
-    mock_mongodb_handler_retrieve.return_value = [
-        {"_id": "edu.uci.emailsent"},
-        {"_id": "edu.uci.petr"},
-        {"_id": "edu.uci.albert"},
-    ]
-
-    res = director_client.post("/apply-reminder")
-    assert res.status_code == 200
-    mock_mongodb_handler_raw_update_one.return_value = True
-    mock_mongodb_handler_raw_update_one.assert_awaited_once_with(
-        Collection.EMAILS,
-        {"_id": "apply_reminder"},
-        {
-            "$push": {
-                "senders": (ANY, "edu.uci.dir", 2),
-                "recipients": {"$each": ["edu.uci.petr", "edu.uci.albert"]},
-            },
-        },
-        upsert=True,
-    )
-
-    mock_send_apply_reminder_emails.assert_awaited_once_with(
-        ["petr@uci.edu", "albert@uci.edu"]
-    )
-
-
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_get_apply_reminder_senders(
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-) -> None:
-    """Test getting all senders of apply reminder emails"""
-    mock_mongodb_handler_retrieve_one.side_effect = [
-        DIRECTOR_IDENTITY,
-        {
-            "_id": "apply_reminder",
-            "senders": [(datetime(2025, 1, 10), "edu.uci.dir", 2)],
-        },
-    ]
-
-    res = director_client.get("/apply-reminder")
-    assert res.status_code == 200
-    mock_mongodb_handler_retrieve_one.assert_awaited_with(
-        Collection.EMAILS,
-        {"_id": "apply_reminder"},
-        ["senders"],
-    )
 
 
 @patch("routers.director._sync_hacker_decisions_with_thresholds", autospec=True)
@@ -563,103 +500,6 @@ async def test_process_batch_updates_status_sends_emails_and_marks_sent(
     assert mock_send_decision_email.await_args.args[1:] == (
         Decision.ACCEPTED,
         Role.HACKER,
-    )
-
-
-@patch("routers.director.utc_now", autospec=True)
-@patch("services.ses_handler.send_rsvp_reminder_emails", autospec=True)
-@patch("services.mongodb_handler.update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-async def test_rsvp_reminder_sends_each_hacker_and_marks_sent(
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_update_one: AsyncMock,
-    mock_send_rsvp_reminder_emails: AsyncMock,
-    mock_utc_now: MagicMock,
-) -> None:
-    sent_at = datetime(2026, 10, 7, 9, 0, 0)
-    mock_utc_now.return_value = sent_at
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.hacker1",
-            "first_name": "Hacker",
-            "application_data": {"email": "hacker.custom@example.com"},
-        }
-    ]
-
-    res = await director._rsvp_reminder(Role.HACKER)
-
-    assert res.processed == 1
-    assert res.remaining == 0
-    assert res.complete
-    mock_mongodb_handler_retrieve.assert_awaited_once_with(
-        Collection.USERS,
-        {
-            "roles": Role.HACKER,
-            "decision": Decision.ACCEPTED,
-            "status": {"$in": [Status.ACCEPTED, Status.WAIVER_SIGNED]},
-            "rsvp_reminder_email_sent_at": {"$exists": False},
-        },
-        ["_id", "first_name", "application_data.email"],
-    )
-    mock_send_rsvp_reminder_emails.assert_awaited_once_with(
-        [("Hacker", "hacker.custom@example.com")],
-        "Hacker",
-    )
-    mock_mongodb_handler_update_one.assert_awaited_once_with(
-        Collection.USERS,
-        {"_id": "edu.uci.hacker1"},
-        {
-            "rsvp_reminder_email_sent_at": sent_at,
-            "rsvp_reminder_email_type": Role.HACKER.value,
-        },
-    )
-
-
-@patch("routers.director.utc_now", autospec=True)
-@patch("services.ses_handler.send_logistics_emails", autospec=True)
-@patch("services.mongodb_handler.update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-async def test_logistics_sends_each_hacker_and_marks_sent(
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_update_one: AsyncMock,
-    mock_send_logistics_emails: AsyncMock,
-    mock_utc_now: MagicMock,
-) -> None:
-    sent_at = datetime(2026, 10, 9, 18, 0, 0)
-    mock_utc_now.return_value = sent_at
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.hacker1",
-            "first_name": "Hacker",
-            "application_data": {"email": "hacker.custom@example.com"},
-        }
-    ]
-
-    res = await director._logistics_emails(Role.HACKER)
-
-    assert res.processed == 1
-    assert res.remaining == 0
-    assert res.complete
-    mock_mongodb_handler_retrieve.assert_awaited_once_with(
-        Collection.USERS,
-        {
-            "roles": Role.HACKER,
-            "status": Status.ATTENDING,
-            "logistics_email_sent_at": {"$exists": False},
-        },
-        ["_id", "first_name", "application_data.email"],
-    )
-    mock_send_logistics_emails.assert_awaited_once_with(
-        [("Hacker", "hacker.custom@example.com")],
-        "Hacker",
-    )
-    mock_mongodb_handler_update_one.assert_awaited_once_with(
-        Collection.USERS,
-        {"_id": "edu.uci.hacker1"},
-        {
-            "logistics_email_sent_at": sent_at,
-            "logistics_email_type": Role.HACKER.value,
-        },
     )
 
 

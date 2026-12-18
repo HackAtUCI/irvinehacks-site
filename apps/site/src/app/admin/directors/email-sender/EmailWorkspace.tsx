@@ -21,7 +21,7 @@ function EmailWorkspace() {
 	const [tab, setTab] = useState<Tab>("compose");
 	const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
-	/** What to do once the director agrees to lose their writing. */
+	/** What to do once the director saves or drops their writing. */
 	const [afterConfirm, setAfterConfirm] = useState<(() => void) | null>(null);
 
 	// Focus moves after the dialog has closed and handed focus back.
@@ -122,14 +122,22 @@ function EmailWorkspace() {
 			</div>
 			<ConfirmDialog
 				open={afterConfirm !== null}
-				title="Replace what you've written?"
-				body="Your changes haven't been saved as a template, so you'll lose them."
-				confirmLabel="Replace"
+				title="Save changes first?"
+				body="Unsaved changes will be lost."
+				confirmLabel="Save"
+				tone="primary"
+				altLabel="Don't save"
 				busy={false}
 				error=""
-				onConfirm={() => {
+				onAlt={() => {
 					afterConfirm?.();
 					setAfterConfirm(null);
+				}}
+				onConfirm={() => {
+					const after = afterConfirm;
+					setAfterConfirm(null);
+					setTab("compose");
+					if (after) email.saveFirst(after);
 				}}
 				onClose={() => setAfterConfirm(null)}
 			/>

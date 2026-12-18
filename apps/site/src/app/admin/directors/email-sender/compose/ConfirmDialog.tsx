@@ -10,6 +10,11 @@ interface ConfirmDialogProps {
 	error: string;
 	onConfirm: () => void;
 	onClose: () => void;
+	/** A choice in red text shown in place of Cancel, like Don't save. */
+	altLabel?: string;
+	onAlt?: () => void;
+	/** Red for losing work, blue for keeping it. */
+	tone?: "danger" | "primary";
 }
 
 function ConfirmDialog({
@@ -21,6 +26,9 @@ function ConfirmDialog({
 	error,
 	onConfirm,
 	onClose,
+	altLabel,
+	onAlt,
+	tone = "danger",
 }: ConfirmDialogProps) {
 	const close = () => {
 		if (!busy) onClose();
@@ -35,17 +43,31 @@ function ConfirmDialog({
 			footer={
 				<>
 					<span className={styles.spacer} />
+					{altLabel && onAlt ? (
+						// Leaving is the X or Escape, so the choice is just these two.
+						<button
+							type="button"
+							className={styles.buttonDangerQuiet}
+							aria-disabled={busy}
+							onClick={() => !busy && onAlt()}
+						>
+							{altLabel}
+						</button>
+					) : (
+						<button
+							type="button"
+							className={styles.buttonSecondary}
+							aria-disabled={busy}
+							onClick={close}
+						>
+							Cancel
+						</button>
+					)}
 					<button
 						type="button"
-						className={styles.buttonSecondary}
-						aria-disabled={busy}
-						onClick={close}
-					>
-						Cancel
-					</button>
-					<button
-						type="button"
-						className={styles.buttonDanger}
+						className={
+							tone === "primary" ? styles.buttonPrimary : styles.buttonDanger
+						}
 						aria-disabled={busy}
 						onClick={() => !busy && onConfirm()}
 					>

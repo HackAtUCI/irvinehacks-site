@@ -194,6 +194,23 @@
 	}
 }
 
+// White with red text: loses work, but isn't the main choice.
+.buttonDangerQuiet {
+	@include button-base;
+	border: 1px solid $line-strong;
+	background: $sheet;
+	color: $error;
+
+	&:hover:not([aria-disabled="true"]) {
+		border-color: $error;
+		background: $error-tint;
+	}
+
+	&[aria-disabled="true"] {
+		opacity: 0.6;
+	}
+}
+
 .iconButton {
 	display: inline-flex;
 	align-items: center;

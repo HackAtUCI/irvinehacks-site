@@ -56,6 +56,13 @@ function useEmail() {
 		origin: NEW,
 		loadId: 0,
 	});
+	/** What to do once the director saves this email as a template. */
+	const [afterSave, setAfterSave] = useState<(() => void) | null>(null);
+	const saveFirst = useCallback(
+		(after: () => void) => setAfterSave(() => after),
+		[],
+	);
+	const clearAfterSave = useCallback(() => setAfterSave(null), []);
 
 	const setContent = useCallback(
 		(action: SetStateAction<EmailContent>) =>
@@ -138,6 +145,9 @@ function useEmail() {
 		setLoadedHtml,
 		markSaved,
 		detach,
+		afterSave,
+		saveFirst,
+		clearAfterSave,
 	};
 }
 

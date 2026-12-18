@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import SaveTemplatePopover from "./SaveTemplatePopover";
 import styles from "./composer.module.scss";
@@ -6,7 +6,15 @@ import { Email } from "./useEmail";
 
 /** The Save as template button, and which template the email came from. */
 function SaveTemplateControls({ email }: { email: Email }) {
-	const { content, origin, dirty, loadId, markSaved } = email;
+	const {
+		content,
+		origin,
+		dirty,
+		loadId,
+		markSaved,
+		afterSave,
+		clearAfterSave,
+	} = email;
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const [open, setOpen] = useState(false);
 	const [saving, setSaving] = useState(false);
@@ -15,8 +23,14 @@ function SaveTemplateControls({ email }: { email: Email }) {
 	const currentLoad = useRef(loadId);
 	currentLoad.current = loadId;
 
+	// “Save changes first?” asks for this popover, then carries on once saved.
+	useEffect(() => {
+		if (afterSave) setOpen(true);
+	}, [afterSave]);
+
 	const close = (refocus = true) => {
 		setOpen(false);
+		clearAfterSave();
 		if (refocus) buttonRef.current?.focus();
 	};
 
@@ -55,6 +69,8 @@ function SaveTemplateControls({ email }: { email: Email }) {
 						if (currentLoad.current === loadId) {
 							markSaved(content, { kind: "template", id, name });
 						}
+						clearAfterSave();
+						afterSave?.();
 					}}
 					onClose={close}
 				/>

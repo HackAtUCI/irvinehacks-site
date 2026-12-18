@@ -259,6 +259,7 @@ def test_replace_template_keeps_name(
     data = res.json()
     assert data["name"] == "RSVP"
     assert data["subject_html"] == "New subject"
+    assert data["updated_by_name"] == "dir@uci.edu"
 
 
 @patch("services.mongodb_handler.update_one", autospec=True)
@@ -389,8 +390,37 @@ def test_list_templates_counts_people_once_per_group(
     assert [t["name"] for t in data] == ["Alpha", "beta", "Gamma"]
     assert [t["people"] for t in data] == [2, 2, 0]
     user_queries = [
-        call
+        call.args[1]
         for call in mock_retrieve.await_args_list
         if call.args[0] == Collection.USERS
     ]
-    assert len(user_queries) == 1
+    # One lookup for the editors' names, and one for the group
+    assert user_queries[0] == {"_id": {"$in": ["edu.uci.other"]}}
+    assert len(user_queries) == 2
+
+
+@patch("services.mongodb_handler.retrieve", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+@patch("admin.starter_templates.ensure_starters", autospec=True)
+def test_list_templates_names_last_editor(
+    mock_ensure: AsyncMock, mock_retrieve_one: AsyncMock, mock_retrieve: AsyncMock
+) -> None:
+    """First name, else email, else nothing for a starter nobody has edited."""
+    mock_retrieve_one.side_effect = route_retrieve_one().side_effect
+    mock_retrieve.side_effect = route_retrieve(
+        [
+            {**template_doc("t1", "A"), "updated_by": "edu.uci.alex"},
+            {**template_doc("t2", "B"), "updated_by": "edu.uci.noname"},
+            {**template_doc("t3", "C"), "updated_by": None},
+        ],
+        [{"_id": "edu.uci.alex", "first_name": "Alex"}, {"_id": "edu.uci.noname"}],
+    ).side_effect
+
+    res = director_client.get("/templates")
+
+    assert res.status_code == 200
+    assert [t["updated_by_name"] for t in res.json()] == [
+        "Alex",
+        "noname@uci.edu",
+        None,
+    ]

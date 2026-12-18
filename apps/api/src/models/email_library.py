@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import BaseModel, StringConstraints
 
@@ -24,5 +24,6 @@ class NamedEmail(EmailContent):
 class Template(NamedEmail):
     id: str
     updated_at: datetime
+    updated_by_name: Optional[str]
     people: int
     deletable: bool

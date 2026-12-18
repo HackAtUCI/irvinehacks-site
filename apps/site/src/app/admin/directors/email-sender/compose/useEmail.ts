@@ -6,6 +6,7 @@ import {
 	Origin,
 	RecipientSpec,
 	groupKey,
+	isBlankHtml,
 	normalizeEmail,
 } from "./types";
 
@@ -34,6 +35,16 @@ function sameContent(a: EmailContent, b: EmailContent): boolean {
 		a.body_html === b.body_html &&
 		a.include_signature === b.include_signature &&
 		recipientKeys(a.recipients) === recipientKeys(b.recipients)
+	);
+}
+
+/** Whether there is no writing and nobody to send to. */
+function isEmpty({ subject_html, body_html, recipients }: EmailContent) {
+	const { to, cc, bcc } = recipients;
+	return (
+		isBlankHtml(subject_html) &&
+		isBlankHtml(body_html) &&
+		to.length + cc.length + bcc.length === 0
 	);
 }
 
@@ -98,22 +109,29 @@ function useEmail() {
 		[],
 	);
 
-	/** Keep the text but forget the template, once that is deleted. */
+	/**
+	 * Keep the text but forget the template, once that is deleted. Nothing else
+	 * holds the text now, so all of it counts as unsaved.
+	 */
 	const detach = useCallback(
 		(id: string) =>
 			setState((prev) =>
 				prev.origin.kind !== "new" && prev.origin.id === id
-					? { ...prev, origin: NEW }
+					? { ...prev, baseline: EMPTY_EMAIL, origin: NEW }
 					: prev,
 			),
 		[],
 	);
 
+	const dirty = !sameContent(state.content, state.baseline);
+
 	return {
 		content: state.content,
 		origin: state.origin,
 		loadId: state.loadId,
-		dirty: !sameContent(state.content, state.baseline),
+		dirty,
+		/** Whether replacing this email would lose any writing. */
+		unsaved: dirty && !isEmpty(state.content),
 		setContent,
 		load,
 		reset,

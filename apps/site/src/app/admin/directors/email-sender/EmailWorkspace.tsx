@@ -1,10 +1,11 @@
-import { KeyboardEvent, useRef, useState } from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
 import Composer from "./compose/Composer";
+import ConfirmDialog from "./compose/ConfirmDialog";
 import composer from "./compose/composer.module.scss";
 import { geistMono, geistSans } from "./compose/fonts";
-import { Template } from "./compose/types";
+import { EmailContent, Origin, Template } from "./compose/types";
 import useEmail from "./compose/useEmail";
 import Library from "./library/Library";
 import styles from "./library/library.module.scss";
@@ -20,10 +21,24 @@ function EmailWorkspace() {
 	const [tab, setTab] = useState<Tab>("compose");
 	const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
-	const show = (next: Tab) => {
-		setTab(next);
-		tabRefs.current[next]?.focus();
+	/** What to do once the director agrees to lose their writing. */
+	const [afterConfirm, setAfterConfirm] = useState<(() => void) | null>(null);
+
+	// Focus moves after the dialog has closed and handed focus back.
+	const shownTab = useRef(tab);
+	useEffect(() => {
+		if (shownTab.current === tab) return;
+		shownTab.current = tab;
+		tabRefs.current[tab]?.focus();
+	}, [tab]);
+
+	const replaceEmail = (replace: () => void) => {
+		if (email.unsaved) setAfterConfirm(() => replace);
+		else replace();
 	};
+
+	const loadEmail = (content: EmailContent, origin: Origin) =>
+		replaceEmail(() => email.load(content, origin));
 
 	const onTabKeyDown = (event: KeyboardEvent) => {
 		const other = tab === "compose" ? "library" : "compose";
@@ -36,19 +51,22 @@ function EmailWorkspace() {
 		const next = keys[event.key];
 		if (!next) return;
 		event.preventDefault();
-		show(next);
+		setTab(next);
 	};
 
 	const openTemplate = (template: Template) => {
 		const { id, name } = template;
-		email.load(template, { kind: "template", id, name });
-		show("compose");
+		replaceEmail(() => {
+			email.load(template, { kind: "template", id, name });
+			setTab("compose");
+		});
 	};
 
-	const newEmail = () => {
-		email.reset();
-		show("compose");
-	};
+	const newEmail = () =>
+		replaceEmail(() => {
+			email.reset();
+			setTab("compose");
+		});
 
 	return (
 		<div
@@ -72,7 +90,7 @@ function EmailWorkspace() {
 						aria-selected={tab === id}
 						tabIndex={tab === id ? 0 : -1}
 						className={clsx(styles.tab, tab === id && styles.tabSelected)}
-						onClick={() => show(id)}
+						onClick={() => setTab(id)}
 						onKeyDown={onTabKeyDown}
 					>
 						{label}
@@ -86,7 +104,7 @@ function EmailWorkspace() {
 				aria-labelledby="email-tab-compose"
 				hidden={tab !== "compose"}
 			>
-				<Composer email={email} />
+				<Composer email={email} onLoad={loadEmail} />
 			</div>
 			<div
 				role="tabpanel"
@@ -102,6 +120,19 @@ function EmailWorkspace() {
 					/>
 				)}
 			</div>
+			<ConfirmDialog
+				open={afterConfirm !== null}
+				title="Replace what you've written?"
+				body="Your changes haven't been saved as a template, so you'll lose them."
+				confirmLabel="Replace"
+				busy={false}
+				error=""
+				onConfirm={() => {
+					afterConfirm?.();
+					setAfterConfirm(null);
+				}}
+				onClose={() => setAfterConfirm(null)}
+			/>
 		</div>
 	);
 }

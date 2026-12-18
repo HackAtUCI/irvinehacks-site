@@ -26,9 +26,10 @@ type Field = keyof RecipientSpec;
 
 interface ComposerProps {
 	email: Email;
+	onLoad: Email["load"];
 }
 
-function Composer({ email }: ComposerProps) {
+function Composer({ email, onLoad }: ComposerProps) {
 	const { content, setContent, setLoadedHtml, loadId } = email;
 	const spec = content.recipients;
 	const groups = useGroupPreviews(spec, loadId);
@@ -216,7 +217,7 @@ function Composer({ email }: ComposerProps) {
 								onFocusEditor={rememberEditor}
 								getInsertTarget={() => lastEditor.current}
 								toolbarExtra={
-									<TemplatesMenu onLoad={email.load} onDeleted={email.detach} />
+									<TemplatesMenu onLoad={onLoad} onDeleted={email.detach} />
 								}
 							/>
 						</div>

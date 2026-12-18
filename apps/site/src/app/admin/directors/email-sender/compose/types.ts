@@ -67,6 +67,8 @@ export type Template = EmailContent & {
 	id: string;
 	name: string;
 	updated_at: string;
+	/** Null for a starter template nobody has edited. */
+	updated_by_name: string | null;
 	people: number;
 	deletable: boolean;
 };

@@ -36,6 +36,11 @@ function Library({ onOpen, onNew, onDeleted }: LibraryProps) {
 			})),
 		[templates],
 	);
+	const lastEdited = ({ updated_at, updated_by_name }: Template) =>
+		updated_by_name
+			? `${ago(updated_at)} by ${updated_by_name}`
+			: "Not edited yet";
+
 	const query = search.trim().toLowerCase();
 	const shown = rows.filter(({ template, subject }) =>
 		[template.name, subject].some((text) => text.toLowerCase().includes(query)),
@@ -139,12 +144,13 @@ function Library({ onOpen, onNew, onDeleted }: LibraryProps) {
 										<p className={styles.narrowDetails}>
 											{subject || "No subject"}
 											<br />
-											{ago(template.updated_at)}
+											{template.updated_by_name && "Last edited "}
+											{lastEdited(template)}
 										</p>
 									</td>
 									<td className={styles.wideOnly}>{subject || "No subject"}</td>
 									<td className={clsx(styles.wideOnly, styles.date)}>
-										{ago(template.updated_at)}
+										{lastEdited(template)}
 									</td>
 									<td className={styles.number}>{template.people}</td>
 									<td className={styles.actions}>

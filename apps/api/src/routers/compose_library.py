@@ -1,4 +1,4 @@
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, Optional, Sequence
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -21,18 +21,26 @@ NOT_FOUND = "That template no longer exists."
 CANNOT_DELETE = "This template is used to release decisions, so it can't be deleted."
 
 
-async def _to_template(
-    doc: Mapping[str, Any], cache: dict[str, list[Person]]
-) -> Template:
-    email = NamedEmail.model_validate(doc)
-    template_id = str(doc["_id"])
-    return Template(
-        **email.model_dump(),
-        id=template_id,
-        updated_at=doc["updated_at"],
-        people=await email_library.count_people(email.recipients, cache),
-        deletable=template_id not in email_library.DECISION_TEMPLATE_IDS,
-    )
+async def _to_templates(docs: Sequence[Mapping[str, Any]]) -> list[Template]:
+    # Starters have no editor until a director replaces them.
+    editors = {doc["updated_by"] for doc in docs if doc["updated_by"]}
+    names = await email_library.director_names(editors)
+    cache: dict[str, list[Person]] = {}
+    templates = []
+    for doc in docs:
+        email = NamedEmail.model_validate(doc)
+        template_id = str(doc["_id"])
+        templates.append(
+            Template(
+                **email.model_dump(),
+                id=template_id,
+                updated_at=doc["updated_at"],
+                updated_by_name=names.get(doc["updated_by"]),
+                people=await email_library.count_people(email.recipients, cache),
+                deletable=template_id not in email_library.DECISION_TEMPLATE_IDS,
+            )
+        )
+    return templates
 
 
 @router.get("/templates")
@@ -40,9 +48,7 @@ async def list_templates() -> list[Template]:
     """All templates, by name, with a live count of the people each reaches."""
     await starter_templates.ensure_starters()
     docs = await mongodb_handler.retrieve(Collection.EMAIL_TEMPLATES, {})
-    cache: dict[str, list[Person]] = {}
-    templates = [await _to_template(doc, cache) for doc in docs]
-    return sorted(templates, key=lambda t: t.name.casefold())
+    return sorted(await _to_templates(docs), key=lambda t: t.name.casefold())
 
 
 @router.post("/templates", status_code=status.HTTP_201_CREATED)
@@ -69,7 +75,8 @@ async def create_template(
         "updated_at": now,
     }
     await mongodb_handler.insert(Collection.EMAIL_TEMPLATES, doc)
-    return await _to_template(doc, {})
+    [created] = await _to_templates([doc])
+    return created
 
 
 @router.put("/templates/{template_id}")
@@ -96,7 +103,8 @@ async def replace_template(
     ):
         # Deleted by someone else after the lookup
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
-    return await _to_template({**existing, **update}, {})
+    [replaced] = await _to_templates([{**existing, **update}])
+    return replaced
 
 
 @router.delete("/templates/{template_id}", status_code=status.HTTP_204_NO_CONTENT)

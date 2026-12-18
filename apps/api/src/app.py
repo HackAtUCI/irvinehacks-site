@@ -3,7 +3,19 @@ import os
 
 from fastapi import FastAPI
 
-from routers import admin, checkin_leads, director, discord, guest, saml, user, slack
+from routers import (
+    admin,
+    checkin_leads,
+    compose,
+    compose_library,
+    compose_sends,
+    director,
+    discord,
+    guest,
+    saml,
+    user,
+    slack,
+)
 from middleware.hackathon_context_middleware import HackathonContextMiddleware
 from middleware.error_logging import register_exception_handlers
 
@@ -28,6 +40,11 @@ app.include_router(
     checkin_leads.router, prefix="/checkin-leads", tags=["checkin-leads"]
 )
 app.include_router(director.router, prefix="/director", tags=["director"])
+app.include_router(compose.router, prefix="/director/compose", tags=["director"])
+app.include_router(
+    compose_library.router, prefix="/director/compose", tags=["director"]
+)
+app.include_router(compose_sends.router, prefix="/director/compose", tags=["director"])
 app.include_router(slack.router, prefix="/slack", tags=["slack"])
 app.include_router(discord.router, prefix="/discord", tags=["discord"])
 

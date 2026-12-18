@@ -67,6 +67,11 @@ def scoped_uid(email: EmailStr) -> str:
     """Provide a scoped unique identifier based on the email domain."""
     if uci_email(email) and UCI_SSO_ENABLED:
         raise ValueError("UCI user should use NativeUser")
+    return uid_from_email(email)
+
+
+def uid_from_email(email: str) -> str:
+    """Reversed-domain uid for an address, without any SSO restriction."""
     local, domain = email.split("@")
     reversed_domains = ".".join(reversed(domain.split(".")))
     cleaned_local = local.replace(".", "..")

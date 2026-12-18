@@ -1,0 +1,36 @@
+$ground: #f3f5fa;
+$sheet: #ffffff;
+$subtle: #f7f8fc;
+$line: #e3e7f1;
+$line-strong: #cbd2e2;
+$text-primary: #131a2e;
+$text-secondary: #465070;
+$text-muted: #5f6886;
+
+$indigo: #4447db;
+$indigo-strong: #3437b8;
+$indigo-tint: #eeefff;
+$indigo-line: #c7caf8;
+
+$decision-tint: #fff5e2;
+$decision-line: #f2d29a;
+$decision-text: #7a4a00;
+$decision-badge: #d98a12;
+
+$field-tint: #e9f7ef;
+$field-line: #b5e2c8;
+$field-text: #14603a;
+
+$error: #b42318;
+$error-strong: #912018;
+$error-tint: #fef0ee;
+$scrim: rgba(14, 20, 48, 0.42);
+
+$shadow-sheet: 0 2px 8px rgba(18, 26, 51, 0.06);
+$shadow-lifted:
+	0 16px 40px -6px rgba(18, 26, 51, 0.18),
+	0 2px 6px rgba(18, 26, 51, 0.06);
+
+$sans: var(--composer-font-sans), "Geist", system-ui, sans-serif;
+$mono: var(--composer-font-mono), "Geist Mono", ui-monospace, monospace;
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);

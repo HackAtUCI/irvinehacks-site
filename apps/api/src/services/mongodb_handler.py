@@ -55,6 +55,7 @@ class Collection(str, Enum):
     EMAILS = "emails"
     CODES = "codes"
     EMAIL_TEMPLATES = "email_templates"
+    EMAIL_SENDS = "email_sends"
 
 
 def get_database() -> AgnosticDatabase[Any]:

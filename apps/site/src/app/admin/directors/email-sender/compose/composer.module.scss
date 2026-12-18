@@ -1727,3 +1727,49 @@
 		animation: none;
 	}
 }
+
+// -------------------------------------------------------------
+// Send dialog
+// -------------------------------------------------------------
+
+.sendForm {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.sendHint {
+	color: $text-muted;
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.sendWarnings {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding-left: 16px;
+}
+
+.sendProgress {
+	height: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: $subtle;
+
+	span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: $indigo;
+		transition: width 240ms $ease-out;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sendProgress span {
+		transition: none;
+	}
+}

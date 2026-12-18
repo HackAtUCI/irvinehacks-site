@@ -122,3 +122,56 @@ export function isBlankHtml(html: string): boolean {
 	const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ");
 	return text.trim() === "";
 }
+
+export type Sender = {
+	key: string;
+	label: string;
+	email: string;
+	name: string;
+};
+export type SenderOptions = { senders: Sender[]; reply_to: string };
+export type SendRequest = EmailContent & {
+	sender: string;
+	template_id: string | null;
+	skip_received: boolean;
+};
+export type SendEstimate = { total: number; already_received: number };
+export type SendCreated = { send_id: string; total: number; skipped: number };
+export type BatchResult = {
+	processed: number;
+	remaining: number;
+	complete: boolean;
+	sent_count: number;
+	failed: string[];
+};
+export type SendStatus = {
+	id: string;
+	subject: string;
+	to_summary: string;
+	sent_by_name: string | null;
+	started_at: string;
+	total: number;
+	sent_count: number;
+	failed: string[];
+	complete: boolean;
+};
+
+/** All-caps placeholders like [VENUE] that a director still needs to fill in. */
+export function unfilledBrackets(...htmls: string[]): string[] {
+	const found = new Set<string>();
+	for (const html of htmls) {
+		const text = html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
+		for (const match of text.matchAll(/\[[A-Z][A-Z0-9 &/_'-]{0,58}\]/g)) {
+			found.add(match[0]);
+		}
+	}
+	return Array.from(found);
+}
+
+export function subjectText(html: string): string {
+	const { body } = new DOMParser().parseFromString(html, "text/html");
+	body.querySelectorAll("[data-field]").forEach((chip) => {
+		chip.textContent = `{${chip.textContent ?? ""}}`;
+	});
+	return (body.textContent ?? "").replace(/\s+/g, " ").trim();
+}

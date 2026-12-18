@@ -4,7 +4,8 @@ import clsx from "clsx";
 
 import ConfirmDialog from "../compose/ConfirmDialog";
 import composer from "../compose/composer.module.scss";
-import { Template } from "../compose/types";
+import { SendStatus, Template } from "../compose/types";
+import useSends from "../compose/useSends";
 import useTemplates from "../compose/useTemplates";
 import useTimeAgo from "../compose/useTimeAgo";
 import styles from "./library.module.scss";
@@ -27,6 +28,7 @@ function Library({ onOpen, onNew, onDeleted }: LibraryProps) {
 	const [deleting, setDeleting] = useState<Template | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [deleteError, setDeleteError] = useState("");
+	const sent = useSends();
 
 	const rows = useMemo(
 		() =>
@@ -77,6 +79,33 @@ function Library({ onOpen, onNew, onDeleted }: LibraryProps) {
 		message = "No templates yet. Save one from Compose.";
 	} else if (shown.length === 0) {
 		message = `No templates match “${search.trim()}”.`;
+	}
+
+	const delivered = ({ total, sent_count, failed, complete }: SendStatus) => {
+		let text = complete ? `${sent_count}` : `${sent_count} of ${total}`;
+		if (failed.length) text += `, ${failed.length} failed`;
+		return text;
+	};
+
+	let sentMessage: ReactNode = null;
+	if (sent.loading) {
+		sentMessage = "Loading sent emails…";
+	} else if (sent.error) {
+		sentMessage = (
+			<>
+				Couldn&apos;t load sent emails.{" "}
+				<button
+					type="button"
+					className={composer.inlineAction}
+					onClick={sent.retry}
+				>
+					{sent.retrying ? "Trying again…" : "Try again."}
+				</button>
+			</>
+		);
+	} else if (sent.sends.length === 0) {
+		sentMessage =
+			"Nothing sent yet. Emails you send from Compose will show up here.";
 	}
 
 	return (
@@ -186,7 +215,9 @@ function Library({ onOpen, onNew, onDeleted }: LibraryProps) {
 					<h2 id="library-sent" className={styles.sectionTitle}>
 						Sent
 					</h2>
-					<span className={styles.sectionCount}>0</span>
+					{!sent.loading && !sent.error && (
+						<span className={styles.sectionCount}>{sent.sends.length}</span>
+					)}
 				</div>
 				<div className={styles.tableCard}>
 					<table className={styles.table}>
@@ -205,10 +236,36 @@ function Library({ onOpen, onNew, onDeleted }: LibraryProps) {
 								</th>
 							</tr>
 						</thead>
+						<tbody>
+							{sent.sends.map((send) => (
+								<tr key={send.id}>
+									<td>
+										<span className={styles.sentSubject} title={send.subject}>
+											{send.subject || "No subject"}
+										</span>
+										{!send.complete && (
+											<span className={styles.sentState}>Not finished</span>
+										)}
+										<p className={styles.narrowDetails}>
+											To {send.to_summary}
+											{send.sent_by_name && ` · by ${send.sent_by_name}`}
+										</p>
+									</td>
+									<td className={styles.wideOnly}>{send.to_summary}</td>
+									<td className={styles.wideOnly}>
+										{send.sent_by_name ?? "Unknown"}
+									</td>
+									<td className={styles.date}>{ago(send.started_at)}</td>
+									<td className={styles.number}>{delivered(send)}</td>
+								</tr>
+							))}
+						</tbody>
 					</table>
-					<p className={styles.message}>
-						Nothing sent yet. Emails you send from Compose will show up here.
-					</p>
+					{sentMessage && (
+						<p className={styles.message} role="status">
+							{sentMessage}
+						</p>
+					)}
 				</div>
 			</section>
 

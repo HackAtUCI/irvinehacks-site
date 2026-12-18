@@ -43,6 +43,18 @@ def mock_send_messages(
     log.info("Simulating sending SES email to %s", recipients)
 
 
+def mock_send_envelopes(envelopes: Iterable[Any]) -> None:
+    """Mock sending composed email through SES."""
+    for message, to_addrs in envelopes:
+        log.info(
+            "Simulating sending SES email %r to %s (To: %s, Cc: %s)",
+            message["Subject"],
+            to_addrs,
+            message["To"],
+            message["Cc"],
+        )
+
+
 async def mock_upload_file(
     folder_id: str, file_name: str, file_bytes: bytes, file_type: str
 ) -> str:
@@ -67,6 +79,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # rather than `from services.handler import function` when used to be patched
     patch("services.gdrive_handler.upload_file", new=mock_upload_file).start()
     patch("services.ses_handler._send_messages", new=mock_send_messages).start()
+    patch("services.ses_handler._send_envelopes", new=mock_send_envelopes).start()
 
     patch.object(
         resume_handler,

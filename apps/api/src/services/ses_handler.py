@@ -5,7 +5,7 @@ from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
 from logging import getLogger
-from typing import Callable, Iterable, Literal
+from typing import Callable, Iterable, Literal, Sequence
 
 log = getLogger(__name__)
 
@@ -24,6 +24,19 @@ CONTACT_EMAIL = "zothacks2026@gmail.com"
 Recipient = tuple[str, str]
 RoleName = Literal["Hacker", "Mentor", "Volunteer"]
 DecisionName = Literal["ACCEPTED", "WAITLISTED", "REJECTED"]
+
+# Who composed emails can come from, by key, as (email, name)
+SENDERS: dict[str, tuple[str, str]] = {
+    "general": (SES_FROM_EMAIL, SES_FROM_NAME),
+    "hacker": (SES_HACKER_FROM_EMAIL, SES_HACKER_FROM_NAME),
+    "mentor": (SES_MENTOR_FROM_EMAIL, SES_MENTOR_FROM_NAME),
+}
+SENDER_LABELS = {"general": "General", "hacker": "Hackers", "mentor": "Mentors"}
+# Replies to composed emails go to the team inbox, not the sending address.
+REPLY_TO_EMAIL = os.getenv("SES_REPLY_TO_EMAIL", "hack@uci.edu")
+
+# A message and the addresses it is actually delivered to
+Envelope = tuple[EmailMessage, list[str]]
 
 ROLE_SENDERS: dict[str, tuple[str, str]] = {
     "Hacker": (SES_HACKER_FROM_EMAIL, SES_HACKER_FROM_NAME),
@@ -44,6 +57,52 @@ def _send_messages(messages: Iterable[EmailMessage]) -> None:
         smtp.login(SES_SMTP_USERNAME, SES_SMTP_PASSWORD)
         for message in messages:
             smtp.send_message(message)
+
+
+def _send_envelopes(envelopes: Iterable[Envelope]) -> None:
+    if not SES_SMTP_USERNAME or not SES_SMTP_PASSWORD:
+        raise RuntimeError("SES SMTP credentials are not configured")
+
+    with smtplib.SMTP(SES_SMTP_HOST, SES_SMTP_PORT, timeout=10) as smtp:
+        smtp.starttls()
+        smtp.login(SES_SMTP_USERNAME, SES_SMTP_PASSWORD)
+        for message, to_addrs in envelopes:
+            smtp.send_message(message, to_addrs=to_addrs)
+
+
+def composed_message(
+    *,
+    sender: str,
+    to: Sequence[str],
+    cc: Sequence[str],
+    subject: str,
+    text: str,
+    html: str,
+) -> EmailMessage:
+    """An email from the composer. Its headers show who it's for, but only the
+    envelope passed to `send_composed` decides who receives it."""
+    message = EmailMessage()
+    message["Subject"] = subject
+    from_email, from_name = SENDERS[sender]
+    message["From"] = formataddr((from_name, from_email))
+    message["To"] = ", ".join(to) if to else "undisclosed-recipients:;"
+    if cc:
+        message["Cc"] = ", ".join(cc)
+    message["Reply-To"] = REPLY_TO_EMAIL
+    message.set_content(text)
+    message.add_alternative(html, subtype="html")
+    return message
+
+
+async def send_composed(envelopes: Sequence[Envelope]) -> None:
+    """Deliver composed emails over one connection."""
+    if SES_RECIPIENT_OVERRIDE_EMAIL:
+        redirected = []
+        for message, to_addrs in envelopes:
+            message["X-Original-To"] = ", ".join(to_addrs)
+            redirected.append((message, [SES_RECIPIENT_OVERRIDE_EMAIL]))
+        envelopes = redirected
+    await asyncio.to_thread(_send_envelopes, list(envelopes))
 
 
 def _build_message(

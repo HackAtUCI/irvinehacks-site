@@ -19,14 +19,14 @@
 	cursor: pointer;
 
 	&:hover {
-		color: $text-primary;
+		color: $indigo-strong;
 	}
 }
 
 .tabSelected {
-	border-color: $line-strong;
-	background: $sheet;
-	color: $text-primary;
+	border-color: $indigo-line;
+	background: $indigo-tint;
+	color: $indigo-strong;
 	font-weight: 600;
 }
 
@@ -169,6 +169,28 @@
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
+}
+
+.sentSubject {
+	display: block;
+	overflow: hidden;
+	color: $text-primary;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sentState {
+	display: inline-block;
+	margin-top: 2px;
+	padding: 0 8px;
+	border: 1px solid $decision-line;
+	border-radius: 999px;
+	background: $decision-tint;
+	color: $decision-text;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
 }
 
 .narrowDetails {

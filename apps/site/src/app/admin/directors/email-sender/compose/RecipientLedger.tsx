@@ -17,6 +17,31 @@ import {
 	isDecisionGroup,
 } from "./types";
 
+export function decisionWarnings(
+	spec: RecipientSpec,
+	previews: Record<string, GroupPreview>,
+): { key: string; text: string }[] {
+	const groups = new Map<string, GroupItem>();
+	for (const item of [...spec.to, ...spec.cc, ...spec.bcc]) {
+		if (item.type !== "address" && isDecisionGroup(item)) {
+			groups.set(groupKey(item), item);
+		}
+	}
+	return Array.from(groups.entries()).map(([key, group]) => {
+		const count = previews[key]?.count;
+		const who =
+			count === undefined
+				? "This group is"
+				: `${count} ${groupNoun(group, count)} ${count === 1 ? "is" : "are"}`;
+		return {
+			key,
+			text: `${who} picked by decision, which isn't released yet. They may not know ${decisionKnows(
+				group,
+			)}.`,
+		};
+	});
+}
+
 interface RecipientLedgerProps {
 	ledger: Ledger;
 	spec: RecipientSpec;
@@ -61,12 +86,7 @@ function RecipientLedger({
 	const totals = ledgerTotals(ledger, preview, pending || error);
 	const empty = ledger.people.length === 0 && ledger.copies.length === 0;
 
-	const decisionGroups = new Map<string, GroupItem>();
-	for (const item of [...spec.to, ...spec.cc, ...spec.bcc]) {
-		if (item.type !== "address" && isDecisionGroup(item)) {
-			decisionGroups.set(groupKey(item), item);
-		}
-	}
+	const decisions = decisionWarnings(spec, previews);
 
 	return (
 		<section
@@ -177,27 +197,12 @@ function RecipientLedger({
 				</div>
 			)}
 
-			{Array.from(decisionGroups.entries()).map(([key, group]) => {
-				const count = previews[key]?.count;
-				return (
-					<div key={key} className={styles.noticeDecision}>
-						<AlertTriangle
-							size={16}
-							aria-hidden
-							className={styles.noticeIcon}
-						/>
-						<p>
-							{count === undefined
-								? "This group is"
-								: `${count} ${groupNoun(group, count)} ${
-										count === 1 ? "is" : "are"
-								  }`}{" "}
-							picked by decision, which isn&apos;t released yet. They may not
-							know {decisionKnows(group)}.
-						</p>
-					</div>
-				);
-			})}
+			{decisions.map(({ key, text }) => (
+				<div key={key} className={styles.noticeDecision}>
+					<AlertTriangle size={16} aria-hidden className={styles.noticeIcon} />
+					<p>{text}</p>
+				</div>
+			))}
 
 			{Object.entries(preview?.blank_fields ?? {}).map(([field, count]) => (
 				<div key={field} className={styles.noticeNeutral}>

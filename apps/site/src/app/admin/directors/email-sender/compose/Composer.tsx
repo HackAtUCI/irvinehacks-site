@@ -4,9 +4,13 @@ import type { Editor } from "@tiptap/react";
 
 import PreviewPanel from "./PreviewPanel";
 import RecipientField from "./RecipientField";
-import RecipientLedger, { ledgerTotals } from "./RecipientLedger";
+import RecipientLedger, {
+	decisionWarnings,
+	ledgerTotals,
+} from "./RecipientLedger";
 import RichEditor from "./RichEditor";
 import SaveTemplateControls from "./SaveTemplateControls";
+import SendDialog from "./SendDialog";
 import TemplatesMenu from "./TemplatesMenu";
 import styles from "./composer.module.scss";
 import { geistMono, geistSans } from "./fonts";
@@ -15,11 +19,14 @@ import {
 	ComposeDraft,
 	RecipientItem,
 	RecipientSpec,
+	isBlankHtml,
 	normalizeEmail,
+	subjectText,
 } from "./types";
 import useComposePreview from "./useComposePreview";
 import { Email } from "./useEmail";
 import useGroupPreviews from "./useGroupPreviews";
+import useSend from "./useSend";
 import useSignature from "./useSignature";
 
 type Field = keyof RecipientSpec;
@@ -40,6 +47,14 @@ function Composer({ email, onLoad }: ComposerProps) {
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const [previewEmail, setPreviewEmail] = useState<string | null>(null);
 	const signature = useSignature();
+	const send = useSend();
+	const [sendOpen, setSendOpen] = useState(false);
+	const [sender, setSender] = useState("");
+	const [shownPhase, setShownPhase] = useState(send.phase);
+	if (shownPhase !== send.phase) {
+		setShownPhase(send.phase);
+		if (send.phase === "paused") setSendOpen(true);
+	}
 
 	const setField = (field: Field) => (items: RecipientItem[]) =>
 		setContent((prev) => ({
@@ -97,6 +112,15 @@ function Composer({ email, onLoad }: ComposerProps) {
 		previewBlocked = pending
 			? "Counting recipients…"
 			: "Couldn't count the recipients";
+	}
+
+	let sendBlocked: string | undefined;
+	if (isBlankHtml(content.subject_html)) {
+		sendBlocked = "Add a subject first";
+	} else if (spec.to.length === 0) {
+		sendBlocked = "Add someone to the To field first";
+	} else {
+		sendBlocked = previewBlocked;
 	}
 
 	const retryCount = () => {
@@ -247,8 +271,9 @@ function Composer({ email, onLoad }: ComposerProps) {
 								<button
 									type="button"
 									className={styles.buttonPrimary}
-									disabled
-									title="Sending isn't available yet"
+									aria-disabled={!!sendBlocked}
+									title={sendBlocked}
+									onClick={() => !sendBlocked && setSendOpen(true)}
 								>
 									{totals.people
 										? `Send to ${totals.people} ${
@@ -293,6 +318,20 @@ function Composer({ email, onLoad }: ComposerProps) {
 				incomplete={ledger.uncounted}
 				selectedEmail={previewEmail}
 				onSelectEmail={setPreviewEmail}
+			/>
+
+			<SendDialog
+				open={sendOpen}
+				onClose={() => setSendOpen(false)}
+				content={content}
+				templateId={email.origin.kind === "template" ? email.origin.id : null}
+				subject={sendOpen ? subjectText(content.subject_html) : ""}
+				copies={totals.copies}
+				blankFields={preview?.blank_fields ?? {}}
+				decisionWarnings={decisionWarnings(spec, previews).map((w) => w.text)}
+				send={send}
+				sender={sender}
+				onSenderChange={setSender}
 			/>
 		</div>
 	);

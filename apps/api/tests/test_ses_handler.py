@@ -145,3 +145,49 @@ async def test_send_hacker_logistics_uses_zothacks_copy(
     assert "Pre-ZotHacks Checklist" in html
     assert "Team Assignment" in html
     assert "Resources and Starter Packs" in html
+
+
+@patch("services.ses_handler.SES_SMTP_USERNAME", "smtp-user")
+@patch("services.ses_handler.SES_SMTP_PASSWORD", "smtp-password")
+@patch("services.ses_handler.SES_RECIPIENT_OVERRIDE_EMAIL", None)
+@patch("services.ses_handler.smtplib.SMTP")
+async def test_send_composed_delivers_to_envelope_only(
+    mock_smtp_class: MagicMock,
+) -> None:
+    """Headers never decide delivery: a Cc header alone doesn't send a copy."""
+    mock_smtp = mock_smtp_class.return_value.__enter__.return_value
+    message = ses_handler.composed_message(
+        sender="mentor",
+        to=["a@uci.edu"],
+        cc=["boss@uci.edu"],
+        subject="Hi",
+        text="Hello",
+        html="<p>Hello</p>",
+    )
+
+    await ses_handler.send_composed([(message, ["a@uci.edu"])])
+
+    mock_smtp.send_message.assert_called_once()
+    (sent,) = mock_smtp.send_message.call_args.args
+    assert mock_smtp.send_message.call_args.kwargs == {"to_addrs": ["a@uci.edu"]}
+    assert sent["Cc"] == "boss@uci.edu"
+    assert sent["Reply-To"] == "hack@uci.edu"
+    assert sent["From"] == "ZotHacks 2026 Applications <apply@zothacks.com>"
+
+
+@patch("services.ses_handler.SES_SMTP_USERNAME", "smtp-user")
+@patch("services.ses_handler.SES_SMTP_PASSWORD", "smtp-password")
+@patch("services.ses_handler.SES_RECIPIENT_OVERRIDE_EMAIL", "me@uci.edu")
+@patch("services.ses_handler.smtplib.SMTP")
+async def test_send_composed_override_redirects_envelope(
+    mock_smtp_class: MagicMock,
+) -> None:
+    mock_smtp = mock_smtp_class.return_value.__enter__.return_value
+    message = ses_handler.composed_message(
+        sender="general", to=["a@uci.edu"], cc=[], subject="Hi", text="", html=""
+    )
+
+    await ses_handler.send_composed([(message, ["a@uci.edu", "b@uci.edu"])])
+
+    assert mock_smtp.send_message.call_args.kwargs == {"to_addrs": ["me@uci.edu"]}
+    assert message["X-Original-To"] == "a@uci.edu, b@uci.edu"

@@ -9,12 +9,6 @@ OVERQUALIFIED = -3
 OVERQUALIFIED_GLOBAL_SCORE = -1000
 NOT_FULLY_REVIEWED = -1
 NON_SCORING_IH_FIELDS = {"previous_experience", "has_socials"}
-ZOTHACKS_REVIEW_FIELDS = {
-    "collaboration_saq",
-    "tech_inspiration_saq",
-    "uci_gift_saq",
-    "peter_thought_process_saq",
-}
 
 AUTO_REASON_UNDER_18 = "UNDER_18"
 AUTO_REASON_GRADUATED = "GRADUATED"
@@ -54,12 +48,8 @@ def _has_overqualified_marker(application_data: dict[str, Any]) -> bool:
 
 # TODO: Make this function only used for old applicant summary
 # meaning remove the resume_reviewed
-def include_hacker_app_fields(
-    applicant_record: dict[str, Any], accept_threshold: float, waitlist_threshold: float
-) -> None:
-    _include_decision_based_on_threshold(
-        applicant_record, accept_threshold, waitlist_threshold
-    )
+def include_hacker_app_fields(applicant_record: dict[str, Any]) -> None:
+    _apply_auto_decision_if_any(applicant_record)
     _include_reviewers(applicant_record)
     _include_avg_score(applicant_record)
     _include_overqualified(applicant_record)
@@ -67,12 +57,10 @@ def include_hacker_app_fields(
 
 
 def include_hacker_app_fields_with_global_and_breakdown(
-    applicant_record: dict[str, Any], accept_threshold: float, waitlist_threshold: float
+    applicant_record: dict[str, Any]
 ) -> None:
     """For applicant summary where global and breakdown scores are used"""
-    _include_decision_based_on_threshold_and_score_breakdown(
-        applicant_record, accept_threshold, waitlist_threshold
-    )
+    _apply_auto_decision_if_any(applicant_record)
     _include_reviewers(applicant_record)
     _include_avg_score_with_global_and_breakdown(applicant_record)
     _include_overqualified(applicant_record)
@@ -194,9 +182,7 @@ def _get_avg_normalized_score(application_data: dict[str, Any]) -> Optional[floa
         return None
 
     scores = [
-        score
-        for score in normalized_scores.values()
-        if isinstance(score, (int, float))
+        score for score in normalized_scores.values() if isinstance(score, (int, float))
     ]
     if not scores:
         return None
@@ -209,63 +195,45 @@ def _get_avg_normalized_score(application_data: dict[str, Any]) -> Optional[floa
     return avg_score
 
 
-def _has_zothacks_review_breakdown(
-    review_breakdowns: dict[str, dict[str, int]],
-) -> bool:
-    return any(
-        bool(set(breakdown) & ZOTHACKS_REVIEW_FIELDS)
-        for breakdown in review_breakdowns.values()
-    )
+def assign_hacker_decisions_by_rank(
+    records: list[dict[str, Any]], accept_count: int, waitlist_count: int
+) -> int:
+    """Sets `decision` on each record. Auto-decisions apply first and overqualified
+    applicants are rejected. The rest are ranked by normalized score: the top
+    accept_count are accepted, the next waitlist_count waitlisted, the rest rejected.
 
+    Records with no normalized score are left untouched. Returns how many.
+    """
+    ranked: list[tuple[float, dict[str, Any]]] = []
+    unranked = 0
 
-def _include_decision_based_on_threshold(
-    applicant_record: dict[str, Any], accept: float, waitlist: float
-) -> None:
-    if _apply_auto_decision_if_any(applicant_record):
-        return
-    application_data = applicant_record["application_data"]
-    threshold_score = _get_avg_normalized_score(application_data)
-    if threshold_score is None:
-        if _has_zothacks_review_breakdown(
-            application_data.get("review_breakdown", {})
-        ):
-            applicant_record["decision"] = None
-            return
-        threshold_score = _get_avg_score(
-            application_data["reviews"],
-            application_data.get("global_field_scores", {}),
-        )
-    if threshold_score >= accept:
-        applicant_record["decision"] = Decision.ACCEPTED
-    elif threshold_score >= waitlist:
-        applicant_record["decision"] = Decision.WAITLISTED
-    else:
-        applicant_record["decision"] = Decision.REJECTED
+    for record in records:
+        if _apply_auto_decision_if_any(record):
+            continue
 
+        application_data = record.get("application_data") or {}
+        if _has_overqualified_marker(application_data):
+            record["decision"] = Decision.REJECTED
+            continue
 
-def _include_decision_based_on_threshold_and_score_breakdown(
-    applicant_record: dict[str, Any], accept: float, waitlist: float
-) -> None:
-    if _apply_auto_decision_if_any(applicant_record):
-        return
-    application_data = applicant_record["application_data"]
-    threshold_score = _get_avg_normalized_score(application_data)
-    if threshold_score is None:
-        review_breakdown = application_data.get("review_breakdown", {})
-        if _has_zothacks_review_breakdown(review_breakdown):
-            applicant_record["decision"] = None
-            return
-        threshold_score = _get_avg_score_with_globals_and_breakdown(
-            review_breakdown,
-            application_data.get("global_field_scores", {}),
-            IH_WEIGHTING_CONFIG,
-        )
-    if threshold_score >= accept:
-        applicant_record["decision"] = Decision.ACCEPTED
-    elif threshold_score >= waitlist:
-        applicant_record["decision"] = Decision.WAITLISTED
-    else:
-        applicant_record["decision"] = Decision.REJECTED
+        score = _get_avg_normalized_score(application_data)
+        if score is None:
+            unranked += 1
+            continue
+        ranked.append((score, record))
+
+    # Highest score first; _id breaks ties
+    ranked.sort(key=lambda pair: (-pair[0], pair[1]["_id"]))
+
+    for position, (_, record) in enumerate(ranked):
+        if position < accept_count:
+            record["decision"] = Decision.ACCEPTED
+        elif position < accept_count + waitlist_count:
+            record["decision"] = Decision.WAITLISTED
+        else:
+            record["decision"] = Decision.REJECTED
+
+    return unranked
 
 
 def _is_graduated(app_data: dict[str, Any]) -> bool:

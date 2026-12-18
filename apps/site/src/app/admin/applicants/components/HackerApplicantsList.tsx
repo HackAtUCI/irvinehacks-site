@@ -23,22 +23,20 @@ import ApplicantFilters, {
 import { SelectProps } from "@cloudscape-design/components/select";
 import ApplicantStatus from "@/app/admin/applicants/components/ApplicantStatus";
 import AutoDecisionBadge from "@/app/admin/applicants/components/AutoDecisionBadge";
+import { matchesSearch } from "@/app/admin/applicants/components/applicantSearch";
 
 import UserContext from "@/lib/admin/UserContext";
 import {
 	isDirector,
+	isLead,
 	hasAdminRole,
 	isHackerReviewer,
 } from "@/lib/admin/authorization";
 import ApplicantReviewerIndicator from "../components/ApplicantReviewerIndicator";
-import HackerThresholdInputs from "../components/HackerThresholdInputs";
 
-import useHackerThresholds from "@/lib/admin/useHackerThresholds";
-import useAvgScoreSetting from "@/lib/admin/useAvgScoreSetting";
 import useHackerApplicants, {
 	HackerApplicantSummary,
 } from "@/lib/admin/useHackerApplicants";
-import useHackerReviewAssignments from "@/lib/admin/useHackerReviewAssignments";
 import { uidToPseudonym } from "@/lib/admin/anonymize";
 import { Decision, ParticipantRole, Status } from "@/lib/userRecord";
 import Badge from "@cloudscape-design/components/badge";
@@ -53,8 +51,6 @@ type ColumnDef = {
 interface HackerApplicantsListProps {
 	hackathonName: "irvinehacks" | "zothacks";
 }
-
-type DecisionBucket = "accepted" | "waitlisted" | "rejected";
 
 function getApplicantDecisionFilterValue(
 	applicant: HackerApplicantSummary,
@@ -74,36 +70,14 @@ function getApplicantDecisionFilterValue(
 	return "-";
 }
 
-function getApplicantDecisionBucket(
+function getNormalizedAverage(
 	applicant: HackerApplicantSummary,
-	acceptThreshold: number,
-	waitlistThreshold: number,
-): DecisionBucket | null {
-	if (applicant.status === Status.Voided) {
-		return null;
-	}
-
-	if (applicant.auto_decision_reason) {
-		if (applicant.decision === Decision.Accepted) {
-			return "accepted";
-		}
-		if (applicant.decision === Decision.Rejected) {
-			return "rejected";
-		}
-		return null;
-	}
-
-	if (!applicant.director_previous_experience_reviewed) {
-		return null;
-	}
-
-	if (applicant.avg_score >= acceptThreshold) {
-		return "accepted";
-	}
-	if (applicant.avg_score >= waitlistThreshold) {
-		return "waitlisted";
-	}
-	return "rejected";
+): number | null {
+	const scores = applicant.application_data.normalized_scores;
+	if (!scores || Object.keys(scores).length === 0) return null;
+	const values = Object.values(scores);
+	const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+	return avg + (applicant.application_data.extra_points ?? 0);
 }
 
 function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
@@ -116,9 +90,11 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 
 	const isUserDirector = isDirector(roles);
 	const isOrganizer = hasAdminRole(roles);
+	const canSeeScores = isUserDirector || isLead(roles);
 
 	const [selectedStatuses, setSelectedStatuses] = useState<Options>([]);
 	const [selectedDecisions, setSelectedDecisions] = useState<Options>([]);
+	const [searchText, setSearchText] = useState<string>("");
 	const [uciNetIDFilter, setUCINetIDFilter] = useState<Options>([]);
 	const [sortOption, setSortOption] = useState<SelectProps.Option>({
 		value: "latest",
@@ -127,37 +103,10 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 
 	const { applicantList, loading, approveDuplicateName } =
 		useHackerApplicants();
-	const {
-		assignedApplicantIds,
-		targetCount,
-		completedCount,
-		loading: assignmentsLoading,
-	} = useHackerReviewAssignments(!isUserDirector);
-	const reviewableApplicantList = useMemo(() => {
-		if (isUserDirector) return applicantList;
-
-		const applicantById = new Map(
-			applicantList.map((applicant) => [applicant._id, applicant]),
-		);
-		return assignedApplicantIds.flatMap((applicantId) => {
-			const applicant = applicantById.get(applicantId);
-			return applicant ? [applicant] : [];
-		});
-	}, [applicantList, assignedApplicantIds, isUserDirector]);
 
 	const selectedStatusValues = selectedStatuses.map(({ value }) => value);
 	const selectedDecisionValues = selectedDecisions.map(({ value }) => value);
 	const uciNetIDFilterValues = uciNetIDFilter.map(({ value }) => value);
-
-	const [acceptedCount, setAcceptedCount] = useState(0);
-	const [waitlistedCount, setWaitlistedCount] = useState(0);
-	const [rejectedCount, setRejectCount] = useState(0);
-
-	const { thresholds } = useHackerThresholds();
-	const acceptThreshold = thresholds?.accept;
-	const waitlistThreshold = thresholds?.waitlist;
-
-	const { showWithOneReviewer } = useAvgScoreSetting();
 
 	const [top400, setTop400] = useState(false);
 
@@ -168,7 +117,7 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 		}
 	}, [top400]);
 
-	const filteredApplicants = reviewableApplicantList.filter((applicant) => {
+	const filteredApplicants = applicantList.filter((applicant) => {
 		const isEffectivelyResumeReviewed =
 			applicant.resume_reviewed ||
 			Boolean(applicant.auto_decision_reason) ||
@@ -213,7 +162,7 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 		);
 	});
 
-	const filteredApplicants400 = [...reviewableApplicantList]
+	const filteredApplicants400 = [...applicantList]
 		.filter(
 			(applicant) =>
 				applicant.director_previous_experience_reviewed &&
@@ -222,37 +171,13 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 		.sort((a, b) => b.avg_score - a.avg_score)
 		.slice(0, 400);
 
-	useEffect(() => {
-		const accepted = acceptThreshold ?? 0;
-		const waitlisted = waitlistThreshold ?? 0;
-
-		let nextAcceptedCount = 0;
-		let nextWaitlistedCount = 0;
-		let nextRejectedCount = 0;
-
-		for (const applicant of applicantList) {
-			const bucket = getApplicantDecisionBucket(
-				applicant,
-				accepted,
-				waitlisted,
-			);
-			if (bucket === "accepted") {
-				nextAcceptedCount++;
-			} else if (bucket === "waitlisted") {
-				nextWaitlistedCount++;
-			} else if (bucket === "rejected") {
-				nextRejectedCount++;
-			}
-		}
-
-		setAcceptedCount(nextAcceptedCount);
-		setWaitlistedCount(nextWaitlistedCount);
-		setRejectCount(nextRejectedCount);
-	}, [applicantList, acceptThreshold, waitlistThreshold]);
-
-	const baseItems = top400 ? filteredApplicants400 : filteredApplicants;
+	const baseItems = useMemo(() => {
+		const base = top400 ? filteredApplicants400 : filteredApplicants;
+		return searchText.trim()
+			? base.filter((applicant) => matchesSearch(applicant, searchText))
+			: base;
+	}, [top400, filteredApplicants400, filteredApplicants, searchText]);
 	const items = useMemo(() => {
-		if (!isUserDirector) return baseItems;
 		if (!sortOption?.value) return baseItems;
 		return [...baseItems].sort((a, b) => {
 			switch (sortOption.value) {
@@ -274,14 +199,15 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 					return 0;
 			}
 		});
-	}, [baseItems, isUserDirector, sortOption]);
+	}, [baseItems, sortOption]);
 
 	const counter =
 		selectedStatuses.length > 0 ||
 		selectedDecisions.length > 0 ||
-		uciNetIDFilter.length > 0
-			? `(${items.length}/${reviewableApplicantList.length})`
-			: `(${reviewableApplicantList.length})`;
+		uciNetIDFilter.length > 0 ||
+		searchText.trim() !== ""
+			? `(${items.length}/${applicantList.length})`
+			: `(${applicantList.length})`;
 
 	const emptyContent = (
 		<Box textAlign="center" color="inherit">
@@ -363,18 +289,15 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 		[hackathonName, duplicateNames, isUserDirector, approveDuplicateName],
 	);
 
-	const avgScore = ({
-		avg_score,
-		is_overqualified,
-		reviewers,
-		director_previous_experience_reviewed,
-	}: HackerApplicantSummary) => {
-		if (is_overqualified)
+	const avgScore = (applicant: HackerApplicantSummary) => {
+		if (applicant.is_overqualified)
 			return <Box color="text-status-error">OVERQUALIFIED</Box>;
-		if (!director_previous_experience_reviewed) return "-";
-		if (avg_score === -1) return "-";
-		if (reviewers.length < 2 && !showWithOneReviewer) return "-";
-		return avg_score.toFixed(3);
+
+		const normalized = getNormalizedAverage(applicant);
+		if (normalized !== null) return normalized.toFixed(3);
+
+		if (applicant.avg_score === -1) return "-";
+		return applicant.avg_score.toFixed(3);
 	};
 
 	return (
@@ -406,84 +329,49 @@ function HackerApplicantsList({ hackathonName }: HackerApplicantsListProps) {
 						content: ({ application_data }) =>
 							new Date(application_data.submission_time).toLocaleDateString(),
 					},
-					{
-						id: "avg_score",
-						header: "Averaged Score",
-						content: avgScore,
-					},
-					{
-						id: "decision",
-						header: "Decision",
-						content: DecisionStatus,
-					},
+					...(canSeeScores
+						? [
+								{
+									id: "avg_score",
+									header: "Averaged Score",
+									content: avgScore,
+								},
+								{
+									id: "decision",
+									header: "Decision",
+									content: DecisionStatus,
+								},
+						  ]
+						: []),
 				],
 			}}
-			loading={loading || assignmentsLoading}
+			loading={loading}
 			loadingText="Loading applicants"
 			items={items}
 			trackBy="_id"
 			variant="full-page"
 			filter={
-				isUserDirector ? (
-					<ApplicantFilters
-						selectedStatuses={selectedStatuses}
-						setSelectedStatuses={setSelectedStatuses}
-						selectedDecisions={selectedDecisions}
-						setSelectedDecisions={setSelectedDecisions}
-						uciNetIDFilter={uciNetIDFilter}
-						setUCINetIDFilter={setUCINetIDFilter}
-						applicantType={ParticipantRole.Hacker}
-						sortOption={sortOption}
-						setSortOption={setSortOption}
-					/>
-				) : null
+				<ApplicantFilters
+					selectedStatuses={selectedStatuses}
+					setSelectedStatuses={setSelectedStatuses}
+					selectedDecisions={selectedDecisions}
+					setSelectedDecisions={setSelectedDecisions}
+					applicantType={ParticipantRole.Hacker}
+					{...(isUserDirector && {
+						uciNetIDFilter,
+						setUCINetIDFilter,
+						sortOption,
+						setSortOption,
+						searchText,
+						setSearchText,
+						searchResultCount: items.length,
+					})}
+				/>
 			}
 			empty={emptyContent}
 			header={
 				<div>
-					<Header actions={isUserDirector && <HackerThresholdInputs />}>
-						Hacker Applicants {counter}
-						{!isUserDirector && (
-							<div
-								style={{
-									fontSize: "0.875rem",
-									color: "#5f6b7a",
-									marginTop: "4px",
-								}}
-							>
-								Showing your assigned review queue
-								{targetCount ? ` (${items.length}/${targetCount})` : ""}
-								{completedCount ? `, ${completedCount} reviewed` : ""}
-							</div>
-						)}
-						<div
-							style={{
-								fontSize: "0.875rem",
-								color: "#5f6b7a",
-								marginTop: "4px",
-							}}
-						>
-							{acceptedCount} applicants with &quot;accepted&quot; status
-						</div>
-						<div
-							style={{
-								fontSize: "0.875rem",
-								color: "#5f6b7a",
-								marginTop: "4px",
-							}}
-						>
-							{waitlistedCount} applicants with &quot;waitlisted&quot; status
-						</div>
-						<div
-							style={{
-								fontSize: "0.875rem",
-								color: "#5f6b7a",
-								marginTop: "4px",
-							}}
-						>
-							{rejectedCount} applicants with &quot;rejected&quot; status
-						</div>
-					</Header>
+					<Header>Hacker Applicants {counter}</Header>
 					<Checkbox
 						checked={top400}
 						onChange={({ detail }) => setTop400(detail.checked)}
@@ -583,7 +471,10 @@ const CardHeader = ({
 				{displayName}
 			</Link>
 			{is_overqualified && <Badge color="red">OVERQUALIFIED</Badge>}
-			<AutoDecisionBadge reason={auto_decision_reason} decision={decision} />
+			<AutoDecisionBadge
+				reason={isDirector ? auto_decision_reason : null}
+				decision={isDirector ? decision : null}
+			/>
 			{duplicateIcon}
 		</div>
 	);
@@ -592,13 +483,10 @@ const CardHeader = ({
 const DecisionStatus = ({
 	decision,
 	auto_decision_reason,
-	director_previous_experience_reviewed,
 	is_overqualified,
+	avg_score,
 }: HackerApplicantSummary) =>
-	(director_previous_experience_reviewed ||
-		auto_decision_reason ||
-		is_overqualified) &&
-	decision ? (
+	decision && (auto_decision_reason || is_overqualified || avg_score !== -1) ? (
 		<ApplicantStatus status={decision} />
 	) : (
 		"-"

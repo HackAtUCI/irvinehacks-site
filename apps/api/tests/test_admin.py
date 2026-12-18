@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any
-from unittest.mock import ANY, AsyncMock, MagicMock, patch
+from unittest.mock import ANY, AsyncMock, patch
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -14,7 +14,6 @@ from routers.admin import (
     _handle_global_only_review,
     _has_overqualified_score,
     _hacker_applicant_token,
-    _is_review_assignable,
     delete_notes,
     GlobalScores,
     DeleteNotesRequest,
@@ -394,309 +393,6 @@ def test_can_retrieve_zothacks_mentor_applicant_with_legacy_field_shapes(
 
 
 @patch("services.mongodb_handler.raw_update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-@patch("routers.admin.random.shuffle", autospec=True)
-def test_hacker_review_assignments_are_created(
-    mock_shuffle: MagicMock,
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-) -> None:
-    mock_shuffle.side_effect = lambda records: records.reverse()
-    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.applicant1",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 1),
-            },
-            "assigned_reviewers": [],
-        },
-        {
-            "_id": "edu.uci.applicant2",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 2),
-            },
-            "assigned_reviewers": [],
-        },
-    ]
-
-    res = reviewer_client.get("/review-assignments/hackers")
-
-    assert res.status_code == 200
-    assert res.json()["applicant_ids"] == [
-        _hacker_applicant_token("edu.uci.applicant2"),
-        _hacker_applicant_token("edu.uci.applicant1"),
-    ]
-    assert res.json()["target_count"] == 10
-    mock_shuffle.assert_called_once()
-    assert mock_mongodb_handler_raw_update_one.await_count == 2
-    first_update = mock_mongodb_handler_raw_update_one.await_args_list[0]
-    assert first_update.args == (
-        Collection.USERS,
-        {"_id": "edu.uci.applicant2"},
-        {"$addToSet": {"assigned_reviewers": "edu.uci.alicia"}},
-    )
-
-
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_hacker_review_assignments_keep_active_assignments(
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-) -> None:
-    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.assigned",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 1),
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        },
-        {
-            "_id": "edu.uci.reviewed",
-            "status": "REVIEWED",
-            "application_data": {
-                "reviews": [[datetime(2026, 1, 2), "edu.uci.alicia", 10, None]],
-                "submission_time": datetime(2026, 1, 2),
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        },
-    ]
-
-    res = reviewer_client.get("/review-assignments/hackers")
-
-    assert res.status_code == 200
-    assert res.json()["applicant_ids"] == [_hacker_applicant_token("edu.uci.assigned")]
-    mock_mongodb_handler_raw_update_one.assert_not_awaited()
-
-
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_hacker_review_assignments_respects_maximum_reviews(
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-) -> None:
-    mock_mongodb_handler_retrieve_one.side_effect = [
-        HACKER_REVIEWER_IDENTITY,
-        HACKER_REVIEWER_IDENTITY,
-        {"maximum_reviews_per_organizer": 1},
-    ]
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.reviewed",
-            "status": "REVIEWED",
-            "application_data": {
-                "reviews": [[datetime(2026, 1, 2), "edu.uci.alicia", 10, None]],
-                "submission_time": datetime(2026, 1, 2),
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        },
-        {
-            "_id": "edu.uci.assigned",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 1),
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        },
-        {
-            "_id": "edu.uci.unassigned",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 3),
-            },
-            "assigned_reviewers": [],
-        },
-    ]
-
-    res = reviewer_client.get("/review-assignments/hackers")
-
-    assert res.status_code == 200
-    assert res.json() == {
-        "applicant_ids": [],
-        "target_count": 0,
-        "completed_count": 1,
-    }
-    mock_mongodb_handler_raw_update_one.assert_awaited_once_with(
-        Collection.USERS,
-        {"_id": "edu.uci.assigned"},
-        {"$pull": {"assigned_reviewers": "edu.uci.alicia"}},
-    )
-
-
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_hacker_review_assignments_caps_active_assignments(
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-) -> None:
-    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": f"edu.uci.assigned{i}",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, i + 1),
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        }
-        for i in range(12)
-    ]
-
-    res = reviewer_client.get("/review-assignments/hackers")
-
-    assert res.status_code == 200
-    assert len(res.json()["applicant_ids"]) == 10
-    assert mock_mongodb_handler_raw_update_one.await_count == 2
-    first_update = mock_mongodb_handler_raw_update_one.await_args_list[0]
-    assert first_update.args == (
-        Collection.USERS,
-        {"_id": "edu.uci.assigned10"},
-        {"$pull": {"assigned_reviewers": "edu.uci.alicia"}},
-    )
-
-
-def test_is_review_assignable_excludes_auto_decided_applicant() -> None:
-    record = {
-        "_id": "edu.uci.auto",
-        "status": "REVIEWED",
-        "auto_decision_reason": "UNDER_18",
-        "application_data": {"reviews": []},
-        "assigned_reviewers": [],
-    }
-
-    assert not _is_review_assignable(record, "edu.uci.alicia")
-
-
-def test_is_review_assignable_excludes_overqualified_applicant() -> None:
-    record = {
-        "_id": "edu.uci.overqualified",
-        "status": "PENDING_REVIEW",
-        "application_data": {
-            "reviews": [],
-            "global_field_scores": {"resume": -1000, "hackathon_experience": 0},
-        },
-        "assigned_reviewers": [],
-    }
-
-    assert not _is_review_assignable(record, "edu.uci.alicia")
-
-
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_hacker_review_assignments_excludes_auto_decided_applicants(
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-) -> None:
-    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.auto-decided",
-            "status": "REVIEWED",
-            "auto_decision_reason": "GRADUATED",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 1),
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        },
-        {
-            "_id": "edu.uci.assignable",
-            "status": "PENDING",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 2),
-            },
-            "assigned_reviewers": [],
-        },
-    ]
-
-    res = reviewer_client.get("/review-assignments/hackers")
-
-    assert res.status_code == 200
-    assert res.json()["applicant_ids"] == [
-        _hacker_applicant_token("edu.uci.assignable")
-    ]
-    assert mock_mongodb_handler_raw_update_one.await_count == 2
-    pull_update = mock_mongodb_handler_raw_update_one.await_args_list[0]
-    assert pull_update.args == (
-        Collection.USERS,
-        {"_id": "edu.uci.auto-decided"},
-        {"$pull": {"assigned_reviewers": "edu.uci.alicia"}},
-    )
-
-
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
-@patch("services.mongodb_handler.retrieve", autospec=True)
-@patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_hacker_review_assignments_excludes_overqualified_applicants(
-    mock_mongodb_handler_retrieve_one: AsyncMock,
-    mock_mongodb_handler_retrieve: AsyncMock,
-    mock_mongodb_handler_raw_update_one: AsyncMock,
-) -> None:
-    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
-    mock_mongodb_handler_retrieve.return_value = [
-        {
-            "_id": "edu.uci.overqualified",
-            "status": "PENDING_REVIEW",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 1),
-                "global_field_scores": {
-                    "resume": -1000,
-                    "hackathon_experience": 0,
-                },
-            },
-            "assigned_reviewers": ["edu.uci.alicia"],
-        },
-        {
-            "_id": "edu.uci.assignable",
-            "status": "PENDING_REVIEW",
-            "application_data": {
-                "reviews": [],
-                "submission_time": datetime(2026, 1, 2),
-                "global_field_scores": {},
-            },
-            "assigned_reviewers": [],
-        },
-    ]
-
-    res = reviewer_client.get("/review-assignments/hackers")
-
-    assert res.status_code == 200
-    assert res.json()["applicant_ids"] == [
-        _hacker_applicant_token("edu.uci.assignable")
-    ]
-    assert mock_mongodb_handler_raw_update_one.await_count == 2
-    pull_update = mock_mongodb_handler_raw_update_one.await_args_list[0]
-    assert pull_update.args == (
-        Collection.USERS,
-        {"_id": "edu.uci.overqualified"},
-        {"$pull": {"assigned_reviewers": "edu.uci.alicia"}},
-    )
-
-
-@patch("services.mongodb_handler.raw_update_one", autospec=True)
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
 def test_can_submit_nonhacker_review(
     mock_mongodb_handler_retrieve_one: AsyncMock,
@@ -1034,6 +730,7 @@ def test_hacker_applicants_returns_correct_applicants(
             "first_name": "sydnee",
             "last_name": "unknown",
             "status": "REVIEWED",
+            "decision": "ACCEPTED",
             "application_data": {
                 "school": "Hamburger University",
                 "submission_time": datetime(2023, 1, 12, 9, 0, 0),
@@ -1106,12 +803,9 @@ def test_hacker_applicants_returns_correct_applicants(
         },
     ]
 
-    returned_thresholds: dict[str, object] = {"accept": 12, "waitlist": 5}
-
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -1136,6 +830,7 @@ def test_hacker_applicants_allows_zothacks_hacker_without_resume(
             "first_name": "Peter",
             "last_name": "Anteater",
             "status": "PENDING_REVIEW",
+            "decision": "ACCEPTED",
             "roles": ["Applicant", "Hacker"],
             "application_data": {
                 "school_year": "2nd Year",
@@ -1148,12 +843,10 @@ def test_hacker_applicants_allows_zothacks_hacker_without_resume(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 12, "waitlist": 5}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -1178,6 +871,7 @@ def test_hacker_applicants_allows_zothacks_hacker_review_breakdown(
             "first_name": "Peter",
             "last_name": "Anteater",
             "status": "PENDING_REVIEW",
+            "decision": "ACCEPTED",
             "roles": ["Applicant", "Hacker"],
             "application_data": {
                 "school_year": "2nd Year",
@@ -1202,12 +896,10 @@ def test_hacker_applicants_allows_zothacks_hacker_review_breakdown(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 60, "waitlist": 40}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -1232,6 +924,7 @@ def test_hacker_applicants_marks_global_resume_overqualified_rejected(
             "first_name": "no",
             "last_name": "no",
             "status": "REVIEWED",
+            "decision": "REJECTED",
             "roles": ["Applicant", "Hacker"],
             "application_data": {
                 "school_year": "1st Year",
@@ -1250,12 +943,10 @@ def test_hacker_applicants_marks_global_resume_overqualified_rejected(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 60, "waitlist": 40}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         DIRECTOR_IDENTITY,
-        returned_thresholds,
         DIRECTOR_IDENTITY,
     ]
 
@@ -1306,12 +997,11 @@ def test_hacker_applicants_redacts_identity_for_reviewers(
             },
         }
     ]
-    returned_thresholds: dict[str, object] = {"accept": 12, "waitlist": 5}
 
     mock_mongodb_handler_retrieve.return_value = returned_records
     mock_mongodb_handler_retrieve_one.side_effect = [
         HACKER_REVIEWER_IDENTITY,
-        returned_thresholds,
+        HACKER_REVIEWER_IDENTITY,
         HACKER_REVIEWER_IDENTITY,
     ]
 
@@ -1355,7 +1045,6 @@ def test_hacker_applicant_redacts_identity_for_reviewers(
             "reviews": [],
             "review_breakdown": {},
         },
-        "assigned_reviewers": ["edu.uci.alicia"],
     }
     mock_mongodb_handler_retrieve_one.side_effect = [
         HACKER_REVIEWER_IDENTITY,
@@ -1384,7 +1073,7 @@ def test_hacker_applicant_redacts_identity_for_reviewers(
     mock_mongodb_handler_retrieve.assert_awaited_once_with(
         Collection.USERS,
         {"roles": Role.HACKER},
-        ["_id", "assigned_reviewers", "application_data.reviews"],
+        ["_id"],
     )
 
 
@@ -2366,3 +2055,157 @@ def test_director_undo_auto_accept_is_noop_when_not_auto_accepted(
 
     assert res.status_code == 200
     mock_mongodb_handler_raw_update_one.assert_not_awaited()
+
+
+@patch("services.mongodb_handler.retrieve", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_organizer_can_export_applicants_by_status(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+    mock_mongodb_handler_retrieve: AsyncMock,
+) -> None:
+    """Test that an organizer can export applicants filtered by status."""
+    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
+    mock_mongodb_handler_retrieve.return_value = [
+        {
+            "_id": "edu.uci.petr",
+            "first_name": "Peter",
+            "last_name": "Anteater",
+            "status": "CONFIRMED",
+            "application_data": {"email": "petr@uci.edu"},
+        },
+        {
+            "_id": "edu.uci.zot",
+            "first_name": "Zot",
+            "last_name": "Zot",
+            "status": "WAITLISTED",
+            "application_data": {"email": "zot@uci.edu"},
+        },
+    ]
+
+    res = reviewer_client.get(
+        "/applicants/export?role=Hacker&statuses=CONFIRMED&statuses=WAITLISTED"
+    )
+
+    assert res.status_code == 200
+    assert res.json() == [
+        {
+            "first_name": "Peter",
+            "last_name": "Anteater",
+            "email": "petr@uci.edu",
+            "status": "CONFIRMED",
+        },
+        {
+            "first_name": "Zot",
+            "last_name": "Zot",
+            "email": "zot@uci.edu",
+            "status": "WAITLISTED",
+        },
+    ]
+    mock_mongodb_handler_retrieve.assert_awaited_once_with(
+        Collection.USERS,
+        {
+            "roles": {"$all": [Role.APPLICANT, Role.HACKER]},
+            "status": {"$in": [Status.CONFIRMED, Status.WAITLISTED]},
+        },
+        ["first_name", "last_name", "application_data.email", "status"],
+        sort=[("status", 1), ("last_name", 1), ("first_name", 1)],
+    )
+
+
+@patch("services.mongodb_handler.retrieve", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_export_applicants_requires_statuses(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+    mock_mongodb_handler_retrieve: AsyncMock,
+) -> None:
+    """Test that exporting applicants without any statuses is rejected."""
+    mock_mongodb_handler_retrieve_one.return_value = HACKER_REVIEWER_IDENTITY
+
+    res = reviewer_client.get("/applicants/export?role=Mentor")
+
+    assert res.status_code == 422
+    mock_mongodb_handler_retrieve.assert_not_awaited()
+
+
+@patch("services.mongodb_handler.retrieve", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_non_organizer_cannot_export_applicants(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+    mock_mongodb_handler_retrieve: AsyncMock,
+) -> None:
+    """Test that a non-organizer cannot export applicants."""
+    unauthorized_client = UserTestClient(USER_ICSSC, app)
+    mock_mongodb_handler_retrieve_one.return_value = {
+        "_id": "edu.uci.icssc",
+        "roles": ["Mentor"],
+    }
+
+    res = unauthorized_client.get("/applicants/export?role=Hacker&statuses=CONFIRMED")
+
+    assert res.status_code == 403
+    mock_mongodb_handler_retrieve.assert_not_awaited()
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+@patch("services.mongodb_handler.retrieve", autospec=True)
+def test_hacker_applicants_have_no_decision_until_decisions_are_applied(
+    mock_mongodb_handler_retrieve: AsyncMock,
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve.return_value = [
+        {
+            "_id": "edu.uci.sydnee",
+            "first_name": "sydnee",
+            "last_name": "unknown",
+            "status": "REVIEWED",
+            "roles": ["Applicant", "Hacker"],
+            "application_data": {
+                "school": "Hamburger University",
+                "submission_time": datetime(2023, 1, 12, 9, 0, 0),
+                "email": "sydnee@uci.edu",
+                "reviews": [],
+                "review_breakdown": {},
+            },
+        }
+    ]
+    mock_mongodb_handler_retrieve_one.side_effect = [
+        DIRECTOR_IDENTITY,
+        DIRECTOR_IDENTITY,
+    ]
+
+    res = director_client.get("/applicants/hackers")
+
+    assert res.status_code == 200
+    assert res.json()[0]["decision"] is None
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_get_decision_counts_returns_saved_counts(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.side_effect = [
+        DIRECTOR_IDENTITY,
+        {"accept_count": 400, "waitlist_count": 150},
+    ]
+
+    res = director_client.get("/get-decision-counts")
+
+    assert res.status_code == 200
+    assert res.json() == {"accept_count": 400, "waitlist_count": 150}
+    mock_mongodb_handler_retrieve_one.assert_awaited_with(
+        Collection.SETTINGS,
+        {"_id": admin.DECISION_COUNTS_SETTINGS_ID},
+        ["accept_count", "waitlist_count"],
+    )
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_get_decision_counts_is_empty_before_first_apply(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.side_effect = [DIRECTOR_IDENTITY, None]
+
+    res = director_client.get("/get-decision-counts")
+
+    assert res.status_code == 200
+    assert res.json() == {"accept_count": None, "waitlist_count": None}

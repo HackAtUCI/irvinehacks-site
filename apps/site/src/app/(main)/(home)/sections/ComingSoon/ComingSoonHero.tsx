@@ -2,10 +2,7 @@
 
 import Image from "next/image";
 
-import heroBase from "@/assets/coming-soon/hero-base.png";
-import heroRightDoor from "@/assets/coming-soon/hero-right-door.png";
-import heroLeftDoor from "@/assets/coming-soon/hero-left-door.png";
-import heroOverlay from "@/assets/coming-soon/hero-overlay.png";
+import heroBase from "@/assets/coming-soon/hero-base.svg";
 import comingSoonSticker from "@/assets/coming-soon/coming-soon-sticker.svg";
 
 export default function ComingSoonHero() {
@@ -18,7 +15,7 @@ export default function ComingSoonHero() {
 
 	return (
 		<section className="relative h-[580px] w-full overflow-hidden bg-cream sm:h-[780px] lg:h-[1080px]">
-			{/* Layered storefront & doors (kept separate for future door animations) */}
+			{/* Storefront hero illustration */}
 			<div className="pointer-events-none absolute inset-0">
 				<Image
 					src={heroBase}
@@ -27,36 +24,12 @@ export default function ComingSoonHero() {
 					priority
 					className="object-cover object-center"
 				/>
-				<Image
-					src={heroRightDoor}
-					alt=""
-					aria-hidden="true"
-					fill
-					priority
-					className="object-cover object-center"
-				/>
-				<Image
-					src={heroLeftDoor}
-					alt=""
-					aria-hidden="true"
-					fill
-					priority
-					className="object-cover object-center"
-				/>
-				<Image
-					src={heroOverlay}
-					alt=""
-					aria-hidden="true"
-					fill
-					priority
-					className="object-cover object-center mix-blend-multiply"
-				/>
 			</div>
 
-			{/* Blur + dim layer over doors */}
+			{/* Subtle bottom dim gradient over storefront */}
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-b from-transparent to-[rgba(102,102,102,0.4)] backdrop-blur-[5px]"
+				className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-b from-transparent to-[rgba(102,102,102,0.4)]"
 			/>
 
 			{/* Coming Soon interactive sticker */}

@@ -1790,3 +1790,33 @@
 		transition: none;
 	}
 }
+
+.emojiItem {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 10px;
+	border-radius: 6px;
+	cursor: pointer;
+
+	&[aria-selected="true"] {
+		background: $indigo-tint;
+	}
+}
+
+.emojiGlyph {
+	width: 22px;
+	font-size: 18px;
+	line-height: 22px;
+	text-align: center;
+}
+
+.emojiName {
+	overflow: hidden;
+	color: $text-secondary;
+	font-family: $mono;
+	font-size: 12px;
+	line-height: 16px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 
+import EmojiMenu from "./EmojiMenu";
+import EmojiSuggest, { EmojiMatch, EmojiMenuHandlers } from "./EmojiSuggest";
 import FieldChip, { FIELD_CHIP_NODE } from "./FieldChip";
 import InsertFieldMenu from "./InsertFieldMenu";
 import styles from "./composer.module.scss";
@@ -53,6 +55,14 @@ interface RichEditorProps {
 type MenuState = { mode: "button" | "brace"; style: CSSProperties } | null;
 
 const MENU_WIDTH = 300;
+const EMOJI_MENU_WIDTH = 260;
+
+type EmojiMenuState = {
+	items: EmojiMatch[];
+	active: number;
+	style: CSSProperties;
+	pick: (item: EmojiMatch) => void;
+};
 
 const SingleLineDocument = Node.create({
 	name: "doc",
@@ -71,9 +81,17 @@ const NoEnter = Extension.create({
 	},
 });
 
-function buildExtensions(singleLine: boolean, placeholder: string): Extensions {
+function buildExtensions(
+	singleLine: boolean,
+	placeholder: string,
+	emojiHandlers: { current: EmojiMenuHandlers | null },
+): Extensions {
+	const emoji = EmojiSuggest.configure({
+		getHandlers: () => emojiHandlers.current,
+	});
 	if (singleLine) {
 		return [
+			emoji,
 			SingleLineDocument,
 			StarterKit.configure({
 				document: false,
@@ -96,6 +114,7 @@ function buildExtensions(singleLine: boolean, placeholder: string): Extensions {
 		];
 	}
 	return [
+		emoji,
 		StarterKit.configure({
 			heading: false,
 			codeBlock: false,
@@ -160,9 +179,14 @@ function RichEditor({
 	onFocusRef.current = onFocusEditor;
 	const lastEmitted = useRef(value);
 	const openBraceMenuRef = useRef<() => void>(() => undefined);
+	const [emojiMenu, setEmojiMenu] = useState<EmojiMenuState | null>(null);
+	const emojiMenuRef = useRef(emojiMenu);
+	emojiMenuRef.current = emojiMenu;
+	const emojiHandlers = useRef<EmojiMenuHandlers | null>(null);
+	const emojiDismissedAt = useRef<number | null>(null);
 
 	const extensions = useMemo(
-		() => buildExtensions(singleLine, placeholder),
+		() => buildExtensions(singleLine, placeholder, emojiHandlers),
 		[singleLine, placeholder],
 	);
 
@@ -221,6 +245,66 @@ function RichEditor({
 		setLink(null);
 		if (html !== value) onLoadedRef.current?.(html);
 	}, [editor, value]);
+
+	emojiHandlers.current = {
+		update: ({ items, range, clientRect, command }) => {
+			const wrap = wrapRef.current;
+			const caret = clientRect?.();
+			if (
+				!wrap ||
+				!caret ||
+				items.length === 0 ||
+				emojiDismissedAt.current === range.from
+			) {
+				setEmojiMenu(null);
+				return;
+			}
+			const box = wrap.getBoundingClientRect();
+			const left = Math.max(
+				8,
+				Math.min(caret.left - box.left, box.width - EMOJI_MENU_WIDTH - 8),
+			);
+			setEmojiMenu((current) => ({
+				items,
+				active: current ? Math.min(current.active, items.length - 1) : 0,
+				style: {
+					top: caret.bottom - box.top + 6,
+					left,
+					width: EMOJI_MENU_WIDTH,
+				},
+				pick: command,
+			}));
+		},
+		keyDown: ({ event, range }) => {
+			const current = emojiMenuRef.current;
+			if (!current) return false;
+			const count = current.items.length;
+			const move = (active: number) =>
+				setEmojiMenu({ ...current, active: (active + count) % count });
+			switch (event.key) {
+				case "ArrowDown":
+					move(current.active + 1);
+					return true;
+				case "ArrowUp":
+					move(current.active - 1);
+					return true;
+				case "Enter":
+				case "Tab":
+					current.pick(current.items[current.active]);
+					return true;
+				case "Escape":
+					emojiDismissedAt.current = range.from;
+					setEmojiMenu(null);
+					return true;
+				default:
+					return false;
+			}
+		},
+		exit: () => {
+			emojiDismissedAt.current = null;
+			setEmojiMenu(null);
+		},
+	};
 
 	openBraceMenuRef.current = () => {
 		const wrap = wrapRef.current;
@@ -408,6 +492,17 @@ function RichEditor({
 					style={{ ...menu.style, width: MENU_WIDTH }}
 					onSelect={insertField}
 					onDismiss={dismissMenu}
+				/>
+			)}
+			{emojiMenu && (
+				<EmojiMenu
+					style={emojiMenu.style}
+					items={emojiMenu.items}
+					active={emojiMenu.active}
+					onSelect={emojiMenu.pick}
+					onHover={(active) =>
+						setEmojiMenu((current) => current && { ...current, active })
+					}
 				/>
 			)}
 			{link && (

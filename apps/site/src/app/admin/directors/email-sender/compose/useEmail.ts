@@ -38,7 +38,6 @@ function sameContent(a: EmailContent, b: EmailContent): boolean {
 	);
 }
 
-/** Whether there is no writing and nobody to send to. */
 function isEmpty({ subject_html, body_html, recipients }: EmailContent) {
 	const { to, cc, bcc } = recipients;
 	return (
@@ -48,7 +47,6 @@ function isEmpty({ subject_html, body_html, recipients }: EmailContent) {
 	);
 }
 
-/** The email being written, where it came from, and whether it has changed. */
 function useEmail() {
 	const [state, setState] = useState<EmailState>({
 		content: EMPTY_EMAIL,
@@ -56,7 +54,6 @@ function useEmail() {
 		origin: NEW,
 		loadId: 0,
 	});
-	/** What to do once the director saves this email as a template. */
 	const [afterSave, setAfterSave] = useState<(() => void) | null>(null);
 	const saveFirst = useCallback(
 		(after: () => void) => setAfterSave(() => after),
@@ -96,10 +93,6 @@ function useEmail() {
 
 	const reset = useCallback(() => load(EMPTY_EMAIL, NEW), [load]);
 
-	/**
-	 * The editor writes loaded HTML its own way (link attributes, for example).
-	 * Taking that as the baseline keeps loading from looking like an edit.
-	 */
 	const setLoadedHtml = useCallback(
 		(html: Partial<Pick<EmailContent, "subject_html" | "body_html">>) =>
 			setState((prev) => ({
@@ -116,10 +109,6 @@ function useEmail() {
 		[],
 	);
 
-	/**
-	 * Keep the text but forget the template, once that is deleted. Nothing else
-	 * holds the text now, so all of it counts as unsaved.
-	 */
 	const detach = useCallback(
 		(id: string) =>
 			setState((prev) =>
@@ -137,7 +126,6 @@ function useEmail() {
 		origin: state.origin,
 		loadId: state.loadId,
 		dirty,
-		/** Whether replacing this email would lose any writing. */
 		unsaved: dirty && !isEmpty(state.content),
 		setContent,
 		load,

@@ -10,10 +10,8 @@ interface ConfirmDialogProps {
 	error: string;
 	onConfirm: () => void;
 	onClose: () => void;
-	/** A choice in red text shown in place of Cancel, like Don't save. */
 	altLabel?: string;
 	onAlt?: () => void;
-	/** Red for losing work, blue for keeping it. */
 	tone?: "danger" | "primary";
 }
 
@@ -44,7 +42,6 @@ function ConfirmDialog({
 				<>
 					<span className={styles.spacer} />
 					{altLabel && onAlt ? (
-						// Leaving is the X or Escape, so the choice is just these two.
 						<button
 							type="button"
 							className={styles.buttonDangerQuiet}

@@ -6,7 +6,6 @@ import { BatchResult, SendCreated, SendRequest, SendStatus } from "./types";
 
 const BASE = "/api/director/compose/sends";
 export const SENDS_URL = BASE;
-// The send this browser started and hasn't seen finish, to pick up after a reload.
 const ACTIVE_KEY = "compose.activeSend";
 
 export type SendPhase = "idle" | "starting" | "sending" | "paused" | "done";
@@ -35,7 +34,6 @@ function detailOf(err: unknown): string | undefined {
 	return typeof detail === "string" ? detail : undefined;
 }
 
-/** Sends an email batch by batch, and resumes one that a reload interrupted. */
 function useSend() {
 	const { mutate } = useSWRConfig();
 	const [phase, setPhase] = useState<SendPhase>("idle");
@@ -93,19 +91,19 @@ function useSend() {
 				} else {
 					setError("Sending stopped because the connection dropped.");
 				}
-				// Pick up the failed people and the real count.
-				try {
-					const { data } = await axios.get<SendStatus>(`${BASE}/${id}`);
+				const latest = await axios
+					.get<SendStatus>(`${BASE}/${id}`)
+					.then(({ data }) => data)
+					.catch(() => null);
+				if (latest) {
 					setProgress(
 						(prev) =>
 							prev && {
 								...prev,
-								sentCount: data.sent_count,
-								failed: data.failed,
+								sentCount: latest.sent_count,
+								failed: latest.failed,
 							},
 					);
-				} catch {
-					// Keep the last count we had.
 				}
 				setPhase("paused");
 				refreshSent();
@@ -148,7 +146,6 @@ function useSend() {
 		setError("");
 	};
 
-	// A send this browser left unfinished waits to be continued.
 	useEffect(() => {
 		const id = window.localStorage.getItem(ACTIVE_KEY);
 		if (!id) return;

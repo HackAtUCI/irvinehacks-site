@@ -12,14 +12,9 @@ function groupsIn(spec: RecipientSpec): Map<string, GroupItem> {
 	return groups;
 }
 
-/**
- * Counts and members for every group in the email. Loading an email looks its
- * groups up again, because who matches may have changed since the last time.
- */
 function useGroupPreviews(spec: RecipientSpec, loadId = 0) {
 	const [previews, setPreviews] = useState<Record<string, GroupPreview>>({});
 	const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
-	// Newest lookup per group, so an older response can't replace a newer one.
 	const latest = useRef(new Map<string, number>());
 	const lookups = useRef(0);
 	const seenLoad = useRef(loadId);
@@ -61,7 +56,6 @@ function useGroupPreviews(spec: RecipientSpec, loadId = 0) {
 		});
 	}, [spec, loadId, request]);
 
-	/** Store a preview the group builder already fetched. */
 	const onPreviewLoaded = useCallback(
 		(key: string, preview: GroupPreview) => {
 			startLookup(key);

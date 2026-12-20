@@ -21,10 +21,8 @@ function EmailWorkspace() {
 	const [tab, setTab] = useState<Tab>("compose");
 	const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
-	/** What to do once the director saves or drops their writing. */
 	const [afterConfirm, setAfterConfirm] = useState<(() => void) | null>(null);
 
-	// Focus moves after the dialog has closed and handed focus back.
 	const shownTab = useRef(tab);
 	useEffect(() => {
 		if (shownTab.current === tab) return;

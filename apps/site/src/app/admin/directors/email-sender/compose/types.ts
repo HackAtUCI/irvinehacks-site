@@ -67,7 +67,6 @@ export type Template = EmailContent & {
 	id: string;
 	name: string;
 	updated_at: string;
-	/** Null for a starter template nobody has edited. */
 	updated_by_name: string | null;
 	people: number;
 	deletable: boolean;
@@ -116,7 +115,6 @@ export function decisionKnows(group: GroupItem): string {
 		: "their decision";
 }
 
-/** Whether the HTML holds no text and no fields, so the API sees it as empty. */
 export function isBlankHtml(html: string): boolean {
 	if (html.includes("data-field")) return false;
 	const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ");
@@ -156,7 +154,6 @@ export type SendStatus = {
 	complete: boolean;
 };
 
-/** All-caps placeholders like [VENUE] that a director still needs to fill in. */
 export function unfilledBrackets(...htmls: string[]): string[] {
 	const found = new Set<string>();
 	for (const html of htmls) {

@@ -44,7 +44,6 @@ def mock_send_messages(
 
 
 def mock_send_envelopes(envelopes: Iterable[Any]) -> None:
-    """Mock sending composed email through SES."""
     for message, to_addrs in envelopes:
         log.info(
             "Simulating sending SES email %r to %s (To: %s, Cc: %s)",

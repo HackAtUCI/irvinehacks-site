@@ -36,13 +36,11 @@ import InsertFieldMenu from "./InsertFieldMenu";
 import styles from "./composer.module.scss";
 import { FieldKey } from "./types";
 
-/** Matches the width of .linkPopover in composer.module.scss. */
 const LINK_POPOVER_WIDTH = 480;
 
 interface RichEditorProps {
 	value: string;
 	onChange: (html: string) => void;
-	/** The editor's own version of HTML set from outside. Not an edit. */
 	onLoaded?: (html: string) => void;
 	toolbarExtra?: ReactNode;
 	singleLine?: boolean;
@@ -127,7 +125,6 @@ function buildExtensions(
 	];
 }
 
-// Google docs <br> fix
 function cleanPastedHtml(html: string): string {
 	const doc = new DOMParser().parseFromString(html, "text/html");
 	doc.querySelectorAll("br").forEach((br) => {
@@ -364,7 +361,6 @@ function RichEditor({
 		if (!editor) return;
 		const button = linkButtonRef.current;
 		const toolbar = toolbarRef.current;
-		// Keep the popover's right edge inside the editor on narrow screens.
 		const space = toolbar?.offsetParent?.clientWidth ?? LINK_POPOVER_WIDTH;
 		const width = Math.min(LINK_POPOVER_WIDTH, space - 32);
 		const maxLeft = Math.max(16, space - width - 16);

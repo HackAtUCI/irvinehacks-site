@@ -13,7 +13,6 @@ const templateUrl = (id: string) => `${URL}/${encodeURIComponent(id)}`;
 const hasStatus = (err: unknown, status: number) =>
 	axios.isAxiosError(err) && err.response?.status === status;
 
-/** The shared templates. Each change shows at once, then the list refreshes. */
 function useTemplates() {
 	const { data, error, isValidating, mutate } = useSWR<Template[]>(
 		URL,
@@ -26,7 +25,6 @@ function useTemplates() {
 			void mutate((list) => list && [...list, res.data]);
 			return res.data;
 		} catch (err) {
-			// The name may belong to a template this list doesn't have yet.
 			if (hasStatus(err, 409)) void mutate();
 			throw err;
 		}
@@ -47,7 +45,6 @@ function useTemplates() {
 		try {
 			await axios.delete(templateUrl(id));
 		} catch (err) {
-			// Another director already deleted it, which is what was asked for.
 			if (!hasStatus(err, 404)) throw err;
 		}
 		void mutate((list) => list?.filter((t) => t.id !== id));

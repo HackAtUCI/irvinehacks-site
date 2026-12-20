@@ -109,7 +109,6 @@ async def test_send_hacker_decision_email_uses_decision_copy(
 async def test_send_composed_delivers_to_envelope_only(
     mock_smtp_class: MagicMock,
 ) -> None:
-    """Headers never decide delivery: a Cc header alone doesn't send a copy."""
     mock_smtp = mock_smtp_class.return_value.__enter__.return_value
     message = ses_handler.composed_message(
         sender="mentor",

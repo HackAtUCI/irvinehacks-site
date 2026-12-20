@@ -63,8 +63,6 @@ def template_doc(
 
 
 def route_retrieve_one(template: Optional[dict[str, Any]] = None) -> "AsyncMock":
-    """Answer the director check, and template lookups when `template` is given."""
-
     async def fake(collection: Collection, *args: object, **kwargs: object) -> Any:
         if collection == Collection.USERS:
             return DIRECTOR_IDENTITY
@@ -394,7 +392,6 @@ def test_list_templates_counts_people_once_per_group(
         for call in mock_retrieve.await_args_list
         if call.args[0] == Collection.USERS
     ]
-    # One lookup for the editors' names, and one for the group
     assert user_queries[0] == {"_id": {"$in": ["edu.uci.other"]}}
     assert len(user_queries) == 2
 
@@ -405,7 +402,6 @@ def test_list_templates_counts_people_once_per_group(
 def test_list_templates_names_last_editor(
     mock_ensure: AsyncMock, mock_retrieve_one: AsyncMock, mock_retrieve: AsyncMock
 ) -> None:
-    """First name, else email, else nothing for a starter nobody has edited."""
     mock_retrieve_one.side_effect = route_retrieve_one().side_effect
     mock_retrieve.side_effect = route_retrieve(
         [

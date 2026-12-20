@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from logging import getLogger
 from typing import Any, Mapping, Optional
 from uuid import uuid4
@@ -27,6 +27,19 @@ ALL_RECEIVED = "Everyone here already got this email."
 NOT_FOUND = "That send no longer exists."
 IN_PROGRESS = "This batch is already being sent. Try again in a moment."
 SEND_FAILED = "Some emails in this batch didn't send. Try again to continue."
+
+STALE_AFTER = timedelta(minutes=5)
+SEND_FIELDS = [
+    "_id",
+    "subject_html",
+    "to_summary",
+    "sent_by",
+    "started_at",
+    "total",
+    "delivered",
+    "failed",
+    "completed_at",
+]
 
 
 class Sender(BaseModel):
@@ -88,7 +101,6 @@ async def _people(request: SendRequest) -> tuple[list[Person], set[str]]:
 
 @router.get("/senders")
 async def list_senders() -> SenderOptions:
-    """The addresses composed emails can come from."""
     return SenderOptions(
         senders=[
             Sender(key=key, label=ses_handler.SENDER_LABELS[key], email=e, name=n)
@@ -100,7 +112,6 @@ async def list_senders() -> SenderOptions:
 
 @router.post("/sends/estimate")
 async def estimate_send(request: SendRequest) -> SendEstimate:
-    """How many people a send would reach, and how many already got it."""
     people, received = await _people(request)
     already = sum(1 for person in people if person.email in received)
     total = len(people) - (already if request.skip_received else 0)
@@ -111,7 +122,6 @@ async def estimate_send(request: SendRequest) -> SendEstimate:
 async def create_send(
     request: SendRequest, user: User = Depends(require_director)
 ) -> SendCreated:
-    """Freeze who an email goes to and what it says. Batches then deliver it."""
     if request.sender not in ses_handler.SENDERS:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, NO_SENDER)
     if email_sending.is_blank(request.subject_html):
@@ -177,18 +187,19 @@ def _batch_result(send: Mapping[str, Any], processed: int) -> BatchResult:
 
 @router.post("/sends/{send_id}/batch")
 async def send_batch(send_id: str) -> BatchResult:
-    """Deliver the next batch. Each person is claimed once, so a retry or a
-    second tab never emails anyone twice."""
     send = await _find_send(send_id)
     start = send["next_index"]
     end = min(start + email_sending.BATCH_SIZE, send["total"])
     if start >= end:
+        if send["completed_at"] is None:
+            await _finish_abandoned(send_id, send)
+            send = await _find_send(send_id)
         return _batch_result(send, 0)
 
     claimed = await mongodb_handler.raw_update_one(
         Collection.EMAIL_SENDS,
         {"_id": send_id, "next_index": start},
-        {"$set": {"next_index": end}},
+        {"$set": {"next_index": end, "claimed_at": utc_now()}},
     )
     if not claimed:
         raise HTTPException(status.HTTP_409_CONFLICT, IN_PROGRESS)
@@ -203,7 +214,6 @@ async def send_batch(send_id: str) -> BatchResult:
         log.exception("Send %s failed for %d people", send_id, len(emails))
         failed = True
 
-    # Failed people are recorded and not retried, so no one can get the email twice.
     outcome = "failed" if failed else "delivered"
     await mongodb_handler.raw_update_one(
         Collection.EMAIL_SENDS,
@@ -217,8 +227,35 @@ async def send_batch(send_id: str) -> BatchResult:
     return _batch_result(await _find_send(send_id), len(people))
 
 
+async def _finish_abandoned(send_id: str, send: Mapping[str, Any]) -> None:
+    claimed_at: Optional[datetime] = send.get("claimed_at")
+    if claimed_at is not None:
+        if claimed_at.tzinfo is None:
+            claimed_at = claimed_at.replace(tzinfo=timezone.utc)
+        if utc_now() - claimed_at < STALE_AFTER:
+            raise HTTPException(status.HTTP_409_CONFLICT, IN_PROGRESS)
+
+    took_over = await mongodb_handler.raw_update_one(
+        Collection.EMAIL_SENDS,
+        {"_id": send_id, "completed_at": None, "claimed_at": send.get("claimed_at")},
+        {"$set": {"claimed_at": utc_now()}},
+    )
+    if not took_over:
+        raise HTTPException(status.HTTP_409_CONFLICT, IN_PROGRESS)
+
+    accounted = {*send["delivered"], *send["failed"]}
+    lost = [p["email"] for p in send["recipients"] if p["email"] not in accounted]
+    if lost:
+        log.warning("Send %s: %d people were never confirmed", send_id, len(lost))
+        await mongodb_handler.raw_update_one(
+            Collection.EMAIL_SENDS,
+            {"_id": send_id},
+            {"$push": {"failed": {"$each": lost}}},
+        )
+    await _finish(send_id, send)
+
+
 async def _finish(send_id: str, send: Mapping[str, Any]) -> None:
-    """Send the CC/BCC copy, once, and mark the send complete."""
     if send["cc"] or send["bcc"]:
         try:
             await ses_handler.send_composed([email_sending.copy_envelope(send)])
@@ -250,9 +287,8 @@ def _status(send: Mapping[str, Any], names: Mapping[str, str]) -> SendStatus:
 
 @router.get("/sends")
 async def list_sends() -> list[SendStatus]:
-    """Every send, newest first."""
     sends = await mongodb_handler.retrieve(
-        Collection.EMAIL_SENDS, {}, sort=[("started_at", -1)]
+        Collection.EMAIL_SENDS, {}, SEND_FIELDS, sort=[("started_at", -1)]
     )
     names = await email_library.director_names({str(s["sent_by"]) for s in sends})
     return [_status(send, names) for send in sends]
@@ -260,6 +296,10 @@ async def list_sends() -> list[SendStatus]:
 
 @router.get("/sends/{send_id}")
 async def get_send(send_id: str) -> SendStatus:
-    send = await _find_send(send_id)
+    send = await mongodb_handler.retrieve_one(
+        Collection.EMAIL_SENDS, {"_id": send_id}, SEND_FIELDS
+    )
+    if send is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
     names = await email_library.director_names({send["sent_by"]})
     return _status(send, names)

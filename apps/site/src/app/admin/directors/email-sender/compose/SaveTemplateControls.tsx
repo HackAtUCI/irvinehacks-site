@@ -4,7 +4,6 @@ import SaveTemplatePopover from "./SaveTemplatePopover";
 import styles from "./composer.module.scss";
 import { Email } from "./useEmail";
 
-/** The Save as template button, and which template the email came from. */
 function SaveTemplateControls({ email }: { email: Email }) {
 	const {
 		content,
@@ -19,11 +18,9 @@ function SaveTemplateControls({ email }: { email: Email }) {
 	const [open, setOpen] = useState(false);
 	const [saving, setSaving] = useState(false);
 
-	// A save that finishes after another email was loaded isn't about that email.
 	const currentLoad = useRef(loadId);
 	currentLoad.current = loadId;
 
-	// “Save changes first?” asks for this popover, then carries on once saved.
 	useEffect(() => {
 		if (afterSave) setOpen(true);
 	}, [afterSave]);
@@ -50,7 +47,6 @@ function SaveTemplateControls({ email }: { email: Email }) {
 				aria-expanded={open}
 				aria-disabled={saving}
 				onClick={() => {
-					// Closing mid-save would hide an error that arrives later.
 					if (saving) return;
 					if (open) close();
 					else setOpen(true);

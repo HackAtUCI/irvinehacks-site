@@ -57,7 +57,6 @@ function RecipientField({
 	const inputId = useId();
 	const errorId = useId();
 
-	/** Add every valid address in `raw`; keep any invalid text in the input. */
 	const commit = (raw: string = text) => {
 		const parts = raw.split(/[\s,;]+/).filter(Boolean);
 		if (parts.length === 0) {

@@ -71,7 +71,6 @@ def scoped_uid(email: EmailStr) -> str:
 
 
 def uid_from_email(email: str) -> str:
-    """Reversed-domain uid for an address, without any SSO restriction."""
     local, domain = email.split("@")
     reversed_domains = ".".join(reversed(domain.split(".")))
     cleaned_local = local.replace(".", "..")

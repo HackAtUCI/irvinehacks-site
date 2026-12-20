@@ -9,8 +9,6 @@ APPLICANT_ROLES = frozenset({Role.HACKER, Role.MENTOR, Role.VOLUNTEER})
 
 
 class RoleGroup(BaseModel):
-    """Everyone holding a role, optionally filtered by status and decision."""
-
     type: Literal["role"]
     role: Role
     statuses: list[Status] = []
@@ -26,8 +24,6 @@ class RoleGroup(BaseModel):
 
 
 class NotAppliedGroup(BaseModel):
-    """Users who have logged in but never applied."""
-
     type: Literal["not_applied"]
 
 
@@ -62,11 +58,3 @@ class ResolvedRecipients(BaseModel):
     personalized: list[Person]
     cc: list[str]
     bcc: list[str]
-
-
-class ComposeDraft(BaseModel):
-    subject_html: str
-    body_html: str
-    recipients: RecipientSpec
-    sender: str
-    reply_to: EmailStr

@@ -24,7 +24,6 @@ interface PreviewPanelProps {
 	error: boolean;
 	onRetry: () => void;
 	recipients: PersonSummary[];
-	/** Some group isn't counted, so `recipients` is missing people. */
 	incomplete: boolean;
 	selectedEmail: string | null;
 	onSelectEmail: (email: string) => void;

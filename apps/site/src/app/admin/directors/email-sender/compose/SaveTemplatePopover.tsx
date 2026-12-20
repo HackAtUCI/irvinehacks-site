@@ -20,7 +20,6 @@ const MAX_NAME = 100;
 
 interface SaveTemplatePopoverProps {
 	style?: CSSProperties;
-	/** The button that opens and closes the popover. */
 	triggerRef: RefObject<HTMLButtonElement>;
 	content: EmailContent;
 	origin: Origin;
@@ -90,7 +89,6 @@ function SaveTemplatePopover({
 		(replaceRef.current?.checked ? replaceRef : nameRef).current?.focus();
 		const onPointerDown = (event: PointerEvent) => {
 			const element = event.target as Element;
-			// The trigger button closes the popover itself.
 			if (triggerRef.current?.contains(element)) return;
 			if (!formRef.current?.contains(element)) dismissRef.current();
 		};
@@ -120,7 +118,6 @@ function SaveTemplatePopover({
 			setError(saveError(err));
 			onSavingChange(false);
 			if (axios.isAxiosError(err) && err.response?.status === 404) {
-				// The template is gone, so the next step is naming a new one.
 				nameRef.current?.focus();
 			} else if (!formRef.current?.contains(document.activeElement)) {
 				submitRef.current?.focus();

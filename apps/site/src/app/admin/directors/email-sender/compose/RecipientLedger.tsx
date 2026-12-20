@@ -53,7 +53,6 @@ interface RecipientLedgerProps {
 	onRetry: () => void;
 }
 
-/** `people` and `total` are null while a group they depend on is uncounted. */
 export type Totals = {
 	people: number | null;
 	copies: number;

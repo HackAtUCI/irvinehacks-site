@@ -1,9 +1,5 @@
 @use "./tokens" as *;
 
-// -------------------------------------------------------------
-// Root and layout
-// -------------------------------------------------------------
-
 .composerRoot {
 	font-family: $sans;
 	font-size: 14px;
@@ -89,10 +85,6 @@
 	border: 0;
 	background: $line;
 }
-
-// -------------------------------------------------------------
-// Buttons
-// -------------------------------------------------------------
 
 @mixin button-base {
 	display: inline-flex;
@@ -194,7 +186,6 @@
 	}
 }
 
-// White with red text: loses work, but isn't the main choice.
 .buttonDangerQuiet {
 	@include button-base;
 	border: 1px solid $line-strong;
@@ -229,10 +220,6 @@
 		color: $text-primary;
 	}
 }
-
-// -------------------------------------------------------------
-// Recipient rows and chips
-// -------------------------------------------------------------
 
 .recipientRow,
 .subjectRow {
@@ -316,7 +303,6 @@
 	color: $decision-text;
 
 	.badge {
-		// White on the amber badge needs the darker decision ink to pass contrast.
 		background: $decision-badge;
 		color: #3d2400;
 	}
@@ -423,15 +409,10 @@
 		color: $text-muted;
 	}
 
-	// The row itself carries focus; the caret is the indicator.
 	&:focus-visible {
 		outline: none;
 	}
 }
-
-// -------------------------------------------------------------
-// Editors and toolbar
-// -------------------------------------------------------------
 
 .signatureRow {
 	display: flex;
@@ -653,7 +634,6 @@
 	}
 }
 
-// The chip DOM comes from FieldChip's node view.
 .composerRoot :global(.composer-field-chip) {
 	display: inline-block;
 	margin: 0 1px;
@@ -708,10 +688,6 @@
 		color: $text-muted;
 	}
 }
-
-// -------------------------------------------------------------
-// Insert field menu
-// -------------------------------------------------------------
 
 .menu {
 	position: absolute;
@@ -770,10 +746,6 @@
 	color: $text-muted;
 }
 
-// -------------------------------------------------------------
-// Templates menu and Save as template
-// -------------------------------------------------------------
-
 .templatesMenu {
 	display: flex;
 	flex-direction: column;
@@ -799,7 +771,6 @@
 		background: $subtle;
 	}
 
-	// Leaves room for the delete button, so counts line up on every row.
 	.templateItem {
 		padding-right: 42px;
 	}
@@ -879,7 +850,6 @@
 		outline-offset: -2px;
 	}
 
-	// Touch screens have no hover to reveal it.
 	@media (hover: none) {
 		opacity: 1;
 	}
@@ -958,10 +928,6 @@
 	line-height: 20px;
 }
 
-// -------------------------------------------------------------
-// Footer
-// -------------------------------------------------------------
-
 .footer {
 	position: relative;
 	display: flex;
@@ -978,7 +944,6 @@
 	gap: 10px;
 }
 
-// Fills the space beside the send buttons, or its own line when there is none.
 .templateControls {
 	display: flex;
 	flex: 1;
@@ -1006,10 +971,6 @@
 	text-align: right;
 	overflow-wrap: anywhere;
 }
-
-// -------------------------------------------------------------
-// Recipient ledger
-// -------------------------------------------------------------
 
 .ledger {
 	display: flex;
@@ -1110,10 +1071,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-// -------------------------------------------------------------
-// Notices
-// -------------------------------------------------------------
-
 @mixin notice {
 	display: flex;
 	align-items: flex-start;
@@ -1166,10 +1123,6 @@
 	flex-shrink: 0;
 	margin-top: 1px;
 }
-
-// -------------------------------------------------------------
-// Popover, dialog
-// -------------------------------------------------------------
 
 @keyframes lift {
 	from {
@@ -1276,10 +1229,6 @@
 	gap: 8px;
 	padding: 0 24px 24px;
 }
-
-// -------------------------------------------------------------
-// Form controls
-// -------------------------------------------------------------
 
 .formField {
 	display: flex;
@@ -1457,7 +1406,6 @@
 	background: $indigo;
 }
 
-// Group builder match preview
 .matchCount {
 	display: flex;
 	align-items: baseline;
@@ -1520,10 +1468,6 @@
 		text-underline-offset: 2px;
 	}
 }
-
-// -------------------------------------------------------------
-// Preview as recipient
-// -------------------------------------------------------------
 
 .previewPicker {
 	display: flex;
@@ -1612,10 +1556,6 @@
 	min-height: 160px;
 	border: 0;
 }
-
-// -------------------------------------------------------------
-// Group members
-// -------------------------------------------------------------
 
 .search {
 	display: flex;
@@ -1744,10 +1684,6 @@
 		animation: none;
 	}
 }
-
-// -------------------------------------------------------------
-// Send dialog
-// -------------------------------------------------------------
 
 .sendForm {
 	display: flex;

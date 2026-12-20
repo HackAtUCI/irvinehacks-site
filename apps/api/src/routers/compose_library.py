@@ -22,7 +22,6 @@ CANNOT_DELETE = "This template is used to release decisions, so it can't be dele
 
 
 async def _to_templates(docs: Sequence[Mapping[str, Any]]) -> list[Template]:
-    # Starters have no editor until a director replaces them.
     editors = {doc["updated_by"] for doc in docs if doc["updated_by"]}
     names = await email_library.director_names(editors)
     cache: dict[str, list[Person]] = {}
@@ -45,7 +44,6 @@ async def _to_templates(docs: Sequence[Mapping[str, Any]]) -> list[Template]:
 
 @router.get("/templates")
 async def list_templates() -> list[Template]:
-    """All templates, by name, with a live count of the people each reaches."""
     await starter_templates.ensure_starters()
     docs = await mongodb_handler.retrieve(Collection.EMAIL_TEMPLATES, {})
     return sorted(await _to_templates(docs), key=lambda t: t.name.casefold())
@@ -55,7 +53,6 @@ async def list_templates() -> list[Template]:
 async def create_template(
     template: NamedEmail, user: User = Depends(require_director)
 ) -> Template:
-    """Save a new template. Names are unique, ignoring case."""
     if email_library.is_blank(template):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, NEEDS_CONTENT)
 
@@ -83,7 +80,6 @@ async def create_template(
 async def replace_template(
     template_id: str, content: EmailContent, user: User = Depends(require_director)
 ) -> Template:
-    """Replace a template's content. Its name stays the same."""
     if email_library.is_blank(content):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, NEEDS_CONTENT)
 
@@ -101,7 +97,6 @@ async def replace_template(
     if not await mongodb_handler.update_one(
         Collection.EMAIL_TEMPLATES, {"_id": template_id}, update
     ):
-        # Deleted by someone else after the lookup
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
     [replaced] = await _to_templates([{**existing, **update}])
     return replaced
@@ -109,7 +104,6 @@ async def replace_template(
 
 @router.delete("/templates/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_template(template_id: str) -> Response:
-    """Delete a template. Emails made from it are unaffected."""
     if template_id in email_library.DECISION_TEMPLATE_IDS:
         raise HTTPException(status.HTTP_409_CONFLICT, CANNOT_DELETE)
     if not await mongodb_handler.delete_one(

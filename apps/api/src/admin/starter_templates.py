@@ -1,11 +1,3 @@
-"""Starter email templates for IrvineHacks.
-
-Only the logistics emails come with a message. The rest have a subject and
-recipients, and directors write the message. There is no sign-off (the
-signature checkbox adds one). Details that were not decided yet are in
-[SQUARE BRACKETS] for directors to fill in.
-"""
-
 from logging import getLogger
 from typing import Optional
 
@@ -57,9 +49,6 @@ def _group(
             )
         ]
     )
-
-
-# Logistics emails
 
 
 def _logistics_other(intro: str) -> str:
@@ -133,7 +122,6 @@ assist you with your concerns.</p>
 def _starter(
     name: str, subject: str, recipients: RecipientSpec, body: str = ""
 ) -> NamedEmail:
-    """Build a starter, cleaned the way it will be stored."""
     return NamedEmail(
         name=name,
         subject_html=email_rendering.sanitize_html(subject),
@@ -220,10 +208,6 @@ STARTERS: dict[str, NamedEmail] = _build_starters()
 
 
 async def ensure_starters() -> None:
-    """Add the starters the first time templates are listed for IrvineHacks.
-
-    Once the marker is written they are never added again, so a starter that a
-    director deleted or edited stays that way."""
     if hackathon_name_ctx.get() != HackathonName.IRVINEHACKS:
         return
     marker = await mongodb_handler.retrieve_one(
@@ -253,10 +237,8 @@ async def ensure_starters() -> None:
                 upsert=True,
             )
         except DuplicateKeyError:
-            # A simultaneous first load inserted it
             pass
 
-    # Written last, so an interrupted run finishes on the next list
     await mongodb_handler.update_one(
         Collection.SETTINGS, {"_id": SEEDED_MARKER_ID}, {"seeded_at": now}, upsert=True
     )

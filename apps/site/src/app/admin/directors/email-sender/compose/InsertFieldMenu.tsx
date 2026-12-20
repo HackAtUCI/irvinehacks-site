@@ -20,7 +20,6 @@ function InsertFieldMenu({ style, onSelect, onDismiss }: InsertFieldMenuProps) {
 		ref.current?.focus();
 		const onPointerDown = (event: PointerEvent) => {
 			const target = event.target as Element;
-			// The trigger button toggles the menu itself.
 			if (target.closest("[data-field-menu-trigger]")) return;
 			if (!ref.current?.contains(target)) dismissRef.current();
 		};

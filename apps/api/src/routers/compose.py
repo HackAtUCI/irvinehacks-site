@@ -57,7 +57,6 @@ class ComposePreview(BaseModel):
 
 @router.post("/groups/preview")
 async def preview_group(group: GroupSpec) -> GroupPreview:
-    """Preview who a recipient group would include."""
     people = await recipient_resolver.resolve_group(group)
     return GroupPreview(
         count=len(people),
@@ -74,7 +73,6 @@ async def preview_group(group: GroupSpec) -> GroupPreview:
 
 @router.get("/roles")
 async def get_roles() -> list[RoleOption]:
-    """Roles that can be used as a recipient group."""
     return [
         RoleOption(role=role, is_applicant=role in APPLICANT_ROLES)
         for role in Role
@@ -84,13 +82,11 @@ async def get_roles() -> list[RoleOption]:
 
 @router.get("/filters")
 async def get_filters() -> FilterOptions:
-    """Status and decision values available as group filters."""
     return FilterOptions(statuses=list(Status), decisions=list(Decision))
 
 
 @router.post("/preview")
 async def preview_compose(draft: PreviewRequest) -> ComposePreview:
-    """Preview recipient totals, blank merge fields and one rendered sample."""
     resolved = await recipient_resolver.resolve_recipients(draft.recipients)
     subject_html = email_rendering.sanitize_html(draft.subject_html)
     body_html = email_rendering.sanitize_html(draft.body_html)
@@ -140,5 +136,4 @@ class Signature(BaseModel):
 
 @router.get("/signature")
 async def get_signature() -> Signature:
-    """The current hackathon's sign-off, appended to composed emails."""
     return Signature(lines=email_signature.signature_lines())

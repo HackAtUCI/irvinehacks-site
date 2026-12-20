@@ -1,10 +1,3 @@
-"""Sanitize director-authored HTML and mail-merge field chips into it.
-
-A single streaming HTMLParser walker runs in one of three modes: "sanitize"
-(allowlisted HTML with canonical chips), "html" (sanitized HTML with chips
-substituted) and "text" (plain text with chips substituted).
-"""
-
 import re
 from html import escape
 from html.parser import HTMLParser
@@ -62,14 +55,11 @@ class _Walker(HTMLParser):
         self.values = values
         self.used: set[str] = set()
         self.out: list[str] = []
-        # sanitize/html state
         self.open_tags: list[str] = []
-        # shared state
         self.skip_tag: Optional[str] = None
         self.skip_depth = 0
         self.chip_depth = 0
         self.chip_key = ""
-        # text state
         self.blocks: list[tuple[str, str]] = []
         self.line: list[str] = []
         self.prefix = ""
@@ -77,7 +67,6 @@ class _Walker(HTMLParser):
         self.list_stack: list[list[Any]] = []
         self.hrefs: list[Optional[str]] = []
 
-    # -- chip handling -------------------------------------------------
     def _emit_chip(self, key: str) -> None:
         self.used.add(key)
         if self.mode == "sanitize":
@@ -98,7 +87,6 @@ class _Walker(HTMLParser):
         self.chip_depth = 0
         self.chip_key = ""
 
-    # -- parser callbacks ----------------------------------------------
     def handle_starttag(self, tag: str, attrs: list[Any]) -> None:
         if self.skip_tag is not None:
             if tag == self.skip_tag:
@@ -109,7 +97,7 @@ class _Walker(HTMLParser):
             return
         if self.chip_depth:
             if tag in CHIP_BREAKERS:
-                self._close_chip()  # malformed chip: keep the content after it
+                self._close_chip()
             else:
                 if tag == "span":
                     self.chip_depth += 1
@@ -117,7 +105,6 @@ class _Walker(HTMLParser):
         attr_map = dict(attrs)
         if tag == "span" and attr_map.get("data-field") is not None:
             key = attr_map["data-field"]
-            # unknown chips are dropped together with their content
             self.chip_key = key if key in FIELD_LABELS else ""
             self.chip_depth = 1
             return
@@ -155,7 +142,6 @@ class _Walker(HTMLParser):
         else:
             self.out.append(escape(data))
 
-    # -- sanitize / html mode ------------------------------------------
     def _html_start(self, tag: str, attrs: dict[str, Optional[str]]) -> None:
         if tag == "br":
             self.out.append("<br>")
@@ -176,7 +162,6 @@ class _Walker(HTMLParser):
             if top == tag:
                 break
 
-    # -- text mode -----------------------------------------------------
     def _flush(self) -> None:
         raw = "".join(self.line)
         self.line = []
@@ -214,7 +199,6 @@ class _Walker(HTMLParser):
             if href:
                 self.line.append(f" ({href})")
 
-    # -- results -------------------------------------------------------
     def finish(self) -> str:
         self.close()
         if self.chip_depth:

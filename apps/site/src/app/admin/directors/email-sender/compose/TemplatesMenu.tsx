@@ -15,11 +15,9 @@ interface TemplatesMenuProps {
 	onDeleted: (id: string) => void;
 }
 
-/** The Templates button, with everything that opens from it. */
 function TemplatesMenu({ onLoad, onDeleted }: TemplatesMenuProps) {
 	const { remove } = useTemplates();
 	const triggerRef = useRef<HTMLButtonElement>(null);
-	/** Where the menu sits while it is open. */
 	const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
 	const [deleting, setDeleting] = useState<Template | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -53,7 +51,6 @@ function TemplatesMenu({ onLoad, onDeleted }: TemplatesMenuProps) {
 	};
 
 	const askToDelete = (template: Template) => {
-		// Focus goes back to the trigger first, so the dialog returns it there.
 		close();
 		setDeleteError("");
 		setDeleting(template);
@@ -123,7 +120,6 @@ function TemplateList({
 	onDelete,
 	onDismiss,
 }: TemplateListProps) {
-	// Opening the menu mounts this, which also refreshes the people counts.
 	const { templates, loading, error, retrying, retry } = useTemplates();
 	const ref = useRef<HTMLDivElement>(null);
 	const dismissRef = useRef(onDismiss);
@@ -138,7 +134,6 @@ function TemplateList({
 		ref.current?.focus();
 		const onPointerDown = (event: PointerEvent) => {
 			const target = event.target as Element;
-			// The trigger button toggles the menu itself.
 			if (target.closest("[data-templates-trigger]")) return;
 			if (!ref.current?.contains(target)) dismissRef.current(false);
 		};
@@ -146,7 +141,6 @@ function TemplateList({
 		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, []);
 
-	// Start on the first row, and recover if a refresh removed the focused one.
 	useEffect(() => {
 		const active = document.activeElement;
 		if (loading || (active !== ref.current && active !== document.body)) return;
@@ -181,7 +175,6 @@ function TemplateList({
 				rowItem?.focus();
 				break;
 			case "Tab":
-				// One Tab reaches the row's delete button; the next leaves the menu.
 				if (!event.shiftKey && rowDelete && target !== rowDelete) {
 					rowDelete.focus();
 				} else {

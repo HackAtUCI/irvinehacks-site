@@ -1,5 +1,3 @@
-"""Turn a composed email into a send, and deliver it in small resumable batches."""
-
 from html import escape
 from typing import Any, Mapping, Optional, Sequence
 
@@ -10,11 +8,8 @@ from services import mongodb_handler, ses_handler
 from services.mongodb_handler import Collection
 from utils.email_handler import recover_email_from_uid
 
-# Emails per batch request, small enough to finish well inside a request timeout.
 BATCH_SIZE = 25
 
-# The old Email Sender buttons marked who they reached on each user record.
-# Sending these templates skips the people those buttons already emailed.
 _DECISION_IDS = {
     f"starter-{kind}-{role}": "decision_email_sent_at"
     for kind in ("acceptance", "waitlist", "rejection")
@@ -28,12 +23,10 @@ LEGACY_MARKERS: dict[str, str] = {
     "starter-logistics-volunteers": "logistics_email_sent_at",
     "starter-logistics-waitlist": "waitlist_logistics_email_sent_at",
 }
-# The old apply reminder kept its list of user ids in the emails collection.
 APPLY_REMINDER_ID = "starter-apply-reminder"
 
 
 def subject_text(subject_html: str) -> str:
-    """A subject as one line, with field chips shown as {Field name}."""
     return email_rendering.render_subject(subject_html, None)
 
 
@@ -49,7 +42,6 @@ def body_with_signature(content: EmailContent) -> str:
 
 
 def to_summary(spec: RecipientSpec) -> str:
-    """Who the To field named, as a director would read it."""
     parts = []
     for item in spec.to:
         if isinstance(item, AddressItem):
@@ -62,7 +54,6 @@ def to_summary(spec: RecipientSpec) -> str:
 async def already_received(
     template_id: Optional[str], people: Sequence[Person]
 ) -> set[str]:
-    """Emails (lowercase) of the people who already got this template."""
     if not template_id or not people:
         return set()
 
@@ -111,7 +102,6 @@ def personal_envelope(send: Mapping[str, Any], person: Person) -> ses_handler.En
 
 
 def copy_envelope(send: Mapping[str, Any]) -> ses_handler.Envelope:
-    """One copy for everyone on CC and BCC, saying who the email went to."""
     banner = f"Copy of an email sent to {send['total']} people: {send['to_summary']}"
     message = ses_handler.composed_message(
         sender=send["sender"],

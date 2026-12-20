@@ -42,7 +42,6 @@ function Composer({ email, onLoad }: ComposerProps) {
 	const groups = useGroupPreviews(spec, loadId);
 	const { previews, onPreviewLoaded } = groups;
 	const [showCcBcc, setShowCcBcc] = useState(false);
-	// Cc takes focus when the rows are opened by hand, not by loading an email.
 	const [focusCcFor, setFocusCcFor] = useState<number | null>(null);
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const [previewEmail, setPreviewEmail] = useState<string | null>(null);
@@ -92,7 +91,6 @@ function Composer({ email, onLoad }: ComposerProps) {
 	const { preview, pending, error, retry } = useComposePreview(draft);
 	const totals = ledgerTotals(ledger, preview, pending || error);
 
-	// An uncounted group's people aren't in the ledger, but the sample may be one.
 	const sampleTo = preview?.sample?.to;
 	const previewPeople = useMemo(() => {
 		const { recipients, uncounted } = ledger;
@@ -128,8 +126,6 @@ function Composer({ email, onLoad }: ComposerProps) {
 		groups.retry();
 	};
 
-	// Like Gmail: Cc/Bcc close again when you click or tab away from them while
-	// they hold nothing, including half-typed text still in an input.
 	const ccBccRef = useRef<HTMLDivElement>(null);
 	const ccBccEmpty = useRef(true);
 	ccBccEmpty.current = spec.cc.length === 0 && spec.bcc.length === 0;

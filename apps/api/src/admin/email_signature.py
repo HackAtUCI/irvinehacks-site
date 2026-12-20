@@ -2,7 +2,6 @@ from html import escape
 
 from utils.hackathon_context import HackathonName, hackathon_name_ctx
 
-# change signatures depending on the year
 SIGNATURES: dict[HackathonName, list[str]] = {
     HackathonName.IRVINEHACKS: ["Best regards,", "The IrvineHacks 2027 Team"],
     HackathonName.ZOTHACKS: ["Best regards,", "The ZotHacks 2027 Team"],

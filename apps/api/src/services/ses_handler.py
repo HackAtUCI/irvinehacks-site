@@ -25,17 +25,14 @@ Recipient = tuple[str, str]
 RoleName = Literal["Hacker", "Mentor", "Volunteer"]
 DecisionName = Literal["ACCEPTED", "WAITLISTED", "REJECTED"]
 
-# Who composed emails can come from, by key, as (email, name)
 SENDERS: dict[str, tuple[str, str]] = {
     "general": (SES_FROM_EMAIL, SES_FROM_NAME),
     "hacker": (SES_HACKER_FROM_EMAIL, SES_HACKER_FROM_NAME),
     "mentor": (SES_MENTOR_FROM_EMAIL, SES_MENTOR_FROM_NAME),
 }
 SENDER_LABELS = {"general": "General", "hacker": "Hackers", "mentor": "Mentors"}
-# Replies to composed emails go to the team inbox, not the sending address.
 REPLY_TO_EMAIL = os.getenv("SES_REPLY_TO_EMAIL", "hack@uci.edu")
 
-# A message and the addresses it is actually delivered to
 Envelope = tuple[EmailMessage, list[str]]
 
 ROLE_SENDERS: dict[str, tuple[str, str]] = {
@@ -79,8 +76,6 @@ def composed_message(
     text: str,
     html: str,
 ) -> EmailMessage:
-    """An email from the composer. Its headers show who it's for, but only the
-    envelope passed to `send_composed` decides who receives it."""
     message = EmailMessage()
     message["Subject"] = subject
     from_email, from_name = SENDERS[sender]
@@ -95,7 +90,6 @@ def composed_message(
 
 
 async def send_composed(envelopes: Sequence[Envelope]) -> None:
-    """Deliver composed emails over one connection."""
     if SES_RECIPIENT_OVERRIDE_EMAIL:
         redirected = []
         for message, to_addrs in envelopes:

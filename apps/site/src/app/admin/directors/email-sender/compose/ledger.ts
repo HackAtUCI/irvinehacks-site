@@ -14,7 +14,6 @@ const FIELD_NAMES: Record<Field, string> = { to: "To", cc: "Cc", bcc: "Bcc" };
 export type PeopleRow = {
 	id: string;
 	label: string;
-	/** Null until the group has been counted. */
 	count: number | null;
 	decision: boolean;
 	note?: string;
@@ -32,7 +31,6 @@ export type Ledger = {
 	copies: CopyRow[];
 	peopleCount: number;
 	copyCount: number;
-	/** Some group has no preview, so the counts here are incomplete. */
 	uncounted: boolean;
 	recipients: PersonSummary[];
 };

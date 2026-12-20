@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 const MINUTE = 60_000;
 
-/** "just now", "2 min ago", "3 hr ago", "yesterday", then a date. */
 function timeAgo(time: string): string {
 	const now = dayjs();
 	const then = dayjs(time);
@@ -18,7 +17,6 @@ function timeAgo(time: string): string {
 	return then.format(then.year() === now.year() ? "MMM D" : "MMM D, YYYY");
 }
 
-/** Formats times as "2 min ago", and keeps them current. */
 function useTimeAgo() {
 	const [, setTick] = useState(0);
 

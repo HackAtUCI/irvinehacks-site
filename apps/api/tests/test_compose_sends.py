@@ -73,8 +73,6 @@ def _matches(doc: Mapping[str, Any], query: Mapping[str, Any]) -> bool:
 
 
 class FakeDB:
-    """Just enough of mongodb_handler for sending, kept in memory."""
-
     def __init__(self, users: list[dict[str, Any]]) -> None:
         self.data: dict[Collection, list[dict[str, Any]]] = {
             Collection.USERS: [DIRECTOR, REVIEWER, *users],
@@ -158,7 +156,6 @@ def db() -> Iterator[FakeDB]:
 
 @pytest.fixture
 def sent() -> Iterator[MagicMock]:
-    """The envelopes handed to SES, one list per SMTP connection."""
     with patch("services.ses_handler._send_envelopes") as mock:
         yield mock
 
@@ -267,7 +264,6 @@ def test_skips_people_an_earlier_send_reached(db: FakeDB, sent: MagicMock) -> No
         sent.side_effect = RuntimeError("SES is down")
         director_client.post(f"/sends/{send_id}/batch")
 
-    # Peter got it. Ada's email failed and Zot's wasn't sent yet, so both still need it.
     estimate = director_client.post("/sends/estimate", json=body).json()
     assert estimate == {"total": 2, "already_received": 1}
 
@@ -320,7 +316,6 @@ def test_batches_send_personalized_emails(db: FakeDB, sent: MagicMock) -> None:
     html = message.get_body(preferencelist=("html",))
     assert html is not None and "Welcome" in html.get_content()
 
-    # The copy for CC and BCC goes out once, at the end
     copy_message, copy_envelope = emails[-1]
     assert len(emails) == 4
     assert copy_envelope == ["boss@uci.edu", "log@uci.edu"]
@@ -375,6 +370,39 @@ def test_completed_send_does_nothing(db: FakeDB, sent: MagicMock) -> None:
 
     assert res["processed"] == 0
     assert res["complete"] is True
+    sent.assert_not_called()
+
+
+def _abandon_last_batch(db: FakeDB, claimed_at: datetime) -> str:
+    send_id: str = director_client.post("/sends", json=send_body()).json()["send_id"]
+    db.send["next_index"] = db.send["total"]
+    db.send["claimed_at"] = claimed_at
+    db.send["delivered"] = ["petr@uci.edu"]
+    return send_id
+
+
+def test_batch_waits_while_the_last_batch_is_sending(
+    db: FakeDB, sent: MagicMock
+) -> None:
+    send_id = _abandon_last_batch(db, datetime.now(timezone.utc))
+
+    res = director_client.post(f"/sends/{send_id}/batch")
+
+    assert res.status_code == 409
+    assert db.send["completed_at"] is None
+    sent.assert_not_called()
+
+
+def test_abandoned_last_batch_finishes_with_the_rest_failed(
+    db: FakeDB, sent: MagicMock
+) -> None:
+    send_id = _abandon_last_batch(db, datetime(2026, 1, 1, tzinfo=timezone.utc))
+
+    res = director_client.post(f"/sends/{send_id}/batch").json()
+
+    assert res["complete"] is True
+    assert res["sent_count"] == 1
+    assert res["failed"] == ["ada@uci.edu", "zot@uci.edu"]
     sent.assert_not_called()
 
 

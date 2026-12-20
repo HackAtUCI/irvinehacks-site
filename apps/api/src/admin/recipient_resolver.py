@@ -20,7 +20,6 @@ USER_FIELDS = ["_id", "first_name", "last_name", "status", "decision", "roles"]
 
 
 def group_query(group: GroupSpec) -> dict[str, object]:
-    """Build the MongoDB users query matching a group."""
     if isinstance(group, NotAppliedGroup):
         return {"last_login": {"$exists": True}, "roles": {"$exists": False}}
 
@@ -41,7 +40,6 @@ def _join_or(values: list[str]) -> str:
 
 
 def group_label(group: GroupSpec) -> str:
-    """Human-readable description of a group."""
     if isinstance(group, NotAppliedGroup):
         return "Started but didn't apply"
 
@@ -82,7 +80,6 @@ def _person_from_record(record: Mapping[str, Any], role: Optional[str]) -> Perso
 
 
 async def resolve_group(group: GroupSpec) -> list[Person]:
-    """Expand a group into the people it contains."""
     records = await mongodb_handler.retrieve(
         Collection.USERS, group_query(group), USER_FIELDS
     )
@@ -104,7 +101,6 @@ async def _resolve_address(item: AddressItem) -> Person:
             role = Role(record_role).value
             break
     person = _person_from_record(record, role)
-    # Keep the address the sender typed
     person.email = email
     return person
 
@@ -112,10 +108,6 @@ async def _resolve_address(item: AddressItem) -> Person:
 async def resolve_recipients(
     spec: RecipientSpec, cache: Optional[dict[str, list[Person]]] = None
 ) -> ResolvedRecipients:
-    """Resolve To/CC/BCC into personalized people (from To, plus every group
-    member anywhere) and plain CC/BCC addresses not already personalized.
-
-    A `cache` lets callers share one lookup per group across several specs."""
     personalized: dict[str, Person] = {}
     from_group: set[str] = set()
     typed: dict[str, list[str]] = {"to": [], "cc": [], "bcc": []}
@@ -125,7 +117,6 @@ async def resolve_recipients(
             if isinstance(item, AddressItem):
                 key = _key(str(item.email))
                 typed[field].append(key)
-                # Typed To addresses are personalized, in first-seen order
                 if field == "to" and key not in personalized:
                     personalized[key] = await _resolve_address(item)
             else:
@@ -138,8 +129,6 @@ async def resolve_recipients(
                         cache[group_key] = group_people
                 for person in group_people:
                     key = _key(person.email)
-                    # Group data wins over typed-address data; the first group
-                    # to include someone wins over later ones.
                     if key not in from_group:
                         from_group.add(key)
                         personalized[key] = person

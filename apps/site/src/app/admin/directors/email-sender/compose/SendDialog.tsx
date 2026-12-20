@@ -30,10 +30,8 @@ interface SendDialogProps {
 	subject: string;
 	copies: number;
 	blankFields: Record<string, number>;
-	/** Groups picked by decision, which isn't released yet. */
 	decisionWarnings: string[];
 	send: Send;
-	/** Kept between sends, so a director picks it once. */
 	sender: string;
 	onSenderChange: (sender: string) => void;
 }
@@ -61,7 +59,6 @@ function SendDialog({
 	const [skip, setSkip] = useState(true);
 	const confirming = send.phase === "idle" || send.phase === "starting";
 
-	// Count who already got this template each time the dialog opens.
 	useEffect(() => {
 		if (!open || !confirming) return undefined;
 		setEstimate(null);
@@ -84,14 +81,12 @@ function SendDialog({
 				if (!axios.isCancel(err)) setEstimateError(true);
 			});
 		return () => controller.abort();
-		// Only on open: the email can't change while the dialog covers it.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open]);
 
 	const busy = send.phase === "starting" || send.phase === "sending";
 	const close = () => {
 		if (busy) return;
-		// A paused send stays, so the Send button can reopen it to continue.
 		if (send.phase === "done") send.reset();
 		onClose();
 	};

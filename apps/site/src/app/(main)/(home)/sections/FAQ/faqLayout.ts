@@ -312,7 +312,7 @@ export const MOBILE_LAYOUT: FAQLayout = {
 			width: 444 * MOBILE_HEADER_SCALE,
 			height: 12 * MOBILE_HEADER_SCALE,
 		},
-		tag: { cx: 368, cy: 104, scale: 0.66 },
+		tag: { cx: 374, cy: 66, scale: 0.58 },
 	},
 	register: {
 		left: 10,

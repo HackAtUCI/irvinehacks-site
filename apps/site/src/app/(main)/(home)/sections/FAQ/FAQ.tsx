@@ -6,8 +6,7 @@ import conveyorDivider from "./assets/conveyor-divider.svg";
 import headerPaper from "./assets/header-paper.svg";
 import headerRedLine from "./assets/header-red-line.svg";
 import headerSlotLine from "./assets/header-slot-line.svg";
-import tag from "./assets/tag.svg";
-import tagOutline from "./assets/tag-outline.svg";
+import emailTag from "./assets/email-tag.svg";
 import AnswerReceipt from "./AnswerReceipt";
 import CategoryRegister from "./CategoryRegister";
 import ConveyorTrack from "./ConveyorTrack";
@@ -271,10 +270,12 @@ interface EmailTagProps {
 	u: Unit;
 }
 
-/** Pink price-tag sticker on the register (Figma: "tag"). */
+/** Pink price-tag sticker on the register (Figma: "tag" 1432:946). */
 function EmailTag({ placement, u }: EmailTagProps) {
 	const { cx, cy, scale: s } = placement;
-	// Figma: 112px sticker circle, star tag & text slightly offset from its center
+	// Figma export is 124×127 (112px circle centered at 59.57, 59.57 with drop shadow)
+	const w = 124 * s;
+	const h = 127 * s;
 	const size = 112 * s;
 
 	return (
@@ -289,49 +290,18 @@ function EmailTag({ placement, u }: EmailTagProps) {
 				height: u(size),
 			}}
 		>
-			<span
-				aria-hidden="true"
-				className="absolute inset-0 block"
-				style={{ transform: "rotate(3.78deg)" }}
-			>
-				<Image
-					src={tagOutline}
-					alt=""
-					draggable={false}
-					className="absolute max-w-none"
-					style={{
-						left: u(-2.8 * s),
-						top: 0,
-						width: u(123.2 * s),
-						height: u(123.2 * s),
-					}}
-				/>
-				<Image
-					src={tag}
-					alt=""
-					draggable={false}
-					className="absolute max-w-none"
-					style={{
-						left: u((56 - 3.4 - 48.5) * s),
-						top: u((56 - 0.1 - 48.5) * s),
-						width: u(97 * s),
-						height: u(97 * s),
-					}}
-				/>
-				<span
-					className="absolute flex items-center justify-center text-center font-handwritten text-white group-hover:font-bold"
-					style={{
-						left: u((56 - 1.6 - 39.4) * s),
-						top: u((56 - 1.6 - 37.5) * s),
-						width: u(78.8 * s),
-						height: u(75 * s),
-						fontSize: u(15 * s),
-						lineHeight: u(14 * s),
-					}}
-				>
-					email @irvinehacks with additional questions!
-				</span>
-			</span>
+			<Image
+				src={emailTag}
+				alt=""
+				draggable={false}
+				className="pointer-events-none absolute max-w-none"
+				style={{
+					left: u(-3.57 * s),
+					top: u(-3.57 * s),
+					width: u(w),
+					height: u(h),
+				}}
+			/>
 		</a>
 	);
 }

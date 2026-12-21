@@ -16,8 +16,8 @@ export default function Home() {
 			<SponsorsShelf />
 			<PrizeTracks />
 			<SponsorTracks />
-			<FAQ />
 			<TeamSection />
+			<FAQ />
 		</main>
 	);
 }

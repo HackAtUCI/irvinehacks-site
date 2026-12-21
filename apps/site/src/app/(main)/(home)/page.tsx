@@ -1,8 +1,9 @@
 import ComingSoonHero from "./sections/ComingSoon/ComingSoonHero";
-import InterestFormsSection from "./sections/ComingSoon/InterestFormsSection";
-
+import About from "./sections/About/About";
+import SponsorsShelf from "./sections/SponsorsShelf/SponsorsShelf";
 import PrizeTracks from "./sections/Prizes/PrizeTracks";
 import SponsorTracks from "./sections/SponsorTracks/SponsorTracks";
+import FAQ from "./sections/FAQ/FAQ";
 
 export const revalidate = 60;
 
@@ -10,9 +11,11 @@ export default function Home() {
 	return (
 		<main className="w-full bg-cream">
 			<ComingSoonHero />
-			<InterestFormsSection />
+			<About />
+			<SponsorsShelf />
 			<PrizeTracks />
 			<SponsorTracks />
+			<FAQ />
 		</main>
 	);
 }

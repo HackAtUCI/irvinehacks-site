@@ -74,6 +74,13 @@ const config: Config = {
 				"shelf-brown": "var(--color-shelf-brown)",
 				"shelf-cream": "var(--color-shelf-cream)",
 				"flier-ink": "var(--color-flier-ink)",
+				sunglow: "var(--color-sunglow)",
+				"prize-wall": "var(--color-prize-wall)",
+				"sponsor-wall": "var(--color-sponsor-wall)",
+				"sponsor-cardboard": "var(--color-sponsor-cardboard)",
+				"sponsor-cardboard-edge": "var(--color-sponsor-cardboard-edge)",
+				boulder: "var(--color-boulder)",
+				"cod-gray": "var(--color-cod-gray)",
 			},
 		},
 		screens: {

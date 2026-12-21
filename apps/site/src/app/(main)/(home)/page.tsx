@@ -4,6 +4,7 @@ import SponsorsShelf from "./sections/SponsorsShelf/SponsorsShelf";
 import PrizeTracks from "./sections/Prizes/PrizeTracks";
 import SponsorTracks from "./sections/SponsorTracks/SponsorTracks";
 import FAQ from "./sections/FAQ/FAQ";
+import TeamSection from "./sections/Team/TeamSection";
 
 export const revalidate = 60;
 
@@ -16,6 +17,7 @@ export default function Home() {
 			<PrizeTracks />
 			<SponsorTracks />
 			<FAQ />
+			<TeamSection />
 		</main>
 	);
 }

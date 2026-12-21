@@ -7,11 +7,11 @@ import { u } from "./scale";
 
 import backgroundShelves from "@/assets/sponsors/background-shelves.png";
 import floor from "@/assets/sponsors/floor.png";
-import drinksShelfTop from "@/assets/sponsors/drinks-shelf-top.png";
-import drinksShelfMiddle from "@/assets/sponsors/drinks-shelf-middle.png";
-import sponsorsSign from "@/assets/sponsors/sponsors-sign.png";
-import flareSmall from "@/assets/sponsors/flare-small.png";
-import flareLarge from "@/assets/sponsors/flare-large.png";
+import drinksShelfTop from "@/assets/sponsors/drinks-shelf-top.svg";
+import drinksShelfMiddle from "@/assets/sponsors/drinks-shelf-middle.svg";
+import sponsorsSign from "@/assets/sponsors/sponsors-sign.svg";
+import flareSmall from "@/assets/sponsors/flare-small.svg";
+import flareLarge from "@/assets/sponsors/flare-large.svg";
 import mascot from "@/assets/sponsors/mascot-janitor.png";
 
 /*

@@ -1,9 +1,9 @@
 import type { StaticImageData } from "next/image";
 
-import bagEkadenceGreen from "@/assets/sponsors/bag-ekadence-green.png";
-import bagGoogleYellow from "@/assets/sponsors/bag-google-yellow.png";
-import bagGoogleRed from "@/assets/sponsors/bag-google-red.png";
-import bagEkadenceBlue from "@/assets/sponsors/bag-ekadence-blue.png";
+import bagEkadenceGreen from "@/assets/sponsors/bag-ekadence-green.svg";
+import bagGoogleYellow from "@/assets/sponsors/bag-google-yellow.svg";
+import bagGoogleRed from "@/assets/sponsors/bag-google-red.svg";
+import bagEkadenceBlue from "@/assets/sponsors/bag-ekadence-blue.svg";
 
 export interface Sponsor {
 	name: string;
@@ -15,7 +15,7 @@ const GOOGLE: Sponsor = { name: "Google", url: "https://about.google/" };
 
 export interface ChipRow {
 	sponsor: Sponsor;
-	/** Chip bag artwork (with the sponsor's logo) exported from Figma at 3x */
+	/** Chip bag artwork (with the sponsor's logo) exported from Figma as SVG */
 	bag: StaticImageData;
 }
 

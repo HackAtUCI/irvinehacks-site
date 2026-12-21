@@ -2,7 +2,7 @@ import Image, { StaticImageData } from "next/image";
 
 import { u } from "./scale";
 
-import flierTape from "@/assets/sponsors/flier-tape.png";
+import flierTape from "@/assets/sponsors/flier-tape.svg";
 import squiggleTop from "@/assets/sponsors/flier/squiggle-top.svg";
 import squiggleBottom from "@/assets/sponsors/flier/squiggle-bottom.svg";
 import heart from "@/assets/sponsors/flier/heart.svg";

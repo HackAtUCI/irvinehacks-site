@@ -5,7 +5,7 @@ import { u } from "./scale";
 
 /** Left edge of each of the 5 bags, relative to the shelf unit (Figma px) */
 const BAG_XS = [46, 168.27, 289.78, 411.29, 532.8];
-/** Rendered width of one bag export (357px at 3x), including its drop shadow */
+/** Rendered width of one bag export (SVG vector), including its drop shadow */
 const BAG_WIDTH = 119;
 
 interface ChipShelfRowProps {

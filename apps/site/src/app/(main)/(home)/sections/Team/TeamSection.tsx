@@ -812,70 +812,70 @@ function DirectorBadge({
 					className="relative w-[185.28px]"
 					style={{ x, y, rotate, transformOrigin: "50% -7px" }}
 				>
-				{/* the loophole SVG is exported at -2deg, so rotate it back to straight */}
-				<div className="pointer-events-none absolute left-1/2 top-[-46.23px] z-10 flex h-[47.74px] w-[70.4px] -translate-x-1/2 items-center justify-center">
-					<svg
-						viewBox="0 0 82 56"
-						fill="none"
-						aria-hidden="true"
-						className="h-auto w-[72.03px] max-w-none rotate-2"
-					>
-						<path
-							d="M73.2457 37.202C77.6613 37.0478 81.3658 40.5023 81.52 44.9179L81.7992 52.913L61.8114 53.611L61.7416 51.6122C61.5874 47.1966 57.8829 43.7421 53.4673 43.8963L29.4819 44.7339C25.0663 44.8881 21.6118 48.5926 21.766 53.0082L21.8358 55.007L1.84794 55.705L1.56875 47.7098C1.41455 43.2943 4.86909 39.5897 9.28468 39.4355L73.2457 37.202Z"
-							fill="#F6F5F3"
-						/>
-					</svg>
-				</div>
-
-				<div
-					className={`flex items-stretch gap-[14.08px] overflow-hidden rounded-[10.56px] pl-[21.12px] ${CARD_SHADOW}`}
-					style={{ backgroundColor: PAPER }}
-				>
-					<div className="flex w-[114px] shrink-0 flex-col items-start justify-center gap-[10.56px] py-[14.08px]">
-						<div
-							className="relative h-[124px] w-[114px] shrink-0 overflow-hidden rounded-[3.52px] border-[0.88px] bg-white"
-							style={{ borderColor: GREEN }}
+					{/* the loophole SVG is exported at -2deg, so rotate it back to straight */}
+					<div className="pointer-events-none absolute left-1/2 top-[-46.23px] z-10 flex h-[47.74px] w-[70.4px] -translate-x-1/2 items-center justify-center">
+						<svg
+							viewBox="0 0 82 56"
+							fill="none"
+							aria-hidden="true"
+							className="h-auto w-[72.03px] max-w-none rotate-2"
 						>
-							<Image
-								src={member.image}
-								alt={member.name}
-								fill
-								sizes="114px"
-								className="object-cover"
+							<path
+								d="M73.2457 37.202C77.6613 37.0478 81.3658 40.5023 81.52 44.9179L81.7992 52.913L61.8114 53.611L61.7416 51.6122C61.5874 47.1966 57.8829 43.7421 53.4673 43.8963L29.4819 44.7339C25.0663 44.8881 21.6118 48.5926 21.766 53.0082L21.8358 55.007L1.84794 55.705L1.56875 47.7098C1.41455 43.2943 4.86909 39.5897 9.28468 39.4355L73.2457 37.202Z"
+								fill="#F6F5F3"
 							/>
-						</div>
-						<div className="flex w-full flex-col gap-[3.52px]">
-							<p
-								className="mb-0 break-words font-handwritten text-[18px] leading-[23px]"
-								style={{ color: INK }}
-							>
-								{member.name}
-							</p>
-							<div
-								className="h-0 w-full border-t-[0.88px]"
-								style={{ borderColor: GREEN }}
-							/>
-						</div>
-						<a
-							href={member.linkedInUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label={`${member.name}'s LinkedIn`}
-							className="inline-block w-fit transition-transform hover:scale-110"
-						>
-							<Image src={linkedinIcon} alt="" className="h-5 w-5" />
-						</a>
+						</svg>
 					</div>
 
 					<div
-						className="relative w-[36.08px] shrink-0"
-						style={{ backgroundColor: GREEN }}
+						className={`flex items-stretch gap-[14.08px] overflow-hidden rounded-[10.56px] pl-[21.12px] ${CARD_SHADOW}`}
+						style={{ backgroundColor: PAPER }}
 					>
-						<span className="absolute left-1/2 top-[calc(50%+7px)] -translate-x-1/2 -translate-y-1/2 rotate-90 whitespace-nowrap font-nunito text-[16px] font-semibold leading-normal text-white">
-							{member.position}
-						</span>
+						<div className="flex w-[114px] shrink-0 flex-col items-start justify-center gap-[10.56px] py-[14.08px]">
+							<div
+								className="relative h-[124px] w-[114px] shrink-0 overflow-hidden rounded-[3.52px] border-[0.88px] bg-white"
+								style={{ borderColor: GREEN }}
+							>
+								<Image
+									src={member.image}
+									alt={member.name}
+									fill
+									sizes="114px"
+									className="object-cover"
+								/>
+							</div>
+							<div className="flex w-full flex-col gap-[3.52px]">
+								<p
+									className="mb-0 break-words font-handwritten text-[18px] leading-[23px]"
+									style={{ color: INK }}
+								>
+									{member.name}
+								</p>
+								<div
+									className="h-0 w-full border-t-[0.88px]"
+									style={{ borderColor: GREEN }}
+								/>
+							</div>
+							<a
+								href={member.linkedInUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={`${member.name}'s LinkedIn`}
+								className="inline-block w-fit transition-transform hover:scale-110"
+							>
+								<Image src={linkedinIcon} alt="" className="h-5 w-5" />
+							</a>
+						</div>
+
+						<div
+							className="relative w-[36.08px] shrink-0"
+							style={{ backgroundColor: GREEN }}
+						>
+							<span className="absolute left-1/2 top-[calc(50%+7px)] -translate-x-1/2 -translate-y-1/2 rotate-90 whitespace-nowrap font-nunito text-[16px] font-semibold leading-normal text-white">
+								{member.position}
+							</span>
+						</div>
 					</div>
-				</div>
 				</motion.div>
 			</motion.div>
 		</div>
@@ -909,53 +909,53 @@ function PolaroidCard({
 				}}
 			>
 				<div className="relative">
-				<div
-					aria-hidden="true"
-					className="absolute left-[40.64px] top-[-13.82px] z-10 h-5 w-[60px] rounded-[3.52px] bg-[rgba(255,204,64,0.9)]"
-				/>
-				<div
-					className={`flex flex-col gap-3 p-[14px] ${CARD_SHADOW}`}
-					style={{ backgroundColor: PAPER }}
-				>
-					<div className="relative h-[114px] w-[114px] shrink-0 overflow-hidden rounded-[1.76px] bg-white">
-						<Image
-							src={member.image}
-							alt={member.name}
-							fill
-							sizes="114px"
-							className="object-cover"
-						/>
-					</div>
-					<div className="flex w-[114px] flex-col gap-1">
-						<span
-							className="font-nunito text-[12px] leading-normal"
-							style={{ color: INK }}
-						>
-							{member.position}
-						</span>
-						<p
-							className="mb-0 break-words font-handwritten text-[18px] leading-[23px]"
-							style={{ color: INK }}
-						>
-							{member.name}
-						</p>
-						<div
-							className="h-0 w-full border-t-[0.88px]"
-							style={{ borderColor: GREEN }}
-						/>
-						<div className="flex pt-1">
-							<a
-								href={member.linkedInUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={`${member.name}'s LinkedIn`}
-								className="inline-block w-fit transition-transform hover:scale-110"
+					<div
+						aria-hidden="true"
+						className="absolute left-[40.64px] top-[-13.82px] z-10 h-5 w-[60px] rounded-[3.52px] bg-[rgba(255,204,64,0.9)]"
+					/>
+					<div
+						className={`flex flex-col gap-3 p-[14px] ${CARD_SHADOW}`}
+						style={{ backgroundColor: PAPER }}
+					>
+						<div className="relative h-[114px] w-[114px] shrink-0 overflow-hidden rounded-[1.76px] bg-white">
+							<Image
+								src={member.image}
+								alt={member.name}
+								fill
+								sizes="114px"
+								className="object-cover"
+							/>
+						</div>
+						<div className="flex w-[114px] flex-col gap-1">
+							<span
+								className="font-nunito text-[12px] leading-normal"
+								style={{ color: INK }}
 							>
-								<Image src={linkedinIcon} alt="" className="h-5 w-5" />
-							</a>
+								{member.position}
+							</span>
+							<p
+								className="mb-0 break-words font-handwritten text-[18px] leading-[23px]"
+								style={{ color: INK }}
+							>
+								{member.name}
+							</p>
+							<div
+								className="h-0 w-full border-t-[0.88px]"
+								style={{ borderColor: GREEN }}
+							/>
+							<div className="flex pt-1">
+								<a
+									href={member.linkedInUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={`${member.name}'s LinkedIn`}
+									className="inline-block w-fit transition-transform hover:scale-110"
+								>
+									<Image src={linkedinIcon} alt="" className="h-5 w-5" />
+								</a>
+							</div>
 						</div>
 					</div>
-				</div>
 				</div>
 			</motion.div>
 		</div>

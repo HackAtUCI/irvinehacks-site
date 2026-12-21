@@ -99,7 +99,7 @@ const COMMITTEE_TABS: TabConfig[] = [
 		tornStub: { image: tornLog, left: 246.43, top: 195.31 },
 		shadow: { image: shadowLog, left: 251.63, top: 186.79, transform: TILT },
 		untornLabel: { left: 279.63, top: 250.94 },
-		tornLabel: { left: 277.4, top: 261.4 },
+		tornLabel: { left: 279.63, top: 261.4 },
 		labelRotation: -83.03,
 	},
 	{
@@ -108,25 +108,25 @@ const COMMITTEE_TABS: TabConfig[] = [
 		tornStub: { image: tornCorp, left: 320.11, top: 200.47 },
 		shadow: { image: shadowCorp, left: 325.48, top: 189.3, transform: TILT },
 		untornLabel: { left: 358.43, top: 255.66 },
-		tornLabel: { left: 359.06, top: 268.64 },
+		tornLabel: { left: 358.43, top: 268.64 },
 		labelRotation: -80.12,
 	},
 	{
 		name: "Marketing",
 		untornStub: { image: stubMark, left: 422.79, top: 172.4 },
-		tornStub: { image: tornMark, left: 421.6, top: 212.64 },
+		tornStub: { image: tornMark, left: 421.6, top: 207.64 },
 		shadow: { image: shadowMark, left: 423.32, top: 195.86, transform: TILT },
 		untornLabel: { left: 446.75, top: 260.68 },
-		tornLabel: { left: 448.94, top: 275.77 },
+		tornLabel: { left: 446.75, top: 270.77 },
 		labelRotation: -86,
 	},
 	{
 		name: "Design",
 		untornStub: { image: stubDes, left: 498.72, top: 177.84 },
-		tornStub: { image: tornDes, left: 495.05, top: 223.85 },
+		tornStub: { image: tornDes, left: 495.05, top: 213.85 },
 		shadow: { image: shadowDes, left: 500.67, top: 214.28, transform: TILT },
 		untornLabel: { left: 526.39, top: 271.65 },
-		tornLabel: { left: 526.0, top: 289.9 },
+		tornLabel: { left: 526.39, top: 279.9 },
 		labelRotation: -81.9,
 	},
 	{
@@ -135,7 +135,7 @@ const COMMITTEE_TABS: TabConfig[] = [
 		tornStub: { image: tornTech, left: 586.98, top: 227.33 },
 		shadow: { image: shadowTech, left: 593.67, top: 185.65, transform: TILT },
 		untornLabel: { left: 614.13, top: 275.4 },
-		tornLabel: { left: 615.43, top: 295.47 },
+		tornLabel: { left: 614.13, top: 295.47 },
 		labelRotation: -86,
 	},
 ];
@@ -467,7 +467,7 @@ function CommitteeTab({
 						tornStub.image.height,
 					)}
 					rotation={tab.labelRotation}
-					isTorn
+					isTorn={isSelected}
 				/>
 			</motion.div>
 

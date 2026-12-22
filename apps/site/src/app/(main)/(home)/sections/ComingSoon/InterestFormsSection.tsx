@@ -30,7 +30,7 @@ const COUPONS: CouponButtonProps[] = [
 	},
 	{
 		title: "Judge",
-		subtitle: "Interest Form",
+		subtitle: "Application",
 		href: "https://docs.google.com/forms/d/e/1FAIpQLScsNEjUMP93yu63CMvUaJdsgljo6YjkQiu_IN_x9kZJcSmdzQ/viewform",
 		external: true,
 		panelBgClass: "bg-judge-pink",

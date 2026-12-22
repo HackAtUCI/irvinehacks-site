@@ -5,7 +5,7 @@ from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
 from logging import getLogger
-from typing import Callable, Iterable, Literal
+from typing import Callable, Iterable, Literal, Sequence
 
 log = getLogger(__name__)
 
@@ -24,6 +24,16 @@ CONTACT_EMAIL = "zothacks2026@gmail.com"
 Recipient = tuple[str, str]
 RoleName = Literal["Hacker", "Mentor", "Volunteer"]
 DecisionName = Literal["ACCEPTED", "WAITLISTED", "REJECTED"]
+
+SENDERS: dict[str, tuple[str, str]] = {
+    "general": (SES_FROM_EMAIL, SES_FROM_NAME),
+    "hacker": (SES_HACKER_FROM_EMAIL, SES_HACKER_FROM_NAME),
+    "mentor": (SES_MENTOR_FROM_EMAIL, SES_MENTOR_FROM_NAME),
+}
+SENDER_LABELS = {"general": "General", "hacker": "Hackers", "mentor": "Mentors"}
+REPLY_TO_EMAIL = os.getenv("SES_REPLY_TO_EMAIL", "hack@uci.edu")
+
+Envelope = tuple[EmailMessage, list[str]]
 
 ROLE_SENDERS: dict[str, tuple[str, str]] = {
     "Hacker": (SES_HACKER_FROM_EMAIL, SES_HACKER_FROM_NAME),
@@ -44,6 +54,49 @@ def _send_messages(messages: Iterable[EmailMessage]) -> None:
         smtp.login(SES_SMTP_USERNAME, SES_SMTP_PASSWORD)
         for message in messages:
             smtp.send_message(message)
+
+
+def _send_envelopes(envelopes: Iterable[Envelope]) -> None:
+    if not SES_SMTP_USERNAME or not SES_SMTP_PASSWORD:
+        raise RuntimeError("SES SMTP credentials are not configured")
+
+    with smtplib.SMTP(SES_SMTP_HOST, SES_SMTP_PORT, timeout=10) as smtp:
+        smtp.starttls()
+        smtp.login(SES_SMTP_USERNAME, SES_SMTP_PASSWORD)
+        for message, to_addrs in envelopes:
+            smtp.send_message(message, to_addrs=to_addrs)
+
+
+def composed_message(
+    *,
+    sender: str,
+    to: Sequence[str],
+    cc: Sequence[str],
+    subject: str,
+    text: str,
+    html: str,
+) -> EmailMessage:
+    message = EmailMessage()
+    message["Subject"] = subject
+    from_email, from_name = SENDERS[sender]
+    message["From"] = formataddr((from_name, from_email))
+    message["To"] = ", ".join(to) if to else "undisclosed-recipients:;"
+    if cc:
+        message["Cc"] = ", ".join(cc)
+    message["Reply-To"] = REPLY_TO_EMAIL
+    message.set_content(text)
+    message.add_alternative(html, subtype="html")
+    return message
+
+
+async def send_composed(envelopes: Sequence[Envelope]) -> None:
+    if SES_RECIPIENT_OVERRIDE_EMAIL:
+        redirected = []
+        for message, to_addrs in envelopes:
+            message["X-Original-To"] = ", ".join(to_addrs)
+            redirected.append((message, [SES_RECIPIENT_OVERRIDE_EMAIL]))
+        envelopes = redirected
+    await asyncio.to_thread(_send_envelopes, list(envelopes))
 
 
 def _build_message(
@@ -186,60 +239,6 @@ ignore this email.</p>
 
     await asyncio.to_thread(_send_message, message)
     log.info("Sent SES guest login email to %s", email)
-
-
-async def send_apply_reminder_emails(emails: Iterable[str]) -> None:
-    subject = "Finish your ZotHacks 2026 application"
-    text_body = f"""Hello!
-
-Our records show that you started signing in for ZotHacks 2026 but have not
-submitted your application yet.
-
-Applications close tonight, October 2, 2026. If you still want to apply, please
-finish and submit your application at https://zothacks.com/apply as soon as
-possible.
-
-If you have any questions or run into issues, please email us at {CONTACT_EMAIL}.
-
-Best regards,
-
-The ZotHacks 2026 Team
-"""
-
-    html_body = f"""
-<p>Hello!</p>
-
-<p>Our records show that you started signing in for ZotHacks 2026 but have not
-submitted your application yet.</p>
-
-<p>Applications close tonight, October 2, 2026. If you still want to apply,
-please finish and submit your application at
-<a href="https://zothacks.com/apply">https://zothacks.com/apply</a> as soon as
-possible.</p>
-
-<p>If you have any questions or run into issues, please email us at
-<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
-
-<p>Best regards,</p>
-
-<p>The ZotHacks 2026 Team</p>
-"""
-
-    messages = []
-    for email in emails:
-        message = EmailMessage()
-        message["Subject"] = subject
-        message["From"] = formataddr((SES_FROM_NAME, SES_FROM_EMAIL))
-        message["To"] = email
-        message.set_content(text_body)
-        message.add_alternative(html_body, subtype="html")
-        messages.append(message)
-
-    if not messages:
-        return
-
-    await asyncio.to_thread(_send_messages, messages)
-    log.info("Sent SES apply reminder emails to %d recipients", len(messages))
 
 
 def _decision_copy(
@@ -540,314 +539,6 @@ async def send_decision_emails(
         decision,
         count,
     )
-
-
-async def send_rsvp_reminder_emails(
-    recipients: Iterable[Recipient],
-    application_type: RoleName,
-) -> None:
-    def build_content(first_name: str) -> tuple[str, str, str]:
-        subject = "[ZotHacks 2026] Hacker RSVP Deadline Reminder!"
-        text_body = f"""Hello {first_name}!
-
-Congratulations again on your acceptance to ZotHacks 2026 as a hacker! Our
-records indicate that you may not have RSVP-ed for the event. Please remember
-to RSVP on the portal by tomorrow, Thursday, October 8, by 11:59 PM PT.
-
-Portal: https://zothacks.com/portal
-
-If you have any questions or concerns, please feel free to reply to this email.
-We would love to see you at the event!
-
-Best regards,
-
-ZotHacks Team
-https://zothacks.com
-Create | Connect | Inspire
-"""
-
-        html_body = f"""
-<p>Hello {escape(first_name)}!</p>
-
-<p>Congratulations again on your acceptance to ZotHacks 2026 as a hacker! Our
-records indicate that you may not have RSVP-ed for the event. Please remember
-to RSVP on the <a href="https://zothacks.com/portal">portal</a> by
-<strong>tomorrow, Thursday, October 8, by 11:59 PM PT</strong>.</p>
-
-<p>If you have any questions or concerns, please feel free to reply to this
-email. We would love to see you at the event!</p>
-
-<p>Best regards,</p>
-
-<p><strong>ZotHacks Team</strong><br>
-<a href="https://zothacks.com">https://zothacks.com</a><br>
-Create | Connect | Inspire</p>
-"""
-        return subject, text_body, html_body
-
-    count = await _send_personalized_messages(
-        recipients,
-        build_content,
-        from_email=SES_HACKER_FROM_EMAIL,
-        from_name=SES_HACKER_FROM_NAME,
-    )
-    log.info(
-        "Sent SES %s RSVP reminder emails to %d recipients",
-        application_type,
-        count,
-    )
-
-
-async def send_logistics_emails(
-    recipients: Iterable[Recipient],
-    application_type: RoleName,
-    *,
-    waitlisted: bool = False,
-) -> None:
-    def build_content(first_name: str) -> tuple[str, str, str]:
-        if application_type != "Hacker" or waitlisted:
-            if waitlisted:
-                subject = "ZotHacks 2026 waitlist logistics"
-                intro = (
-                    "We are sending logistics information for waitlisted ZotHacks "
-                    "2026 hackers. Please keep an eye on your email and portal for "
-                    "updates."
-                )
-            else:
-                role = application_type.lower()
-                subject = f"ZotHacks 2026 {application_type} logistics"
-                intro = (
-                    f"We are sending logistics information for ZotHacks 2026 {role}s. "
-                    "Please review the portal and future emails for event details."
-                )
-
-            text_body = f"""Hello {first_name}!
-
-{intro}
-
-Portal: https://zothacks.com/portal
-
-If you have any questions, please email us at {CONTACT_EMAIL}.
-
-Best regards,
-
-The ZotHacks 2026 Team
-"""
-
-            html_body = f"""
-<p>Hello {escape(first_name)}!</p>
-
-<p>{escape(intro)}</p>
-
-<p>Portal: <a href="https://zothacks.com/portal">https://zothacks.com/portal</a></p>
-
-<p>If you have any questions, please email us at
-<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
-
-<p>Best regards,</p>
-
-<p>The ZotHacks 2026 Team</p>
-"""
-            return subject, text_body, html_body
-
-        subject = "IMPORTANT: [ZotHacks 2026] Logistics and Team Assignments"
-
-        text_body = f"""Hello {first_name}!
-
-Thank you for confirming your attendance to ZotHacks 2026. Before the event,
-it is crucial that you read through the following event logistics in its
-entirety and complete the required tasks. We look forward to seeing you at
-ZotHacks!
-
-Pre-ZotHacks Checklist
-- Sign the liability waiver: https://zothacks.com/portal
-- Download all software listed on the prerequisite document: https://zothacks.com
-- Join the Discord: https://zothacks.com
-- Be sure to wear your badge for the entire duration of the event after checking in!
-- Bring your laptop + charger, a refillable water bottle, and a positive
-  attitude to the event!
-
-Communication
-Communication during the event will primarily be done through Discord. Please
-review our starter pack if you are unfamiliar with using Discord.
-
-Team Assignment
-The team assignments can be found on the spreadsheet below. We highly recommend
-reaching out to your teammates via email or Discord before the event to get to
-know each other better and start building your team dynamic.
-
-Team Assignment Spreadsheet: https://zothacks.com
-
-General ZotHacks Schedule
-ZotHacks 2026 will take place Friday evening, all-day Saturday, and
-approximately the first half of Sunday in-person at the Student Center. If you
-cannot get inside the building at any point, please let an organizer know via
-Discord.
-
-Map: https://map.uci.edu/?id=463#!m/1117786?s/
-
-Food will be provided all day Saturday and Sunday breakfast only.
-
-Saturday (10/17):
-8:00 AM - Check In
-8:30 AM - Opening Ceremony
-9:00 AM - Breakfast
-10:00 AM - Hacking Begins
-12:00 PM - Lunch
-1:00 PM - Cookie Social
-4:30 PM - Jeopardy Social
-6:00 PM - Dinner
-10:00 PM - Hacking Ends
-
-Sunday (10/18):
-9:00 AM - Check In/Breakfast
-10:00 AM - Project Expo and Judging
-12:00 PM - Closing Ceremony
-1:00 PM - ZotHacks Ends
-
-The full event schedule will be posted on our live site in the coming days:
-https://zothacks.com. The latest check in time is 9pm. If you plan on arriving
-later than 7:30pm, please email us at {CONTACT_EMAIL} and let us know the
-reason, so we can save your spot.
-
-Health and Safety Protocols
-Please be mindful of your personal health and of those around you. If you feel
-sick, please stay home. To help us ensure your safety at the venue, keep your
-badge visible at all times.
-
-Resources and Starter Packs
-Make sure to check out these starter packs and resources to get more familiar
-with the technologies, terminology, and syntax you'll be using during ZotHacks.
-They're a great way to prepare and build confidence before you start hacking!
-We know this is a lot of information, but don't worry, you'll be supported by
-your team and mentor every step of the way!
-
-- ZotHacks 2026 Prerequisites: https://zothacks.com
-- ZotHacks 2026 Resources and Starter Packs:
-  https://zothacks.com?overlay=resources
-- hack-intro-js-react:
-  https://github.com/HackAtUCI/zothacks-frontend-startercode
-- starter-pack-full-stack-web-app:
-  https://github.com/HackAtUCI/starter-pack-full-stack-web-app
-- zothacks-frontend-startercode:
-  https://github.com/HackAtUCI/zothacks-frontend-startercode
-
-Questions/Comments
-If you have any questions that have not yet been answered or if you are unable
-to attend the event anymore, please reach out to us at {CONTACT_EMAIL}, and we
-will be glad to assist you with your concerns.
-
-Best Regards,
-The ZotHacks 2026 Team
-"""
-
-        html_body = f"""
-<p>Hello {escape(first_name)}!</p>
-
-<p>Thank you for confirming your attendance to ZotHacks 2026. Before the event,
-it is crucial that you read through the following event logistics in its
-entirety and complete the required tasks. We look forward to seeing you at
-ZotHacks!</p>
-
-<h2>Pre-ZotHacks Checklist</h2>
-<ul>
-  <li>Sign the <a href="https://zothacks.com/portal">liability waiver</a>!</li>
-  <li>Download all software listed on the
-  <a href="https://zothacks.com">prerequisite document</a>!</li>
-  <li>Join the Discord <a href="https://zothacks.com">here</a>!</li>
-  <li>Be sure to wear your badge for the entire duration of the event after
-  checking in!</li>
-  <li>Bring your laptop + charger, a refillable water bottle, and a positive
-  attitude to the event!</li>
-</ul>
-
-<h2>Communication</h2>
-<p>Communication during the event will primarily be done through Discord. Please
-review our starter pack if you are unfamiliar with using Discord.</p>
-
-<h2>Team Assignment</h2>
-<p>The team assignments can be found on the spreadsheet below. We highly
-recommend reaching out to your teammates via email or Discord before the event
-to get to know each other better and start building your team dynamic.</p>
-
-<p><a href="https://zothacks.com"><strong>Team Assignment
-Spreadsheet</strong></a></p>
-
-<h2>General ZotHacks Schedule</h2>
-<p>ZotHacks 2026 will take place Friday evening, all-day Saturday, and
-approximately the first half of Sunday in-person at the <strong>Student
-Center</strong>. If you cannot get inside the building at any point, please let
-an organizer know via Discord.</p>
-
-<p><a href="https://map.uci.edu/?id=463#!m/1117786?s/"><strong>Map</strong></a></p>
-
-<p>Food will be provided all day Saturday and Sunday breakfast only.</p>
-
-<p><strong><em>Saturday (10/17):</em></strong><br>
-8:00 AM - Check In<br>
-8:30 AM - Opening Ceremony<br>
-9:00 AM - Breakfast<br>
-10:00 AM - Hacking Begins<br>
-12:00 PM - Lunch<br>
-1:00 PM - Cookie Social<br>
-4:30 PM - Jeopardy Social<br>
-6:00 PM - Dinner<br>
-10:00 PM - Hacking Ends</p>
-
-<p><strong><em>Sunday (10/18):</em></strong><br>
-9:00 AM - Check In/Breakfast<br>
-10:00 AM - Project Expo and Judging<br>
-12:00 PM - Closing Ceremony<br>
-1:00 PM - ZotHacks Ends</p>
-
-<p>The full event schedule will be posted on our live site in the coming days:
-<a href="https://zothacks.com">https://zothacks.com</a>. The latest check in time
-is 9pm. If you plan on arriving later than 7:30pm, please email us at
-<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> and let us know the
-reason, so we can save your spot.</p>
-
-<h2>Health and Safety Protocols</h2>
-<p>Please be mindful of your personal health and of those around you. If you
-feel sick, please stay home. To help us ensure your safety at the venue, keep
-your <strong>badge</strong> visible at all times.</p>
-
-<h2>Resources and Starter Packs</h2>
-<p>Make sure to check out these starter packs and resources to get more familiar
-with the technologies, terminology, and syntax you'll be using during ZotHacks.
-They're a great way to prepare and build confidence before you start hacking!
-We know this is a lot of information, but don't worry, you'll be supported by
-your team and mentor every step of the way!</p>
-
-<ul>
-  <li><a href="https://zothacks.com">ZotHacks 2026 Prerequisites</a></li>
-  <li><a href="https://zothacks.com?overlay=resources">ZotHacks 2026
-  Resources and Starter Packs</a></li>
-  <li><a href="https://github.com/HackAtUCI/zothacks-frontend-startercode">
-  hack-intro-js-react</a></li>
-  <li><a href="https://github.com/HackAtUCI/starter-pack-full-stack-web-app">
-  starter-pack-full-stack-web-app</a></li>
-  <li><a href="https://github.com/HackAtUCI/zothacks-frontend-startercode">
-  zothacks-frontend-startercode</a></li>
-</ul>
-
-<h2>Questions/Comments</h2>
-<p>If you have any questions that have not yet been answered or if you are
-unable to attend the event anymore, please reach out to us at
-<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>, and we will be glad to
-assist you with your concerns.</p>
-
-<p>Best Regards,<br>
-The ZotHacks 2026 Team</p>
-"""
-        return subject, text_body, html_body
-
-    count = await _send_personalized_messages(
-        recipients,
-        build_content,
-        from_email=SES_HACKER_FROM_EMAIL,
-        from_name=SES_HACKER_FROM_NAME,
-    )
-    log.info("Sent SES logistics emails to %d recipients", count)
 
 
 async def send_waitlist_transfer_emails(recipients: Iterable[Recipient]) -> None:

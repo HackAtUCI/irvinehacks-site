@@ -1,0 +1,211 @@
+@use "../compose/tokens" as *;
+
+.tabs {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 16px;
+}
+
+.tab {
+	height: 32px;
+	padding: 5px 12px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	color: $text-secondary;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	cursor: pointer;
+
+	&:hover {
+		color: $indigo-strong;
+	}
+}
+
+.tabSelected {
+	border-color: $indigo-line;
+	background: $indigo-tint;
+	color: $indigo-strong;
+	font-weight: 600;
+}
+
+.library {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.search {
+	width: min(320px, 100%);
+	background: $sheet;
+}
+
+.sectionHeader {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	min-height: 36px;
+	margin-bottom: 10px;
+
+	> button {
+		margin-left: auto;
+	}
+}
+
+.sectionTitle {
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+.sectionCount {
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: $ground;
+	color: $text-secondary;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+	font-variant-numeric: tabular-nums;
+}
+
+.tableCard {
+	border: 1px solid $line;
+	border-radius: 12px;
+	background: $sheet;
+	box-shadow: $shadow-sheet;
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-size: 14px;
+	line-height: 20px;
+
+	th {
+		padding: 9px 12px;
+		border-bottom: 1px solid $line;
+		background: $subtle;
+		color: $text-secondary;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 18px;
+		text-align: left;
+
+		&:first-child {
+			border-top-left-radius: 11px;
+		}
+
+		&:last-child {
+			border-top-right-radius: 11px;
+		}
+	}
+
+	td {
+		padding: 10px 12px;
+		border-bottom: 1px solid $line;
+		color: $text-secondary;
+		overflow-wrap: anywhere;
+	}
+
+	th:first-child,
+	td:first-child {
+		padding-left: 20px;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.number {
+		width: 104px;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.date {
+		width: 22%;
+	}
+
+	.actions {
+		width: 60px;
+		padding-block: 4px;
+		text-align: right;
+	}
+}
+
+.message {
+	padding: 10px 20px;
+	color: $text-secondary;
+	font-size: 14px;
+	line-height: 20px;
+}
+
+.name {
+	color: $text-muted;
+}
+
+.name {
+	display: block;
+	max-width: 100%;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: $text-primary;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
+
+.sentSubject {
+	display: block;
+	overflow: hidden;
+	color: $text-primary;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sentState {
+	display: inline-block;
+	margin-top: 2px;
+	padding: 0 8px;
+	border: 1px solid $decision-line;
+	border-radius: 999px;
+	background: $decision-tint;
+	color: $decision-text;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.narrowDetails {
+	display: none;
+	color: $text-muted;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+@media (max-width: 760px) {
+	.table .wideOnly {
+		display: none;
+	}
+
+	.narrowDetails {
+		display: block;
+	}
+}

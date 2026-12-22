@@ -1,10 +1,10 @@
-from typing import Any, Iterable, Literal, Protocol
+from typing import Iterable, Literal, Protocol
 
 from pydantic import EmailStr
 
 from models.ApplicationData import Decision
-from models.user_record import Role, Status
-from services import mongodb_handler, ses_handler
+from models.user_record import Role
+from services import ses_handler
 
 SES_ROLE_NAMES: dict[Role, ses_handler.RoleName] = {
     Role.HACKER: "Hacker",
@@ -63,29 +63,6 @@ async def send_decision_email(
 async def send_waitlist_release_email(first_name: str, email: EmailStr) -> None:
     """Send the waitlist release email to an applicant."""
     await ses_handler.send_waitlist_release_email(first_name, str(email))
-
-
-async def send_logistics_email(
-    application_type: Literal[Role.HACKER, Role.MENTOR, Role.VOLUNTEER]
-) -> None:
-    """Send logistics emails to a particular group of attendees."""
-    records: list[dict[str, Any]] = await mongodb_handler.retrieve(
-        mongodb_handler.Collection.USERS,
-        {"roles": Role(application_type), "status": Status.ATTENDING},
-        ["_id", "first_name"],
-    )
-
-    personalizations = []
-    for record in records:
-        personalizations.append(
-            (record["first_name"], recover_email_from_uid(record["_id"]))
-        )
-
-    if len(records) > 0:
-        await ses_handler.send_logistics_emails(
-            personalizations,
-            SES_ROLE_NAMES[application_type],
-        )
 
 
 def recover_email_from_uid(uid: str) -> str:

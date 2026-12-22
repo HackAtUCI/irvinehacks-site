@@ -2,7 +2,6 @@ import asyncio
 import os
 
 from collections import Counter
-from datetime import datetime
 from logging import getLogger
 from typing import Annotated, Any, Literal, Mapping, Optional, Sequence
 
@@ -46,22 +45,9 @@ SES_ROLE_NAMES: dict[Role, ses_handler.RoleName] = {
     Role.MENTOR: "Mentor",
     Role.VOLUNTEER: "Volunteer",
 }
-APPLY_REMINDER_BATCH_SIZE = 25
 DECISION_EMAIL_BATCH_SIZE = int(os.getenv("DECISION_EMAIL_BATCH_SIZE", "25"))
-RSVP_REMINDER_EMAIL_BATCH_SIZE = int(os.getenv("RSVP_REMINDER_EMAIL_BATCH_SIZE", "25"))
-LOGISTICS_EMAIL_BATCH_SIZE = int(os.getenv("LOGISTICS_EMAIL_BATCH_SIZE", "25"))
 RELEASE_DECISIONS = (Decision.ACCEPTED, Decision.WAITLISTED, Decision.REJECTED)
 RELEASE_STATUSES = tuple(Status(decision.value) for decision in RELEASE_DECISIONS)
-
-
-class ApplyReminderSenders(BaseModel):
-    _id: str
-    senders: list[tuple[datetime, str, int]]
-
-
-class ApplyReminderRecipients(BaseModel):
-    _id: str
-    recipients: list[str]
 
 
 class DecisionCountsResponse(BaseModel):
@@ -129,18 +115,6 @@ async def _update_user_in_all_hackathon_databases(
             )
         finally:
             hackathon_name_ctx.reset(token)
-
-
-async def _get_apply_reminder_email_recipients() -> Optional[dict[str, Any]]:
-    try:
-        apply_reminder_recipients = await mongodb_handler.retrieve_one(
-            Collection.EMAILS, {"_id": "apply_reminder"}, ["recipients"]
-        )
-    except RuntimeError:
-        log.error("Could not get apply reminder email recipients")
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-    return apply_reminder_recipients
 
 
 @router.get("/organizers")
@@ -238,142 +212,6 @@ async def delete_organizer(
         Collection.USERS,
         {"_id": uid},
     )
-
-
-@router.get("/apply-reminder", dependencies=[Depends(require_director)])
-async def get_apply_reminder_senders() -> list[tuple[datetime, str, int]]:
-    """Get data about every sender that sent out apply reminder emails"""
-    records = await mongodb_handler.retrieve_one(
-        Collection.EMAILS, {"_id": "apply_reminder"}, ["senders"]
-    )
-
-    if not records:
-        log.error("Could not retrieve apply reminder email senders")
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-    senders = ApplyReminderSenders.model_validate(records)
-
-    try:
-        return TypeAdapter(list[tuple[datetime, str, int]]).validate_python(
-            senders.senders
-        )
-    except ValidationError:
-        raise RuntimeError("Could not parse apply reminder email sender data")
-
-
-@router.post("/apply-reminder")
-async def apply_reminder(user: Annotated[User, Depends(require_director)]) -> None:
-    """Send email to users who haven't submitted an app"""
-    not_yet_applied: list[dict[str, Any]] = await mongodb_handler.retrieve(
-        Collection.USERS,
-        {"last_login": {"$exists": True}, "roles": {"$exists": False}},
-        ["_id"],
-    )
-
-    apply_reminder_recipients: Optional[dict[str, Any]] = (
-        await _get_apply_reminder_email_recipients()
-    )
-
-    if not apply_reminder_recipients:
-        log.error("Could not retrieve apply reminder email recipients")
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-    validated_recipients = ApplyReminderRecipients.model_validate(
-        apply_reminder_recipients
-    )
-
-    recipients = set(validated_recipients.recipients)
-
-    new_recipients = []
-    for record in not_yet_applied:
-        if record["_id"] not in recipients:
-            new_recipients.append(record["_id"])
-
-    batch_recipients = new_recipients[:APPLY_REMINDER_BATCH_SIZE]
-    reminder_emails = [
-        recover_email_from_uid(recipient) for recipient in batch_recipients
-    ]
-
-    log.info(
-        f"{user} sending apply reminder emails to {len(batch_recipients)} "
-        f"of {len(new_recipients)} users"
-    )
-
-    if len(batch_recipients) == 0:
-        return
-
-    await ses_handler.send_apply_reminder_emails(reminder_emails)
-
-    try:
-        await mongodb_handler.raw_update_one(
-            Collection.EMAILS,
-            {"_id": "apply_reminder"},
-            {
-                "$push": {
-                    "senders": (utc_now(), user.uid, len(batch_recipients)),
-                    "recipients": {"$each": batch_recipients},
-                },
-            },
-            upsert=True,
-        )
-    except RuntimeError:
-        log.error("Error when attempting to update list of senders and recipients")
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-async def _rsvp_reminder(
-    application_type: Literal[Role.HACKER, Role.MENTOR, Role.VOLUNTEER],
-) -> ReleaseDecisionResponse:
-    """Send email to applicants based on application_type who have a status of ACCEPTED
-    or WAIVER_SIGNED reminding them to RSVP."""
-    # TODO: Consider using Pydantic model validation instead of type annotations
-    not_yet_rsvpd: list[dict[str, Any]] = await mongodb_handler.retrieve(
-        Collection.USERS,
-        {
-            "roles": Role(application_type),
-            "decision": Decision.ACCEPTED,
-            "status": {"$in": [Status.ACCEPTED, Status.WAIVER_SIGNED]},
-            "rsvp_reminder_email_sent_at": {"$exists": False},
-        },
-        ["_id", "first_name", "application_data.email"],
-    )
-
-    batch = not_yet_rsvpd[:RSVP_REMINDER_EMAIL_BATCH_SIZE]
-
-    log.info(
-        (
-            f"Sending RSVP reminder emails to {len(batch)} "
-            f"{application_type} applicants"
-        )
-    )
-
-    for record in batch:
-        await ses_handler.send_rsvp_reminder_emails(
-            [_extract_personalizations(record)],
-            SES_ROLE_NAMES[application_type],
-        )
-        await mongodb_handler.update_one(
-            Collection.USERS,
-            {"_id": record["_id"]},
-            {
-                "rsvp_reminder_email_sent_at": utc_now(),
-                "rsvp_reminder_email_type": application_type.value,
-            },
-        )
-
-    remaining = max(len(not_yet_rsvpd) - len(batch), 0)
-    return ReleaseDecisionResponse(
-        processed=len(batch),
-        remaining=remaining,
-        complete=remaining == 0,
-    )
-
-
-@router.post("/rsvp-reminder", dependencies=[Depends(require_director)])
-async def rsvp_reminder() -> ReleaseDecisionResponse:
-    """Send email to applicants who have a status of ACCEPTED or WAIVER_SIGNED
-    reminding them to RSVP."""
-    return await _rsvp_reminder(Role.HACKER)
 
 
 async def _assign_hacker_decisions(
@@ -554,99 +392,6 @@ async def release_hacker_decisions() -> ReleaseDecisionResponse:
     )
 
     return await _process_hacker_release_batch(records)
-
-
-@router.post("/logistics/hackers", dependencies=[Depends(require_director)])
-async def hacker_logistics_emails() -> ReleaseDecisionResponse:
-    """Send logistics emails to hackers."""
-    return await _logistics_emails(Role.HACKER)
-
-
-@router.post("/logistics/mentors", dependencies=[Depends(require_director)])
-async def mentor_logistics_emails() -> ReleaseDecisionResponse:
-    """Send logistics email to mentors."""
-    return await _logistics_emails(Role.MENTOR)
-
-
-@router.post("/logistics/volunteers", dependencies=[Depends(require_director)])
-async def volunteer_logistics_emails() -> ReleaseDecisionResponse:
-    """Send logistics email to volunteers."""
-    return await _logistics_emails(Role.VOLUNTEER)
-
-
-@router.post("/logistics/waitlists", dependencies=[Depends(require_director)])
-async def waitlist_logistics_emails() -> ReleaseDecisionResponse:
-    """Send logistics emails to waitlisted hackers."""
-    records: list[dict[str, Any]] = await mongodb_handler.retrieve(
-        mongodb_handler.Collection.USERS,
-        {
-            "roles": Role.HACKER,
-            "status": Status.WAITLISTED,
-            "waitlist_logistics_email_sent_at": {"$exists": False},
-        },
-        ["_id", "first_name", "application_data.email"],
-    )
-
-    batch = records[:LOGISTICS_EMAIL_BATCH_SIZE]
-
-    for record in batch:
-        await ses_handler.send_logistics_emails(
-            [_extract_personalizations(record)],
-            "Hacker",
-            waitlisted=True,
-        )
-        await mongodb_handler.update_one(
-            Collection.USERS,
-            {"_id": record["_id"]},
-            {
-                "waitlist_logistics_email_sent_at": utc_now(),
-                "logistics_email_type": Role.HACKER.value,
-            },
-        )
-
-    remaining = max(len(records) - len(batch), 0)
-    return ReleaseDecisionResponse(
-        processed=len(batch),
-        remaining=remaining,
-        complete=remaining == 0,
-    )
-
-
-async def _logistics_emails(
-    application_type: Literal[Role.HACKER, Role.MENTOR, Role.VOLUNTEER],
-) -> ReleaseDecisionResponse:
-    records: list[dict[str, Any]] = await mongodb_handler.retrieve(
-        Collection.USERS,
-        {
-            "roles": Role(application_type),
-            "status": Status.ATTENDING,
-            "logistics_email_sent_at": {"$exists": False},
-        },
-        ["_id", "first_name", "application_data.email"],
-    )
-
-    batch = records[:LOGISTICS_EMAIL_BATCH_SIZE]
-
-    for record in batch:
-        await ses_handler.send_logistics_emails(
-            [_extract_personalizations(record)],
-            SES_ROLE_NAMES[application_type],
-        )
-        await mongodb_handler.update_one(
-            Collection.USERS,
-            {"_id": record["_id"]},
-            {
-                "logistics_email_sent_at": utc_now(),
-                "logistics_email_type": application_type.value,
-            },
-        )
-
-    remaining = max(len(records) - len(batch), 0)
-    return ReleaseDecisionResponse(
-        processed=len(batch),
-        remaining=remaining,
-        complete=remaining == 0,
-    )
 
 
 @router.post("/waitlist-transfer", dependencies=[Depends(require_director)])

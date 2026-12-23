@@ -6,6 +6,7 @@ import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
 import SchoolInformation from "@/lib/components/forms/shared/SchoolInformation";
 import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
 import BasicInformation from "./MentorBasicInformation";
+import MentorEventInformation from "./MentorEventInformation";
 import ProfileInformation from "./MentorProfileInformation";
 import ShortAnswers from "./MentorShortAnswers";
 import ExperienceInformation from "./MentorExperienceInformation";
@@ -17,9 +18,13 @@ import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 
 const MENTOR_TYPE_KEYS = ["is_tech_mentor", "is_design_mentor"] as const;
 
-export default function MentorForm() {
+export default function MentorForm({ previewOnly = false }: { previewOnly?: boolean }) {
 	return (
-		<BaseForm applicationType="Mentor" applyPath="/api/user/mentor">
+		<BaseForm
+			applicationType="Mentor"
+			applyPath="/api/user/mentor"
+			previewOnly={previewOnly}
+		>
 			<MentorFormFields />
 		</BaseForm>
 	);
@@ -104,6 +109,7 @@ function MentorFormFields() {
 			<AgeInformation hidden={hidden} />
 
 			<BasicInformation />
+			<MentorEventInformation />
 			<SchoolInformation hidden={hidden} />
 			<ShiftAvailability hidden={hidden} />
 			<ExtraQuestions hidden={hidden} />

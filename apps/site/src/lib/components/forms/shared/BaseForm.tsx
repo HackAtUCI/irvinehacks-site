@@ -42,11 +42,13 @@ const FIELDS_WITH_OTHER = [
 interface BaseFormProps {
 	applicationType: "Hacker" | "Mentor" | "Volunteer";
 	applyPath: string;
+	previewOnly?: boolean;
 }
 
 export default function BaseForm({
 	applicationType,
 	applyPath,
+	previewOnly = false,
 	children,
 }: PropsWithChildren<BaseFormProps>) {
 	const [submitting, setSubmitting] = useState(false);
@@ -57,6 +59,11 @@ export default function BaseForm({
 
 	// Hydrate textareas from any previously saved draft
 	useEffect(() => {
+		if (previewOnly) {
+			setDraftLoaded(true);
+			return;
+		}
+
 		axios
 			.get<DraftResponse>("/api/user/application/draft", {
 				params: { application_type: applicationType },
@@ -75,7 +82,7 @@ export default function BaseForm({
 			.finally(() => {
 				setDraftLoaded(true);
 			});
-	}, [applicationType]);
+	}, [applicationType, previewOnly]);
 
 	const handleSessionExpired = useCallback(() => {
 		setSessionExpired(true);
@@ -83,8 +90,8 @@ export default function BaseForm({
 
 	const setValue = useCallback((name: string, value: DraftFieldValue) => {
 		setFields((prev) => ({ ...prev, [name]: value }));
-		setHasUserEdited(true);
-	}, []);
+		if (!previewOnly) setHasUserEdited(true);
+	}, [previewOnly]);
 
 	useDraftAutosave(
 		applicationType,
@@ -98,6 +105,8 @@ export default function BaseForm({
 	): Promise<void> => {
 		// Disable native post submission
 		event.preventDefault();
+
+		if (previewOnly) return;
 
 		// On the chance that a user presses submit after the deadline,
 		// this check is to prevent the application from submitting
@@ -199,10 +208,10 @@ export default function BaseForm({
 							<p className="text-[var(--color-white)]">Loading your draft...</p>
 						)}
 						<Button
-							text="Submit"
+							text={previewOnly ? "Preview Only" : "Submit"}
 							className="text-2xl !px-11 !py-2"
 							isLightVersion={true}
-							disabled={submitting || !draftLoaded}
+							disabled={previewOnly || submitting || !draftLoaded}
 						/>
 					</DraftContext.Provider>
 					{sessionExpired && sessionExpiredMessage}

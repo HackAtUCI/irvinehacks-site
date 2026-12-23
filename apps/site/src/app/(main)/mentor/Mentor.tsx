@@ -8,15 +8,17 @@ export default async function Mentor({
 }: {
 	searchParams: {
 		prefaceAccepted?: string;
+		preview?: string;
 	};
 }) {
 	return (
 		<ApplicationFlow
 			prefaceAccepted={searchParams.prefaceAccepted}
+			preview={searchParams.preview === "true"}
 			applicationType="Mentor"
 			applicationURL="/mentor"
 		>
-			<MentorForm />
+			<MentorForm previewOnly={searchParams.preview === "true"} />
 		</ApplicationFlow>
 	);
 }

@@ -1,37 +1,23 @@
 import TextInput from "@/lib/components/forms/TextInput";
 
-export default function MentorProfileInformation({
-	hidden,
-}: {
-	hidden: boolean;
-}) {
+export default function MentorProfileInformation() {
 	return (
-		<div className={`${hidden && "hidden"} flex flex-col gap-5 w-11/12`}>
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">Links</p>
-
+		<div className= "flex flex-col gap-5 w-11/12">
 			<TextInput
-				name="linkedin"
-				labelText="LinkedIn Profile"
+				name="profile"
+				labelText="GITHUB / PORTFOLIO / LINKEDIN LINK (OPTIONAL):"
 				containerClass="flex flex-col w-full"
 				isRequired={false}
 				type="url"
-				placeholder="https://"
+				placeholder=""
 			/>
 			<TextInput
-				name="github"
-				labelText="GitHub Profile / Portfolio"
+				name="personal"
+				labelText="PERSONAL WEBSITE (OPTIONAL):"
 				containerClass="flex flex-col w-full"
 				isRequired={false}
 				type="url"
-				placeholder="https://"
-			/>
-			<TextInput
-				name="portfolio"
-				labelText="Personal Website"
-				containerClass="flex flex-col w-full"
-				isRequired={false}
-				type="url"
-				placeholder="https://"
+				placeholder=""
 			/>
 		</div>
 	);

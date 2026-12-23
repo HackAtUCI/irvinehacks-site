@@ -2,7 +2,7 @@ import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import SimpleRadio from "@/lib/components/forms/SimpleRadio";
 import TextInput from "@/lib/components/forms/TextInput";
 import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
-
+{/* TODO: CHECK HOW TO ADD TECH/HARDWARE MENTOR INFO */}
 const experienceRatings = ["1", "2", "3", "4", "5"].map((rating) => ({
 	labelText: rating,
 	inputValue: rating,

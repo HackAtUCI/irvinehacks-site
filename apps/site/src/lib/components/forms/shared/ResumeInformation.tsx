@@ -17,11 +17,15 @@ class InvalidFile extends Error {
 interface ResumeInformationProps {
 	isRequired?: boolean;
 	hidden?: boolean;
+	labelText?: string;
+	buttonText?: string;
 }
 
 export default function ResumeInformation({
 	isRequired,
 	hidden,
+	labelText,
+	buttonText,
 }: ResumeInformationProps) {
 	const [resumePath, setResumePath] = useState<string>("");
 	const [hasUploaded, setHasUploaded] = useState<boolean>(false);
@@ -36,18 +40,16 @@ export default function ResumeInformation({
 		const file = event.target.files ? event.target.files[0] : null;
 		try {
 			handleFile(file);
-		} catch (error) {
+		} catch {
 			event.target.value = "";
 		}
 		setHasUploaded(true);
 	};
 
 	const handleFile = (file: File | null) => {
-		if (!file) throw TypeError;
+		if (!file) throw new TypeError();
 
-		const path = file.name;
-
-		const extension = path.split(".").pop();
+		const extension = file.name.split(".").pop();
 		if (extension !== "pdf") {
 			setErrorMessage("Invalid file format");
 			throw new InvalidFile("Invalid file format");
@@ -57,13 +59,13 @@ export default function ResumeInformation({
 			setErrorMessage("Invalid file size (file size exceeds 0.5 MB)");
 			throw new InvalidFile("Invalid file size");
 		}
-		setResumePath(path);
+		setResumePath(file.name);
 	};
 
 	return (
 		<div className={`${hidden && "hidden"} flex flex-col items-start w-11/12`}>
 			<label className="text-lg mb-2">
-				Resume (PDF, 0.5 MB max) {isRequired && <RequiredAsterisk />}
+				{labelText} {isRequired && <RequiredAsterisk />}
 			</label>
 			<label
 				htmlFor="resume_upload"
@@ -76,7 +78,7 @@ export default function ResumeInformation({
 				) : (
 					<FileWarning className="m-auto" width={50} height={50} color="red" />
 				)}
-				<h2 className="text-center">Upload file</h2>
+				<h2 className="text-center">{buttonText}</h2>
 			</label>
 			<input
 				className="opacity-0 absolute"

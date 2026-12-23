@@ -11,7 +11,7 @@ const educationLevels = [
 	{ value: "fifth-year-undergrad", text: "Fifth+ Year Undergraduate" },
 	{ value: "graduate", text: "Graduate" },
 ];
-const universityOptions = [
+export const universityOptions = [
 	{ value: "UC Irvine", text: "UC Irvine" },
 	{ value: "UC Berkeley", text: "UC Berkeley" },
 	{ value: "UCLA", text: "UCLA" },
@@ -24,7 +24,7 @@ const universityOptions = [
 	{ value: "other", text: "Other" },
 ];
 
-const majorOptions = [
+export const majorOptions = [
 	{
 		value: "Business Information Management",
 		text: "Business Information Management",

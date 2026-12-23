@@ -103,7 +103,7 @@ function MentorFormFields() {
 			</div>
 			<AgeInformation hidden={hidden} />
 
-			<BasicInformation hidden={hidden} />
+			<BasicInformation />
 			<SchoolInformation hidden={hidden} />
 			<ShiftAvailability hidden={hidden} />
 			<ExtraQuestions hidden={hidden} />

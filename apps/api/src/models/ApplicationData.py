@@ -76,6 +76,7 @@ FIELDS_SUPPORTING_OTHER = [
     "dietary_restrictions",
     "ih_reference",
     "areas_interested",
+    "education_level",
 ]
 
 

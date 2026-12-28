@@ -42,7 +42,7 @@ export default async function ApplicationFlow({
 		<div
 			className={
 				applicationType === "Hacker"
-					? "w-[calc(100%-10rem)] max-w-[1224px] mx-auto py-[12rem]"
+					? "w-[calc(100%-2rem)] lg:w-[calc(100%-10rem)] max-w-[1224px] mx-auto py-32 lg:py-[12rem]"
 					: "w-full max-w-4xl px-4 sm:px-6 md:px-8 my-32 mx-auto"
 			}
 		>

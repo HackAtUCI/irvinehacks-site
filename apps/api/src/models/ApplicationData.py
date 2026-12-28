@@ -64,6 +64,12 @@ def validate_100_words(value: str) -> str:
     return value
 
 
+def validate_150_words(value: str) -> str:
+    if count_words(value) > 150:
+        raise ValueError("Response must be 150 words or fewer.")
+    return value
+
+
 # Ensure this array matches FIELDS_With_OTHER in frontend BaseForm.tsx
 FIELDS_SUPPORTING_OTHER = [
     "pronouns",
@@ -108,9 +114,8 @@ class BaseApplicationData(BaseModel):
     linkedin: NullableHttpUrl = None
 
     areas_interested: list[str] = []
-    frq_change: str = Field(max_length=2048)
-    frq_ambition: str = Field(max_length=2048)
-    frq_character: str = Field(max_length=2048)
+    frq_curiosity: str = Field(max_length=2048)
+    frq_teamwork: str = Field(max_length=2048)
 
     character_head_index: int
     character_body_index: int
@@ -118,6 +123,10 @@ class BaseApplicationData(BaseModel):
     character_companion_index: int
 
     is_18_older: bool
+
+    _validate_frq_words = field_validator("frq_curiosity", "frq_teamwork")(
+        validate_150_words
+    )
 
 
 Hour = Annotated[int, Field(ge=7, lt=24)]
@@ -408,7 +417,7 @@ class ProcessedZotHacksMentorApplication(BaseZotHacksMentorApplicationData):
 # that doesn't appear in any other form
 def get_discriminator_value(v: Any) -> str:
     if isinstance(v, dict):
-        if "frq_ambition" in v:
+        if "frq_curiosity" in v:
             return "hacker"
         if "mentor_prev_experience_saq1" in v:
             return "mentor"
@@ -419,7 +428,7 @@ def get_discriminator_value(v: Any) -> str:
         if "tech_stack_frq" in v:
             return "zothacks_mentor"
 
-    if "frq_ambition" in dir(v):
+    if "frq_curiosity" in dir(v):
         return "hacker"
     if "mentor_prev_experience_saq1" in dir(v):
         return "mentor"
@@ -447,13 +456,13 @@ ProcessedApplicationDataUnion = Annotated[
 def get_raw_hacker_discriminator_value(v: Any) -> str:
     """Discriminator function for raw hacker application data."""
     if isinstance(v, dict):
-        if "frq_ambition" in v:
+        if "frq_curiosity" in v:
             return "hacker"
         if "tech_inspiration_saq" in v:
             return "zothacks_hacker"
 
     # For object instances, check attributes
-    if hasattr(v, "frq_ambition"):
+    if hasattr(v, "frq_curiosity"):
         return "hacker"
     if hasattr(v, "tech_inspiration_saq"):
         return "zothacks_hacker"

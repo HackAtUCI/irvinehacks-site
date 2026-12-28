@@ -1,0 +1,19 @@
+<svg width="234" height="399" viewBox="509.477 577.966 233.226 398.765" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sliding door Left">
+<path id="Door frame" d="M509.477 577.966H742.703V976.731H509.477V577.966Z" fill="#5C8064"/>
+<path id="Glass gradient" d="M526.688 957.227V582.891H725.491V957.227H526.688Z" fill="url(#paint7_linear_3_3)" fill-opacity="0.5"/>
+<path id="Glass tint" d="M526.688 957.227V582.891H725.491V957.227H526.688Z" fill="#EEE5A6" fill-opacity="0.74"/>
+<g id="Glass reflections">
+<path d="M725.298 582.994H526.882V593.437H725.298V582.994Z" fill="white"/>
+<path d="M725.298 605.04H526.882V615.483H725.298V605.04Z" fill="white"/>
+<path d="M725.298 627.473H526.882V637.916H725.298V627.473Z" fill="white"/>
+</g>
+<path id="Left door handle" d="M689.328 797.074V716.431H702.865V797.074H689.328Z" fill="#5C8064"/>
+</g>
+<defs>
+<linearGradient id="paint7_linear_3_3" x1="742.703" y1="535.807" x2="742.703" y2="957.227" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFF8BF"/>
+<stop offset="1" stop-color="#FFE100"/>
+</linearGradient>
+</defs>
+</svg>

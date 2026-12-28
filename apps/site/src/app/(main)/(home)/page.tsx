@@ -12,7 +12,9 @@ export default function Home() {
 	return (
 		<main className="w-full bg-cream">
 			<ComingSoonHero />
-			<About />
+			<div className="relative z-0 -mt-[35vh]">
+				<About />
+			</div>
 			<SponsorsShelf />
 			<PrizeTracks />
 			<SponsorTracks />

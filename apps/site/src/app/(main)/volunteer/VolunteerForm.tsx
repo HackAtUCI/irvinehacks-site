@@ -2,6 +2,9 @@ import BasicInformation from "./components/VolunteerBasicInformation";
 import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
 import SchoolInformation from "@/lib/components/forms/shared/SchoolInformation";
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 
 import ShiftAvailability from "./components/ShiftAvailability";
 import VolunteerFRQ from "./components/VolunteerFRQ";
@@ -11,8 +14,10 @@ import Textfield from "@/lib/components/forms/Textfield";
 export default function VolunteerForm() {
 	return (
 		<BaseForm applicationType="Volunteer" applyPath="/api/user/volunteer">
-			<div className="w-11/12">
-				<p className="text-lg">
+			<ApplicationCard className="gap-[29px]">
+				<ApplicationTitle>Volunteer Application</ApplicationTitle>
+				<SectionHeader>Personal Information</SectionHeader>
+				<p className="m-0 text-[20px] max-sm:text-[17px]">
 					[Note] If you have any questions about IrvineHacks or being a
 					volunteer, please email{" "}
 					<b>
@@ -21,19 +26,19 @@ export default function VolunteerForm() {
 					</b>
 					.
 				</p>
-			</div>
-			<AgeInformation />
-			<BasicInformation />
+				<AgeInformation />
+				<BasicInformation />
+				<SchoolInformation />
+				<Textfield
+					name="frq_volunteer_allergy"
+					labelText="If you are tasked to serve food, do you have any allergies we should be aware of? If so, please explain the severity of each allergy."
+					containerClass="w-full"
+					textAreaClass="h-48"
+					isRequired={false}
+				/>
+			</ApplicationCard>
 			<ExtraQuestions />
-			<SchoolInformation />
-
 			<ShiftAvailability />
-			<Textfield
-				name="frq_volunteer_allergy"
-				labelText="If you are tasked to serve food, do you have any allergies we should be aware of? If so, please explain the severity of each allergy."
-				containerClass="w-11/12"
-				isRequired={false}
-			/>
 			<VolunteerFRQ />
 		</BaseForm>
 	);

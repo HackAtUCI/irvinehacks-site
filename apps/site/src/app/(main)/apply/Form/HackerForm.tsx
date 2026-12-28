@@ -27,9 +27,7 @@ export default function HackerForm() {
 					<>
 						<BasicInformation />
 						<ExtraQuestions />
-						<ProfileInformation
-							resume={<ResumeInformation isRequired variant="card" />}
-						/>
+						<ProfileInformation resume={<ResumeInformation isRequired />} />
 					</>,
 				]}
 			/>

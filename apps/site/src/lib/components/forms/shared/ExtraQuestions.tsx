@@ -2,11 +2,10 @@
 
 import SimpleRadio from "@/lib/components/forms/SimpleRadio";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
-import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
-import Image from "next/image";
+import CheckDropdown from "@/lib/components/forms/CheckDropdown";
+import inputStyles from "@/lib/components/forms/inputs.module.scss";
 import { useState } from "react";
 import ApplicationCard from "./ApplicationCard";
-import styles from "./BaseForm.module.scss";
 import { useDraftContext } from "./DraftContext";
 import SectionHeader from "./SectionHeader";
 
@@ -62,122 +61,6 @@ function formatAllergies(selected: string[], otherText: string) {
 		.join(", ");
 }
 
-// Picking the "none" option (always first) clears the others, and vice versa
-function CheckDropdown({
-	options,
-	selected,
-	otherText,
-	onChange,
-	label,
-	name,
-	required = false,
-}: {
-	options: { value: string; text: string }[];
-	selected: string[];
-	otherText: string;
-	onChange: (next: string[], otherText: string) => void;
-	label: string;
-	name?: string;
-	required?: boolean;
-}) {
-	const none = options[0].value;
-	const otherChecked = selected.includes("other");
-	const withValue = (value: string) =>
-		value === none
-			? [none]
-			: [...selected.filter((item) => item !== none && item !== value), value];
-	const toggle = (value: string) =>
-		onChange(
-			selected.includes(value)
-				? selected.filter((item) => item !== value)
-				: withValue(value),
-			otherText,
-		);
-
-	const renderCheckbox = (value: string) => (
-		<input
-			type="checkbox"
-			name={name}
-			value={value}
-			checked={selected.includes(value)}
-			required={required && value === none && selected.length === 0}
-			onChange={() => toggle(value)}
-		/>
-	);
-
-	return (
-		<details
-			className="group relative w-[360px] max-w-full"
-			// open on invalid so the required message is visible
-			onInvalidCapture={(e) => (e.currentTarget.open = true)}
-		>
-			<summary
-				aria-label={`${label}: select all that apply`}
-				className={`${styles.selectBox} relative flex list-none items-center border border-transparent pl-[34px] max-sm:pl-4 group-open:rounded-b-none group-open:border-action-blue [&::-webkit-details-marker]:hidden`}
-			>
-				Select all that apply
-				<Image
-					src={dropdownChevron}
-					alt=""
-					loading="eager"
-					className="absolute left-[min(274px,calc(100%-38px))] top-1/2 -translate-y-1/2 group-open:-scale-y-100"
-				/>
-			</summary>
-			<div className="absolute left-0 top-full z-20 w-full overflow-hidden rounded-b-[10px] bg-white">
-				{options.map((option, i) => {
-					if (option.value === "other") {
-						return (
-							<div
-								key={option.value}
-								className="h-[104px] border-t border-action-blue pl-[22px] pt-[20px]"
-							>
-								<label className="flex cursor-pointer items-center gap-[27px] max-sm:gap-3">
-									{renderCheckbox(option.value)}
-									{option.text}
-								</label>
-								<input
-									type="text"
-									aria-label={`Other ${label}`}
-									// left out of the submission unless "Other" is checked
-									name={name && otherChecked ? `_other_${name}` : undefined}
-									className="ml-[52px] block w-[243px] max-w-[calc(100%-64px)] max-sm:ml-[37px]"
-									value={otherText}
-									required={otherChecked}
-									onChange={(e) =>
-										onChange(
-											e.target.value && !otherChecked
-												? withValue("other")
-												: selected,
-											e.target.value,
-										)
-									}
-								/>
-							</div>
-						);
-					}
-					return (
-						<label
-							key={option.value}
-							className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${
-								i === 0
-									? "pl-[22px] pt-[9px]"
-									: "border-x border-t border-action-blue pl-[21px]"
-							} ${
-								// Figma draws the row above "Other" slightly shorter
-								i === options.length - 2 ? "h-[74px]" : "h-[79px]"
-							}`}
-						>
-							{renderCheckbox(option.value)}
-							{option.text}
-						</label>
-					);
-				})}
-				<div className="h-[30px] bg-form-fill" />
-			</div>
-		</details>
-	);
-}
-
 const ihReferences = [
 	{ value: "aif", text: "Anteater Involvement Fair (AIF)" },
 	{ value: "discord", text: "Discord" },
@@ -206,7 +89,7 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 	);
 
 	return (
-		<ApplicationCard className={styles.figmaInputs} hidden={hidden}>
+		<ApplicationCard fullHeight hidden={hidden}>
 			<SectionHeader>Personal Information Continued</SectionHeader>
 
 			<SimpleRadio
@@ -227,7 +110,6 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 				containerClassTotal="mt-[81px] max-sm:mt-8 flex flex-col gap-3"
 				isRequired={true}
 				showAsterisk={false}
-				labelClass=""
 				containerClassInputLabels="flex gap-[5px] items-center"
 				containerClassValues="flex flex-wrap gap-[17px]"
 			/>
@@ -267,7 +149,7 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 				<strong className="font-extrabold">must</strong> select the first option
 			</p>
 
-			<h3 className={`mb-[18px] mt-[44px] ${styles.heading}`}>
+			<h3 className={`mb-[18px] mt-[44px] ${inputStyles.label}`}>
 				Do you have any allergies?
 			</h3>
 			<CheckDropdown
@@ -290,14 +172,13 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 			<div role="group" aria-labelledby="ih_reference_heading" className="mt-7">
 				<h3
 					id="ih_reference_heading"
-					className={`mb-[37px] max-sm:mb-5 ${styles.heading}`}
+					className={`mb-[37px] max-sm:mb-5 ${inputStyles.label}`}
 				>
 					Where did you hear about IrvineHacks? (Select all that apply)
 				</h3>
 				<MultipleSelect
 					name="ih_reference"
 					labelText=""
-					containerClass={styles.optionList}
 					inputType="checkbox"
 					values={ihReferences}
 					isRequired={true}

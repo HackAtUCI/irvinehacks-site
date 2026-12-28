@@ -1,14 +1,8 @@
 import TextInput from "@/lib/components/forms/TextInput";
 
-export default function MentorProfileInformation({
-	hidden,
-}: {
-	hidden: boolean;
-}) {
+export default function MentorProfileInformation() {
 	return (
-		<div className={`${hidden && "hidden"} flex flex-col gap-5 w-11/12`}>
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">Links</p>
-
+		<div className="flex flex-col gap-7">
 			<TextInput
 				name="linkedin"
 				labelText="LinkedIn Profile"

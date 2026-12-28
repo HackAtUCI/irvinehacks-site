@@ -1,8 +1,11 @@
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import { MultipleSelectSet } from "@/lib/components/forms/MultipleSelectSet/MultipleSelectSet";
 import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 import Slider from "@/lib/components/forms/Slider";
 import Textfield from "@/lib/components/forms/Textfield";
+import styles from "@/lib/components/forms/inputs.module.scss";
 
 const techExperienceOptions = [
 	{ value: "python", text: "Python" },
@@ -84,7 +87,7 @@ function TechMentorQuestions({ isTechMentor }: { isTechMentor: boolean }) {
 			>
 				<div className="w-full flex flex-col gap-10 sm:gap-0 sm:flex-row">
 					<div className="w-full sm:w-1/2">
-						<p className="text-2xl m-0 font-bold max-[700px]:text-1xl">Tech</p>
+						<p className={`m-0 mb-[18px] ${styles.label}`}>Tech</p>
 						<MultipleSelect
 							name="tech_experienced_technologies"
 							labelText=""
@@ -94,9 +97,7 @@ function TechMentorQuestions({ isTechMentor }: { isTechMentor: boolean }) {
 						/>
 					</div>
 					<div className="w-full sm:w-1/2">
-						<p className="text-2xl m-0 font-bold max-[700px]:text-1xl">
-							Hardware
-						</p>
+						<p className={`m-0 mb-[18px] ${styles.label}`}>Hardware</p>
 						<MultipleSelect
 							name="hardware_experienced_technologies"
 							labelText=""
@@ -128,7 +129,7 @@ function DesignMentorQuestions({
 				/>
 			</div>
 			<div className="flex flex-col gap-10 w-full">
-				<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
+				<p className={`m-0 ${styles.label}`}>
 					List of Design Tools <RequiredAsterisk />
 				</p>
 				<div className="w-full flex flex-col gap-10 sm:gap-0 sm:flex-row">
@@ -152,22 +153,18 @@ export default function ExperienceInformation({
 	hidden,
 }: ExperienceInformationProps) {
 	return (
-		<div className={`${hidden && "hidden"} flex flex-col gap-20 w-11/12`}>
-			<div className="flex flex-col gap-5 w-11/12">
-				<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-					Skills Showcase
-				</p>
-				<Textfield
-					name="mentor_prev_experience_saq1"
-					labelText="Have you participated or mentored at a hackathon before? If so, please list which ones. e.g. IrvineHacks 2024 (Hacker), ZotHacks 2024 (Mentor)"
-					containerClass="flex flex-col w-full"
-					textAreaClass="h-36"
-					isRequired={false}
-				/>
-			</div>
+		<ApplicationCard className="gap-14" hidden={hidden}>
+			<SectionHeader>Skills Showcase</SectionHeader>
+			<Textfield
+				name="mentor_prev_experience_saq1"
+				labelText="Have you participated or mentored at a hackathon before? If so, please list which ones. e.g. IrvineHacks 2024 (Hacker), ZotHacks 2024 (Mentor)"
+				containerClass="flex flex-col w-full"
+				textAreaClass="h-36"
+				isRequired={false}
+			/>
 
 			<TechMentorQuestions isTechMentor={isTechMentor} />
 			<DesignMentorQuestions isDesignMentor={isDesignMentor} />
-		</div>
+		</ApplicationCard>
 	);
 }

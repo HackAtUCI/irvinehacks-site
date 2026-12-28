@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="98.5964" height="60" viewBox="0 0 98.5964 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 7" filter="url(#filter0_d_0_4)">
+<ellipse id="Ellipse 2" cx="49.2982" cy="28" rx="45.2982" ry="26" fill="#28B062"/>
+<ellipse id="Ellipse 3" cx="49.2982" cy="28.0004" rx="40.4448" ry="23.2143" fill="white"/>
+<path id="Ellipse 4" d="M90.552 19.6432C90.552 14.964 84.2339 13.2018 76.8007 9.89309C69.3675 6.58441 59.0014 3.85742 48.4893 3.85742C37.9772 3.85742 30.8467 5.19156 23.4135 8.50024C15.9803 11.8089 8.85339 14.964 8.85339 19.6432L48.4893 19.6432H90.552Z" fill="#28B062"/>
+<circle id="Ellipse 1" cx="49.077" cy="10.8213" r="3.25" fill="white"/>
+</g>
+<defs>
+<filter id="filter0_d_0_4" x="0" y="0" width="98.5964" height="60" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_4" result="shape"/>
+</filter>
+</defs>
+</svg>

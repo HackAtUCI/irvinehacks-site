@@ -2,17 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { PropsWithChildren, useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 import ih27Logo from "@/assets/coming-soon/ih27-logo.svg";
 import barcodeNav from "@/assets/coming-soon/barcode-nav.svg";
-import navHomeBg from "@/assets/navbar/nav-home-bg.svg";
-import navScheduleBg from "@/assets/navbar/nav-schedule-bg.svg";
-import navResourcesBg from "@/assets/navbar/nav-resources-bg.svg";
-import navResourcesLine from "@/assets/navbar/nav-resources-line.svg";
-import navReportIncidentsBg from "@/assets/navbar/nav-report-incidents-bg.svg";
+import navHome from "@/assets/navbar/nav-home.svg";
+import navSchedule from "@/assets/navbar/nav-schedule.svg";
+import navResources from "@/assets/navbar/nav-resources.svg";
+import navReportIncidents from "@/assets/navbar/nav-report-incidents.svg";
+import navLogin from "@/assets/navbar/nav-login.svg";
+import navApplyNow from "@/assets/navbar/nav-apply-now.svg";
 import navStarburst from "@/assets/navbar/nav-starburst.svg";
 import StickerText from "@/lib/components/StickerText";
 
@@ -28,7 +28,6 @@ export default function BaseNavbar({
 	isLoggedIn = false,
 	hasApplication = false,
 }: BaseNavbarProps) {
-	const pathname = usePathname();
 	const [menuOpen, setMenuOpen] = useState(false);
 
 	useEffect(() => {
@@ -42,112 +41,71 @@ export default function BaseNavbar({
 
 	const closeMenu = () => setMenuOpen(false);
 
-	const ctaHref = hasApplication ? "/portal" : "/applications";
-	const ctaLabel = hasApplication ? "Portal" : "Apply Now!";
-	const authHref = isLoggedIn ? "/logout" : "/login";
-	const authLabel = isLoggedIn ? "logout" : "login";
-
 	const tickets = (
 		<>
 			{/* 1. Home yellow price tag */}
 			<Link
 				href="/"
 				onClick={closeMenu}
-				className={`relative inline-flex h-[40px] w-[79px] shrink-0 -rotate-[6.76deg] items-center justify-center drop-shadow-[0px_4px_4px_rgba(0,0,0,0.2)] transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+				aria-label="Home"
+				className={`inline-flex w-[89px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 			>
 				<Image
-					src={navHomeBg}
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none h-full w-full select-none object-contain"
+					src={navHome}
+					alt="home"
+					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-				<span
-					className={`pointer-events-none absolute pl-[12px] font-geo text-[18px] leading-none text-[#1e1e1e] ${
-						pathname === "/" ? "underline" : ""
-					}`}
-				>
-					home
-				</span>
 			</Link>
 
 			{/* 2. Schedule green/white oval */}
 			<Link
 				href="/schedule"
 				onClick={closeMenu}
-				className={`relative inline-flex h-[56px] w-[94px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+				aria-label="Schedule"
+				className={`inline-flex w-[99px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 			>
 				<Image
-					src={navScheduleBg}
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none h-full w-full select-none object-contain"
+					src={navSchedule}
+					alt="schedule"
+					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-				<span
-					className={`pointer-events-none absolute pt-[12px] font-geo text-[18px] leading-none text-black ${
-						pathname === "/schedule" ? "underline" : ""
-					}`}
-				>
-					schedule
-				</span>
 			</Link>
 
 			{/* 3. Resources white notched receipt */}
 			<Link
 				href="/resources"
 				onClick={closeMenu}
-				className={`relative inline-flex h-[35px] w-[88px] shrink-0 items-center justify-center drop-shadow-[0px_4px_4px_rgba(0,0,0,0.2)] transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+				aria-label="Resources"
+				className={`inline-flex w-[96px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 			>
 				<Image
-					src={navResourcesBg}
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none h-full w-full select-none object-contain"
+					src={navResources}
+					alt="resources"
+					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-				<Image
-					src={navResourcesLine}
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none absolute left-0 top-[6.5px] h-[1px] w-full select-none"
-				/>
-				<Image
-					src={navResourcesLine}
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none absolute left-0 top-[29.5px] h-[1px] w-full select-none"
-				/>
-				<span
-					className={`pointer-events-none absolute font-geo text-[18px] leading-none text-black ${
-						pathname === "/resources" ? "underline" : ""
-					}`}
-				>
-					resources
-				</span>
 			</Link>
 
 			{/* 4. Report incidents serrated cream ticket */}
 			<a
 				href="/incident"
 				onClick={closeMenu}
-				className={`relative inline-flex h-[58px] w-[140px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+				aria-label="Report incidents"
+				className={`inline-flex w-[146px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 			>
 				<Image
-					src={navReportIncidentsBg}
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none h-full w-full select-none object-contain"
+					src={navReportIncidents}
+					alt="report incidents"
+					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-				<span className="pointer-events-none absolute flex h-[36px] w-[96px] -rotate-[3.51deg] skew-x-[1.76deg] flex-col items-center justify-center rounded-[10px] bg-white text-center font-geo text-[17px] leading-[15px] text-black">
-					<span>report</span>
-					<span>incidents</span>
-				</span>
 			</a>
 
 			{/* 5. Login / Logout blue starburst */}
 			{isLoggedIn ? (
 				<a
-					href={authHref}
+					href="/logout"
 					onClick={closeMenu}
-					className={`relative inline-flex h-[64px] w-[68px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+					aria-label="Logout"
+					className={`relative inline-flex h-[70px] w-[74px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 				>
 					<Image
 						src={navStarburst}
@@ -155,41 +113,47 @@ export default function BaseNavbar({
 						aria-hidden="true"
 						className="pointer-events-none h-full w-full select-none object-contain"
 					/>
-					<span className="pointer-events-none absolute pt-[8px] font-geo text-[17px] leading-none text-white">
-						{authLabel}
+					<span className="pointer-events-none absolute top-[38%] font-geo text-[16px] leading-none text-white">
+						logout
 					</span>
 				</a>
 			) : (
 				<Link
-					href={authHref}
+					href="/login"
 					onClick={closeMenu}
-					className={`relative inline-flex h-[64px] w-[68px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+					aria-label="Login"
+					className={`inline-flex w-[74px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 				>
 					<Image
-						src={navStarburst}
-						alt=""
-						aria-hidden="true"
-						className="pointer-events-none h-full w-full select-none object-contain"
+						src={navLogin}
+						alt="login"
+						className="pointer-events-none h-auto w-full select-none object-contain"
 					/>
-					<span
-						className={`pointer-events-none absolute pt-[8px] font-geo text-[18px] leading-none text-white ${
-							pathname === "/login" ? "underline" : ""
-						}`}
-					>
-						{authLabel}
-					</span>
 				</Link>
 			)}
 		</>
 	);
 
-	const ctaBadge = (
+	const ctaBadge = hasApplication ? (
 		<Link
-			href={ctaHref}
+			href="/portal"
 			onClick={closeMenu}
-			className={`inline-flex shrink-0 rotate-[3.4deg] items-center justify-center rounded-[3.35px] bg-ih-green px-4 py-2 font-geo text-[20px] leading-none text-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:scale-105 active:scale-95 sm:px-[20px] sm:py-[8px] sm:text-[25px] ${ticketFocusClass}`}
+			className={`inline-flex shrink-0 rotate-[3.4deg] items-center justify-center rounded-[3.35px] bg-ih-green px-5 py-2 font-geo text-[24px] leading-none text-white drop-shadow-[0px_4px_2px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
 		>
-			<span className="whitespace-nowrap">{ctaLabel}</span>
+			<span className="whitespace-nowrap">Portal</span>
+		</Link>
+	) : (
+		<Link
+			href="/applications"
+			onClick={closeMenu}
+			aria-label="Apply Now!"
+			className={`inline-flex w-[144px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 sm:w-[164px] ${ticketFocusClass}`}
+		>
+			<Image
+				src={navApplyNow}
+				alt="Apply Now!"
+				className="pointer-events-none h-auto w-full select-none object-contain"
+			/>
 		</Link>
 	);
 
@@ -228,8 +192,8 @@ export default function BaseNavbar({
 				aria-label="Primary navigation"
 				className="pointer-events-auto hidden h-[88px] items-center rounded-[12px] border-[5px] border-white bg-coral px-[12px] py-[8px] drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] xl:flex"
 			>
-				<div className="flex items-center gap-[20px]">
-					<div className="flex items-center gap-[28px]">{tickets}</div>
+				<div className="flex items-center gap-[16px]">
+					<div className="flex items-center gap-[22px]">{tickets}</div>
 					{ctaBadge}
 					{barcodeMark}
 				</div>

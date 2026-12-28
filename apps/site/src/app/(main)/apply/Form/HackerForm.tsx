@@ -1,5 +1,5 @@
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
-import styles from "@/lib/components/forms/shared/BaseForm.module.scss";
+import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
 import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
 
 import ProfileInformation from "./ProfileInformation";
@@ -22,12 +22,16 @@ export default function HackerForm() {
 				</p>
 			</div>
 			<AgeInformation /> */}
-			<div className={styles.card}>
-				<BasicInformation />
-			</div>
-			<ExtraQuestions />
-			<ProfileInformation
-				resume={<ResumeInformation isRequired variant="card" />}
+			<ApplicationScreens
+				screens={[
+					<>
+						<BasicInformation />
+						<ExtraQuestions />
+						<ProfileInformation
+							resume={<ResumeInformation isRequired variant="card" />}
+						/>
+					</>,
+				]}
 			/>
 		</BaseForm>
 	);

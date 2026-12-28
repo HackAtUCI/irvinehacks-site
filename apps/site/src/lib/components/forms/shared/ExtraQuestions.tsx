@@ -5,8 +5,10 @@ import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
 import Image from "next/image";
 import { useState } from "react";
+import ApplicationCard from "./ApplicationCard";
 import styles from "./BaseForm.module.scss";
 import { useDraftContext } from "./DraftContext";
+import SectionHeader from "./SectionHeader";
 
 const sizes = [
 	{ labelText: "Small", inputValue: "S" },
@@ -111,7 +113,7 @@ function CheckDropdown({
 		>
 			<summary
 				aria-label={`${label}: select all that apply`}
-				className={`${styles.selectBox} relative flex list-none items-center border border-transparent pl-[34px] max-sm:pl-4 group-open:rounded-b-none group-open:border-[#1c6bd0] [&::-webkit-details-marker]:hidden`}
+				className={`${styles.selectBox} relative flex list-none items-center border border-transparent pl-[34px] max-sm:pl-4 group-open:rounded-b-none group-open:border-action-blue [&::-webkit-details-marker]:hidden`}
 			>
 				Select all that apply
 				<Image
@@ -127,7 +129,7 @@ function CheckDropdown({
 						return (
 							<div
 								key={option.value}
-								className="h-[104px] border-t border-[#1c6bd0] pl-[22px] pt-[20px]"
+								className="h-[104px] border-t border-action-blue pl-[22px] pt-[20px]"
 							>
 								<label className="flex cursor-pointer items-center gap-[27px] max-sm:gap-3">
 									{renderCheckbox(option.value)}
@@ -159,7 +161,7 @@ function CheckDropdown({
 							className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${
 								i === 0
 									? "pl-[22px] pt-[9px]"
-									: "border-x border-t border-[#1c6bd0] pl-[21px]"
+									: "border-x border-t border-action-blue pl-[21px]"
 							} ${
 								// Figma draws the row above "Other" slightly shorter
 								i === options.length - 2 ? "h-[74px]" : "h-[79px]"
@@ -170,7 +172,7 @@ function CheckDropdown({
 						</label>
 					);
 				})}
-				<div className="h-[30px] bg-[#deeaf6]" />
+				<div className="h-[30px] bg-form-fill" />
 			</div>
 		</details>
 	);
@@ -204,112 +206,103 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 	);
 
 	return (
-		<section className={`font-nunito ${styles.card} ${hidden ? "hidden" : ""}`}>
-			<div
-				className={`${styles.figmaInputs} mx-auto flex w-full max-w-[935px] flex-col`}
-			>
-				<h2 className={styles.sectionBar}>Personal Information Continued</h2>
+		<ApplicationCard className={styles.figmaInputs} hidden={hidden}>
+			<SectionHeader>Personal Information Continued</SectionHeader>
 
-				<SimpleRadio
-					name="t_shirt_size"
-					values={sizes}
-					title="T-SHIRT SIZE:"
-					titleClass="m-0 text-[25px] font-bold leading-[40px] max-sm:text-[19px] max-sm:leading-[30px]"
-					subtitle={
-						<a
-							href="https://drive.google.com/file/d/1Pzz5KYmFGCSGXuVOg2E9znkYVfun0X4w/view?usp=sharing"
-							className="text-[20px] font-semibold uppercase text-[#4a6e94] max-sm:text-[16px]"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							View sizing chart
-						</a>
-					}
-					containerClassTotal="mt-[81px] max-sm:mt-8 flex flex-col gap-3"
-					isRequired={true}
-					showAsterisk={false}
-					labelClass=""
-					containerClassInputLabels="flex gap-[5px] items-center"
-					containerClassValues="flex flex-wrap gap-[17px]"
-				/>
-
-				<div className="mt-7 text-[24px] uppercase leading-[1.8] tracking-[0.02em] max-sm:text-[16px] max-sm:leading-normal">
-					<h3 className="m-0 text-[1em] font-bold max-sm:text-[19px]">
-						Dietary restrictions:
-					</h3>
-					<p className="m-0 font-medium">
-						Please keep in mind that IrvineHacks takes place February 12–14. If
-						you observe any religious or personal dietary practices during this
-						weekend (e.g., Lent or Ramadan),{" "}
-						<span className="font-semibold">
-							please select the options that reflect your dietary needs during
-							the event weekend.
-						</span>
-					</p>
-				</div>
-				<div className="mt-[25px]">
-					<CheckDropdown
-						label="Dietary restrictions"
-						name="dietary_restrictions"
-						options={dietary_restrictions}
-						selected={dietary}
-						otherText={otherDietary}
-						onChange={(next, nextOther) => {
-							setDietary(next);
-							setOtherDietary(nextOther);
-							draft?.setValue("dietary_restrictions", next);
-							draft?.setValue("_other_dietary_restrictions", nextOther);
-						}}
-						required
-					/>
-				</div>
-				<p className="m-0 mt-[20px] text-[20px] font-medium uppercase leading-[1.8] tracking-[0.02em] text-[#315c89] max-sm:text-[15px] max-sm:leading-normal">
-					Note: if no dietary restrictions, applicants{" "}
-					<strong className="font-extrabold">must</strong> select the first
-					option
-				</p>
-
-				<h3 className={`mb-[18px] mt-[44px] ${styles.heading}`}>
-					Do you have any allergies?
-				</h3>
-				<CheckDropdown
-					label="Allergies"
-					options={allergyOptions}
-					selected={allergies.selected}
-					otherText={allergies.otherText}
-					onChange={(selected, otherText) => {
-						setAllergies({ selected, otherText });
-						draft?.setValue("allergies", formatAllergies(selected, otherText));
-					}}
-				/>
-				{/* sent as one string, the same shape as the old text field */}
-				<input
-					type="hidden"
-					name="allergies"
-					value={formatAllergies(allergies.selected, allergies.otherText)}
-				/>
-
-				<div
-					role="group"
-					aria-labelledby="ih_reference_heading"
-					className="mt-7"
-				>
-					<h3
-						id="ih_reference_heading"
-						className={`mb-[37px] max-sm:mb-5 ${styles.heading}`}
+			<SimpleRadio
+				name="t_shirt_size"
+				values={sizes}
+				title="T-SHIRT SIZE:"
+				titleClass="m-0 text-[25px] font-bold leading-[40px] max-sm:text-[19px] max-sm:leading-[30px]"
+				subtitle={
+					<a
+						href="https://drive.google.com/file/d/1Pzz5KYmFGCSGXuVOg2E9znkYVfun0X4w/view?usp=sharing"
+						className="text-[20px] font-semibold uppercase text-form-link max-sm:text-[16px]"
+						target="_blank"
+						rel="noopener noreferrer"
 					>
-						Where did you hear about IrvineHacks? (Select all that apply)
-					</h3>
-					<MultipleSelect
-						name="ih_reference"
-						labelText=""
-						containerClass={styles.optionList}
-						inputType="checkbox"
-						values={ihReferences}
-						isRequired={true}
-					/>
-				</div>
+						View sizing chart
+					</a>
+				}
+				containerClassTotal="mt-[81px] max-sm:mt-8 flex flex-col gap-3"
+				isRequired={true}
+				showAsterisk={false}
+				labelClass=""
+				containerClassInputLabels="flex gap-[5px] items-center"
+				containerClassValues="flex flex-wrap gap-[17px]"
+			/>
+
+			<div className="mt-7 text-[24px] uppercase leading-[1.8] tracking-[0.02em] max-sm:text-[16px] max-sm:leading-normal">
+				<h3 className="m-0 text-[1em] font-bold max-sm:text-[19px]">
+					Dietary restrictions:
+				</h3>
+				<p className="m-0 font-medium">
+					Please keep in mind that IrvineHacks takes place February 12–14. If
+					you observe any religious or personal dietary practices during this
+					weekend (e.g., Lent or Ramadan),{" "}
+					<span className="font-semibold">
+						please select the options that reflect your dietary needs during the
+						event weekend.
+					</span>
+				</p>
 			</div>
-		</section>
+			<div className="mt-[25px]">
+				<CheckDropdown
+					label="Dietary restrictions"
+					name="dietary_restrictions"
+					options={dietary_restrictions}
+					selected={dietary}
+					otherText={otherDietary}
+					onChange={(next, nextOther) => {
+						setDietary(next);
+						setOtherDietary(nextOther);
+						draft?.setValue("dietary_restrictions", next);
+						draft?.setValue("_other_dietary_restrictions", nextOther);
+					}}
+					required
+				/>
+			</div>
+			<p className="m-0 mt-[20px] text-[20px] font-medium uppercase leading-[1.8] tracking-[0.02em] text-form-note max-sm:text-[15px] max-sm:leading-normal">
+				Note: if no dietary restrictions, applicants{" "}
+				<strong className="font-extrabold">must</strong> select the first option
+			</p>
+
+			<h3 className={`mb-[18px] mt-[44px] ${styles.heading}`}>
+				Do you have any allergies?
+			</h3>
+			<CheckDropdown
+				label="Allergies"
+				options={allergyOptions}
+				selected={allergies.selected}
+				otherText={allergies.otherText}
+				onChange={(selected, otherText) => {
+					setAllergies({ selected, otherText });
+					draft?.setValue("allergies", formatAllergies(selected, otherText));
+				}}
+			/>
+			{/* sent as one string, the same shape as the old text field */}
+			<input
+				type="hidden"
+				name="allergies"
+				value={formatAllergies(allergies.selected, allergies.otherText)}
+			/>
+
+			<div role="group" aria-labelledby="ih_reference_heading" className="mt-7">
+				<h3
+					id="ih_reference_heading"
+					className={`mb-[37px] max-sm:mb-5 ${styles.heading}`}
+				>
+					Where did you hear about IrvineHacks? (Select all that apply)
+				</h3>
+				<MultipleSelect
+					name="ih_reference"
+					labelText=""
+					containerClass={styles.optionList}
+					inputType="checkbox"
+					values={ihReferences}
+					isRequired={true}
+				/>
+			</div>
+		</ApplicationCard>
 	);
 }

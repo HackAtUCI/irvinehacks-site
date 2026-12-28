@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 import styles from "@/lib/components/forms/shared/BaseForm.module.scss";
 import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 import type { DraftFieldValue } from "@/lib/components/forms/shared/DraftContext";
@@ -111,7 +113,7 @@ const choiceClass = `relative flex cursor-pointer items-center gap-[5px] ${style
 const rowClass =
 	"flex flex-wrap items-center gap-x-[17px] gap-y-[18px] max-sm:gap-y-3";
 const lineClass =
-	"font-nunito min-w-0 rounded-none border-0 border-b border-[#000] bg-transparent p-0 text-[18px] font-normal text-[#000] focus:border-b-2 focus:outline-none";
+	"font-nunito min-w-0 rounded-none border-0 border-b border-form-ink bg-transparent p-0 text-[18px] font-normal text-form-ink focus:border-b-2 focus:outline-none";
 
 function readString(value: DraftFieldValue | undefined): string {
 	return typeof value === "string" ? value : "";
@@ -140,8 +142,10 @@ function Choice({
 					height: 25,
 					flexShrink: 0,
 					borderRadius: "50%",
-					border: "2px solid #000",
-					backgroundColor: checked ? "#000" : "#fff",
+					border: "2px solid var(--color-form-ink)",
+					backgroundColor: checked
+						? "var(--color-form-ink)"
+						: "var(--color-white)",
 				}}
 			/>
 		</>
@@ -322,12 +326,12 @@ export default function BasicInformation() {
 	};
 
 	return (
-		<section className="font-nunito mx-auto flex w-full max-w-[935px] flex-col gap-[29px] text-[#000]">
+		<ApplicationCard className="gap-[29px]">
 			<h1 className="m-0 text-center text-[50px] font-bold leading-[1.364] max-sm:text-[32px]">
 				Hacker Application
 			</h1>
 
-			<h2 className={styles.sectionBar}>Personal Information</h2>
+			<SectionHeader>Personal Information</SectionHeader>
 
 			<div className="flex w-full flex-col gap-7">
 				<div className="grid grid-cols-[163px_minmax(0,1fr)] items-start max-sm:grid-cols-1">
@@ -439,6 +443,6 @@ export default function BasicInformation() {
 					<RadioOptions name="is_first_hackathon" rows={firstHackathonRows} />
 				</div>
 			</div>
-		</section>
+		</ApplicationCard>
 	);
 }

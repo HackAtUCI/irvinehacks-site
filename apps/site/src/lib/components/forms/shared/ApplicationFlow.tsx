@@ -57,7 +57,7 @@ export default async function ApplicationFlow({
 	return (
 		<div
 			className={`flex flex-col items-center justify-center gap-10 min-h-screen ${
-				applicationType === "Hacker" ? "bg-[#537fcd]" : ""
+				applicationType === "Hacker" ? "bg-form-page" : ""
 			}`}
 		>
 			{!applicationsOpened || deadlinePassed ? (

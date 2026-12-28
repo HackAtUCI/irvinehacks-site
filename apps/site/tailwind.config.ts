@@ -67,6 +67,11 @@ const config: Config = {
 				"stripe-blue": "var(--color-stripe-blue)",
 				"stripe-green": "var(--color-stripe-green)",
 				"sticker-green": "var(--color-sticker-green)",
+				"form-ink": "var(--color-form-ink)",
+				"form-page": "var(--color-form-page)",
+				"form-fill": "var(--color-form-fill)",
+				"form-link": "var(--color-form-link)",
+				"form-note": "var(--color-form-note)",
 			},
 		},
 		screens: {

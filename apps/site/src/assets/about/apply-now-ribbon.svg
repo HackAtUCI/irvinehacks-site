@@ -1,0 +1,38 @@
+<svg width="342" height="147" viewBox="0 0 342 147" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="342" height="147" fill="#1E1E1E"/>
+<g id="hi-fi">
+<path d="M-2822.96 -2145C-2822.96 -2146.1 -2822.07 -2147 -2820.96 -2147H6307.04C6308.14 -2147 6309.04 -2146.1 6309.04 -2145V8772C6309.04 8773.1 6308.14 8774 6307.04 8774H-2820.96C-2822.07 8774 -2822.96 8773.1 -2822.96 8772V-2145Z" fill="#444444"/>
+<path d="M-2820.96 -2147V-2146H6307.04V-2147V-2148H-2820.96V-2147ZM6309.04 -2145H6308.04V8772H6309.04H6310.04V-2145H6309.04ZM6307.04 8774V8773H-2820.96V8774V8775H6307.04V8774ZM-2822.96 8772H-2821.96V-2145H-2822.96H-2823.96V8772H-2822.96ZM-2820.96 8774V8773C-2821.52 8773 -2821.96 8772.55 -2821.96 8772H-2822.96H-2823.96C-2823.96 8773.66 -2822.62 8775 -2820.96 8775V8774ZM6309.04 8772H6308.04C6308.04 8772.55 6307.59 8773 6307.04 8773V8774V8775C6308.69 8775 6310.04 8773.66 6310.04 8772H6309.04ZM6307.04 -2147V-2146C6307.59 -2146 6308.04 -2145.55 6308.04 -2145H6309.04H6310.04C6310.04 -2146.66 6308.69 -2148 6307.04 -2148V-2147ZM-2820.96 -2147V-2148C-2822.62 -2148 -2823.96 -2146.66 -2823.96 -2145H-2822.96H-2821.96C-2821.96 -2145.55 -2821.52 -2146 -2820.96 -2146V-2147Z" fill="white" fill-opacity="0.1"/>
+<g id="Home">
+<rect width="1440" height="9564" transform="translate(-173.963 -1292)" fill="#F7F1E3"/>
+<g id="About and Sponsors stack">
+<g id="About Section">
+<g id="What is IrvineHacks Content" clip-path="url(#clip0_3_3)">
+<g id="Centered about artwork">
+<g id="Sunday">
+<g id="Vector 49" filter="url(#filter0_d_3_3)">
+<path d="M320.186 1.86312e-07L10.0366 19.0809L34.4026 36.188L12.9275 55.2689L37.7064 71.389L16.2314 90.47L41.0103 107.248L19.5352 126L331.337 107.248L306.558 90.141L327.62 71.389L302.428 54.9399L323.49 36.188L299.537 19.4099L320.186 1.86312e-07Z" fill="#068A49"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_3_3" x="-8.01086e-05" y="0" width="341.373" height="146.073" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="10.0367"/>
+<feGaussianBlur stdDeviation="5.01835"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3_3"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3_3" result="shape"/>
+</filter>
+<clipPath id="clip0_3_3">
+<rect width="1437" height="1441" fill="white" transform="translate(-171.963 -195)"/>
+</clipPath>
+</defs>
+</svg>

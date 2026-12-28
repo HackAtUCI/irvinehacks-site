@@ -99,7 +99,7 @@ export default function HiringPoster() {
 
 					{/* Footer */}
 					<div className="mt-4 flex items-end justify-between gap-3">
-						<span className="whitespace-nowrap rounded-[2px] bg-ih-yellow px-3 py-[5px] font-nunito text-[13px] font-bold leading-normal text-white sm:text-[15px]">
+						<span className="whitespace-nowrap rounded-[2px] bg-coral px-3 py-[5px] font-nunito text-[13px] font-bold leading-normal text-white sm:text-[15px]">
 							February 12 – 14th
 						</span>
 						<p className="m-0 text-right font-nunito text-[11px] font-normal leading-[15.6px] text-stripe-green sm:text-[12px]">

@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
+import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
+import styles from "@/lib/components/forms/shared/BaseForm.module.scss";
 import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 import type { DraftFieldValue } from "@/lib/components/forms/shared/DraftContext";
 
@@ -32,15 +35,31 @@ const ethnicityRows: Option[][] = [
 const educationRows: Option[][] = [
 	[
 		{ value: "first-year-undergrad", label: "First Year" },
-		{ value: "second-year-undergrad", label: "Second Year" },
-		{ value: "third-year-undergrad", label: "Third Year", className: "ml-[6px]" },
-		{ value: "fourth-year-undergrad", label: "Fourth Year", className: "ml-[8px]" },
-		{ value: "fifth-year-undergrad", label: "Fifth+ Year", className: "ml-[7px]" },
+		{
+			value: "second-year-undergrad",
+			label: "Second Year",
+			className: "sm:w-[174px]",
+		},
+		{
+			value: "third-year-undergrad",
+			label: "Third Year",
+			className: "sm:w-[154px]",
+		},
+		{
+			value: "fourth-year-undergrad",
+			label: "Fourth Year",
+			className: "sm:w-[165px]",
+		},
+		{
+			value: "fifth-year-undergrad",
+			label: "Fifth+ Year",
+			className: "sm:w-[165px]",
+		},
 	],
 	[
 		{ value: "high school", label: "High School: 18+ Years old" },
 		{ value: "graduate", label: "Graduate" },
-		{ value: "Masters", label: "Masters" },
+		{ value: "Masters", label: "Masters", className: "sm:w-[144px]" },
 		{ value: "other", label: "Other:" },
 	],
 ];
@@ -87,12 +106,12 @@ const majorOptions = [
 	"other",
 ];
 
-const textClass = "text-[22px] leading-[1.364]";
-const headingClass = `m-0 font-bold ${textClass}`;
-const choiceClass = `relative flex cursor-pointer items-center gap-[6px] font-light ${textClass}`;
-const rowClass = "flex flex-wrap items-center gap-x-[17px] gap-y-[18px]";
+const headingClass = styles.heading;
+const choiceClass = `relative flex cursor-pointer items-center gap-[5px] ${styles.choiceText}`;
+const rowClass =
+	"flex flex-wrap items-center gap-x-[17px] gap-y-[18px] max-sm:gap-y-3";
 const lineClass =
-	"font-nunito min-w-0 rounded-none border-0 border-b border-black bg-transparent p-0 text-[18px] font-light text-black focus:border-b-2 focus:outline-none";
+	"font-nunito min-w-0 rounded-none border-0 border-b border-[#000] bg-transparent p-0 text-[18px] font-normal text-[#000] focus:border-b-2 focus:outline-none";
 
 function readString(value: DraftFieldValue | undefined): string {
 	return typeof value === "string" ? value : "";
@@ -121,8 +140,8 @@ function Choice({
 					height: 25,
 					flexShrink: 0,
 					borderRadius: "50%",
-					border: "2px solid black",
-					backgroundColor: checked ? "black" : "white",
+					border: "2px solid #000",
+					backgroundColor: checked ? "#000" : "#fff",
 				}}
 			/>
 		</>
@@ -150,7 +169,7 @@ function TextLine({
 
 	return (
 		<input
-			className={`h-[30px] ${lineClass} ${className}`}
+			className={`h-[25px] max-sm:h-[34px] ${lineClass} ${className}`}
 			id={name}
 			// an unselected "Other" line is left out of the form submission
 			name={active ? name : undefined}
@@ -170,12 +189,10 @@ function RadioOptions({
 	name,
 	rows,
 	otherWidth,
-	otherClassName = "",
 }: {
 	name: string;
 	rows: Option[][];
 	otherWidth?: string;
-	otherClassName?: string;
 }) {
 	const draft = useDraftContext();
 	const [selected, setSelected] = useState(() =>
@@ -188,7 +205,7 @@ function RadioOptions({
 	};
 
 	return (
-		<div className="flex flex-col gap-[18px]">
+		<div className="flex flex-col gap-[18px] max-sm:gap-3">
 			{rows.map((row) => (
 				<div key={row[0].value} className={rowClass}>
 					{row.map((option) => {
@@ -196,7 +213,9 @@ function RadioOptions({
 						return (
 							<div
 								key={option.value}
-								className={`flex items-center gap-[6px] ${isOther ? otherClassName : ""} ${option.className ?? ""}`}
+								className={`flex items-center gap-[5px] ${
+									option.className ?? ""
+								}`}
 							>
 								<label className={choiceClass}>
 									<Choice
@@ -249,11 +268,11 @@ function SelectField({
 			<label className={headingClass} htmlFor={name}>
 				{label}
 			</label>
-			<div className="relative">
+			<div className="relative max-w-[360px]">
 				<select
-					className={`font-nunito h-[79px] w-full appearance-none rounded-[8px] border-0 bg-[#deeaf6] text-[20px] font-normal text-black ${
-						selection ? "pl-4 pr-12" : "pl-[60px] pr-[96px]"
-					}`}
+					className={`font-nunito w-full appearance-none border-0 ${
+						styles.selectBox
+					} ${selection ? "pl-4 pr-12" : "pl-[60px] pr-12 max-[1383px]:pl-4"}`}
 					id={name}
 					name={name}
 					value={selection}
@@ -272,15 +291,14 @@ function SelectField({
 						</option>
 					))}
 				</select>
-				<svg
-					aria-hidden="true"
-					viewBox="0 0 26 18"
-					className={`pointer-events-none absolute top-1/2 h-[18px] w-[26px] -translate-y-1/2 fill-none stroke-black stroke-[3] ${
-						selection ? "right-4" : "right-[58px]"
+				<Image
+					src={dropdownChevron}
+					alt=""
+					loading="eager"
+					className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
+						selection ? "right-4" : "right-[59px] max-[1383px]:right-4"
 					}`}
-				>
-					<path d="M2 2l11 13L24 2" />
-				</svg>
+				/>
 			</div>
 			{selection === "other" && (
 				<TextLine name={`_other_${name}`} label={`Other ${name}`} required />
@@ -304,32 +322,31 @@ export default function BasicInformation() {
 	};
 
 	return (
-		<section
-			className="font-nunito mx-auto flex w-full max-w-[935px] flex-col gap-[29px] text-black"
-		>
-			<h1 className="m-0 text-center text-[44px] font-semibold leading-[1.364]">
+		<section className="font-nunito mx-auto flex w-full max-w-[935px] flex-col gap-[29px] text-[#000]">
+			<h1 className="m-0 text-center text-[50px] font-bold leading-[1.364] max-sm:text-[32px]">
 				Hacker Application
 			</h1>
 
-			<div className="flex h-[41px] w-full items-center justify-center border-2 border-black bg-[#deeaf6] px-4">
-				<h2 className="m-0 text-center text-[26px] font-semibold leading-none">
-					Personal Information
-				</h2>
-			</div>
+			<h2 className={styles.sectionBar}>Personal Information</h2>
 
 			<div className="flex w-full flex-col gap-7">
-				<div className="grid grid-cols-[163px_minmax(0,1fr)] items-start">
-					<label className={`pl-2 ${headingClass}`} htmlFor="first_name">
+				<div className="grid grid-cols-[163px_minmax(0,1fr)] items-start max-sm:grid-cols-1">
+					<label
+						className={`pl-[7px] max-sm:pl-0 ${headingClass}`}
+						htmlFor="first_name"
+					>
 						FULL NAME:
 					</label>
-					<div className="grid grid-cols-[2fr_3fr]">
+					<div className="grid grid-cols-[2fr_3fr] max-sm:grid-cols-1 max-sm:gap-3">
 						{[
-							{ name: "first_name", label: "First", indent: "pl-[47px]" },
+							{ name: "first_name", label: "First", indent: "sm:pl-[46px]" },
 							{ name: "last_name", label: "Last", indent: "" },
 						].map(({ name, label, indent }) => (
 							<div key={name} className="flex min-w-0 flex-col">
 								<TextLine name={name} label={`${label} name`} required />
-								<span className={`text-[18px] leading-[1.364] ${indent}`}>
+								<span
+									className={`text-[20px] leading-[1.364] max-sm:text-[16px] ${indent}`}
+								>
 									{label}
 								</span>
 							</div>
@@ -337,7 +354,7 @@ export default function BasicInformation() {
 					</div>
 				</div>
 
-				<div className="grid grid-cols-[249px_minmax(0,1fr)] items-start">
+				<div className="grid grid-cols-[249px_minmax(0,1fr)] items-start max-sm:grid-cols-1">
 					<label className={headingClass} htmlFor="preferred_email">
 						PREFERRED EMAIL:
 					</label>
@@ -345,7 +362,9 @@ export default function BasicInformation() {
 				</div>
 
 				<div className={rowClass}>
-					<h3 className={`-mr-[5px] ${headingClass}`}>PRONOUNS:</h3>
+					<h3 className={`-mr-[5px] max-sm:w-full ${headingClass}`}>
+						PRONOUNS:
+					</h3>
 					{pronounOptions.map((option) => (
 						<div key={option.value} className="flex items-center gap-[6px]">
 							<label className={choiceClass}>
@@ -364,7 +383,7 @@ export default function BasicInformation() {
 								<TextLine
 									name="_other_pronouns"
 									label="Other pronouns"
-									className="w-[70px]"
+									className="w-[70px] sm:-translate-y-1"
 									active={selectedPronouns.includes("other")}
 									required={selectedPronouns.includes("other")}
 									onType={() => updatePronoun("other", true)}
@@ -379,15 +398,15 @@ export default function BasicInformation() {
 					<RadioOptions
 						name="ethnicity"
 						rows={ethnicityRows}
-						otherWidth="w-[80px]"
+						otherWidth="ml-[5px] w-[79px] sm:-translate-y-1"
 					/>
 				</div>
 
 				<div className="flex flex-col gap-[18px]">
-					<p className="m-0 text-[22px] font-bold uppercase leading-[34px]">
+					<p className="m-0 text-[24px] font-bold uppercase leading-[1.8] tracking-[0.02em] max-sm:text-[17px] max-sm:leading-normal">
 						You must be 18 years or older to participate in IRVINE hacks.
-						<br />
-						Will you meet this requirement by February 12 2027?
+						<br className="max-sm:hidden" /> Will you meet this requirement by
+						February 12 2027?
 					</p>
 					<RadioOptions name="is_18_older" rows={yesNoRows} />
 				</div>
@@ -397,12 +416,11 @@ export default function BasicInformation() {
 					<RadioOptions
 						name="education_level"
 						rows={educationRows}
-						otherWidth="w-[96px]"
-						otherClassName="ml-6"
+						otherWidth="ml-[5px] w-[96px] sm:-translate-y-1"
 					/>
 				</div>
 
-				<div className="grid grid-cols-[360px_360px] items-start gap-x-[155px] gap-y-5 max-[900px]:grid-cols-1">
+				<div className="grid grid-cols-[minmax(0,360px)_minmax(0,360px)] items-start gap-x-[155px] max-[1383px]:gap-x-10 gap-y-5 max-[900px]:grid-cols-1">
 					<SelectField
 						name="school"
 						label="SCHOOL NAME:"
@@ -416,7 +434,7 @@ export default function BasicInformation() {
 					/>
 				</div>
 
-				<div className="mt-[34px] flex flex-col gap-[18px]">
+				<div className="mt-[29px] max-sm:mt-2 flex flex-col gap-[18px]">
 					<h3 className={headingClass}>IS THIS YOUR FIRST HACKATHON?</h3>
 					<RadioOptions name="is_first_hackathon" rows={firstHackathonRows} />
 				</div>

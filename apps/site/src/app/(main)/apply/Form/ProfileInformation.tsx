@@ -1,7 +1,11 @@
+"use client";
+
+import styles from "@/lib/components/forms/shared/BaseForm.module.scss";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import CharacterCustomizer from "@/lib/components/forms/shared/CharacterCustomizer";
 import Textfield from "@/lib/components/forms/Textfield";
 import TextInput from "@/lib/components/forms/TextInput";
+import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 
 const areasInterestedOptions = [
 	{ value: "software", text: "Software" },
@@ -9,66 +13,71 @@ const areasInterestedOptions = [
 	{ value: "hardware", text: "Hardware/Embedded" },
 	{ value: "infrastructure", text: "Infrastructure" },
 	{ value: "industry", text: "Industry – Finance, Health, Education" },
+	{ value: "other", text: "Other:" },
 ];
 
-export default function ProfileInformation() {
+export default function ProfileInformation({
+	resume,
+}: {
+	resume?: React.ReactNode;
+}) {
+	const draft = useDraftContext();
+
 	return (
-		<div className="flex flex-col gap-10 w-11/12">
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-				Profile Information
-			</p>
-			<div className="flex gap-5 w-full max-[1000px]:flex-col max-[1000px]:items-center">
+		<section className={`font-nunito ${styles.card}`}>
+			<div
+				className={`${styles.figmaInputs} mx-auto flex w-full max-w-[935px] flex-col`}
+			>
+				<h2 className={styles.sectionBar}>Personal Information Continued</h2>
+
 				<TextInput
 					name="portfolio"
-					labelText="Github/Portfolio link"
-					containerClass="flex flex-col w-6/12 max-[1000px]:w-full"
+					labelText="GITHUB / PORTFOLIO / LINKEDIN LINK (OPTIONAL):"
+					containerClass={`mb-[60px] mt-[81px] max-sm:mb-9 max-sm:mt-8 ${styles.linkField}`}
 					isRequired={false}
 					type="url"
-					placeholder="https://"
+					placeholder=""
 				/>
-				<TextInput
-					name="linkedin"
-					labelText="LinkedIn"
-					containerClass="flex flex-col w-6/12 max-[1000px]:w-full"
-					isRequired={false}
-					type="url"
-					placeholder="https://"
-				/>
+
+				{resume}
+
+				<div
+					role="group"
+					aria-labelledby="areas_interested_heading"
+					className="mt-[98px] max-sm:mt-10"
+				>
+					<h3
+						id="areas_interested_heading"
+						className={`${styles.heading} min-[1384px]:whitespace-nowrap`}
+					>
+						Which of the following areas of tech interests you the most for{" "}
+						<br className="hidden min-[1384px]:inline" />
+						building a project in this upcoming hackathon?{" "}
+						<span className="text-coral">*</span>
+					</h3>
+					<p className="mb-[40px] mt-[27px] text-[25px] font-normal leading-[1.364] max-sm:mb-5 max-sm:mt-3 max-sm:text-[17px]">
+						Note: If you have any questions about IrvineHacks, please email
+						hack@uci.edu.
+					</p>
+					<MultipleSelect
+						name="areas_interested"
+						labelText=""
+						containerClass={`${styles.optionList} ${styles.spacedOptionList}`}
+						inputType="checkbox"
+						values={areasInterestedOptions}
+						isRequired={true}
+					/>
+				</div>
+
+				{/* TODO: go to the free response page once it exists. Until then this submits the form */}
+				<button
+					type="submit"
+					className={`mt-[140px] max-sm:mt-12 ${styles.continueBar}`}
+					disabled={draft?.submitting}
+				>
+					Continue to Free Response ➔
+				</button>
 			</div>
-			<MultipleSelect
-				name="areas_interested"
-				labelText="Which of the following areas of tech interest you the most for building a project in this upcoming hackathon?"
-				containerClass="w-full"
-				inputType="checkbox"
-				values={areasInterestedOptions}
-				isRequired={true}
-			/>
-
-			<Textfield
-				name="frq_change"
-				labelText="Describe a past or current project that you are proud of. [100 words]"
-				containerClass="flex flex-col w-full"
-				isRequired={true}
-				maxWordCount={100}
-			/>
-
-			<Textfield
-				name="frq_ambition"
-				labelText="What is something you feel like going above and beyond for? Why? [100 words]"
-				containerClass="flex flex-col w-full"
-				isRequired={true}
-				maxWordCount={100}
-			/>
-
-			<Textfield
-				name="frq_character"
-				labelText="Build your cyberpunk character! Choose your augmentations, accessories, and companion, then explain how each choice reflects your character's identity, role, or backstory. [75 words]"
-				containerClass="flex flex-col w-full"
-				isRequired={true}
-				maxWordCount={75}
-			/>
-
-			<CharacterCustomizer />
-		</div>
+		</section>
 	);
 }

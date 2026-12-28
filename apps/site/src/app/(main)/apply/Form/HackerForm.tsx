@@ -1,4 +1,5 @@
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
+import styles from "@/lib/components/forms/shared/BaseForm.module.scss";
 import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
 
 import ProfileInformation from "./ProfileInformation";
@@ -21,11 +22,13 @@ export default function HackerForm() {
 				</p>
 			</div>
 			<AgeInformation /> */}
-			<BasicInformation />
+			<div className={styles.card}>
+				<BasicInformation />
+			</div>
 			<ExtraQuestions />
-			<ProfileInformation />
-
-			<ResumeInformation isRequired />
+			<ProfileInformation
+				resume={<ResumeInformation isRequired variant="card" />}
+			/>
 		</BaseForm>
 	);
 }

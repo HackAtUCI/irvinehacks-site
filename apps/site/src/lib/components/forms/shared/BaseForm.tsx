@@ -157,7 +157,11 @@ export default function BaseForm({
 	};
 
 	const sessionExpiredMessage = (
-		<p className="text-red-500 w-11/12">
+		<p
+			className={`text-red-500 ${
+				isHackerApplication ? "m-0 w-full bg-white p-6" : "w-11/12"
+			}`}
+		>
 			Your session has expired. Please{" "}
 			<a href="/login" target="_blank" className="text-blue-600 underline">
 				log in from a new tab
@@ -168,9 +172,7 @@ export default function BaseForm({
 
 	return (
 		<div
-			className={
-				isHackerApplication ? styles.hackerFormPage : "min-h-[100dvh]"
-			}
+			className={isHackerApplication ? styles.hackerFormPage : "min-h-[100dvh]"}
 		>
 			<div
 				className={`fixed inset-0 -z-10 pointer-events-none ${
@@ -200,7 +202,7 @@ export default function BaseForm({
 					onSubmit={handleSubmit}
 					className={
 						isHackerApplication
-							? `flex w-full flex-col items-center gap-14 ${styles.hackerForm}`
+							? `flex w-full flex-col items-center ${styles.hackerForm}`
 							: "bg-black border-[4px] border-white text-[var(--color-white)] w-[92vw] max-w-[820px] flex flex-col items-center py-12 gap-14"
 					}
 				>
@@ -211,18 +213,23 @@ export default function BaseForm({
 						readOnly
 						hidden
 					/>
-					<DraftContext.Provider value={{ initialValues: fields, setValue }}>
+					<DraftContext.Provider
+						value={{ initialValues: fields, setValue, submitting }}
+					>
 						{draftLoaded ? (
 							children
 						) : (
 							<p className="text-[var(--color-white)]">Loading your draft...</p>
 						)}
-						<Button
-							text="Submit"
-							className="text-2xl !px-11 !py-2"
-							isLightVersion={true}
-							disabled={submitting || !draftLoaded}
-						/>
+						{/* the hacker form has its own button inside its last card */}
+						{!isHackerApplication && (
+							<Button
+								text="Submit"
+								className="text-2xl !px-11 !py-2"
+								isLightVersion={true}
+								disabled={submitting || !draftLoaded}
+							/>
+						)}
 					</DraftContext.Provider>
 					{sessionExpired && sessionExpiredMessage}
 				</form>

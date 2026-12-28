@@ -17,11 +17,12 @@ export default function ContinueButton({
 	className,
 }: ContinueButtonProps) {
 	const draft = useDraftContext();
-	const { isLast, goNext } = useApplicationScreen();
+	const { isCurrent, isLast, goNext } = useApplicationScreen();
 
 	return (
 		<button
-			type={isLast ? "submit" : "button"}
+			// a hidden submit button would let Enter submit from an earlier screen
+			type={isLast && isCurrent ? "submit" : "button"}
 			className={clsx(styles.continueBar, className)}
 			disabled={draft?.submitting}
 			onClick={isLast ? undefined : goNext}

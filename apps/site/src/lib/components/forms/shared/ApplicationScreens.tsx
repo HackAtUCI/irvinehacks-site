@@ -11,11 +11,13 @@ import {
 import clsx from "clsx";
 
 interface ScreenContextValue {
+	isCurrent: boolean;
 	isLast: boolean;
 	goNext: () => void;
 }
 
 const ScreenContext = createContext<ScreenContextValue>({
+	isCurrent: true,
 	isLast: true,
 	goNext: () => {},
 });
@@ -64,7 +66,11 @@ export default function ApplicationScreens({
 			{screens.map((screen, i) => (
 				<ScreenContext.Provider
 					key={i}
-					value={{ isLast: i === screens.length - 1, goNext }}
+					value={{
+						isCurrent: i === current,
+						isLast: i === screens.length - 1,
+						goNext,
+					}}
 				>
 					<div
 						ref={i === current ? currentRef : undefined}

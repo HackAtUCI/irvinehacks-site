@@ -1,0 +1,29 @@
+.hackerFormPage {
+	width: 100%;
+}
+
+.hackerBackground {
+	display: none;
+}
+
+.hackerFormWrap {
+	width: 100%;
+	padding: 0;
+}
+
+.hackerForm {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 73.5px 144px;
+	border: 0;
+	background: #fff;
+	color: #000;
+}
+
+@media (max-width: 768px) {
+	.hackerForm {
+		padding: 48px 24px;
+	}
+}

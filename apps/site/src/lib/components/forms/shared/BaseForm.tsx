@@ -18,6 +18,7 @@ import useDraftAutosave from "@/lib/utils/useDraftAutosave";
 import cityBackground from "@/assets/backgrounds/alt_illus_moonless.png";
 
 import { DraftContext, DraftFieldValue } from "./DraftContext";
+import styles from "./BaseForm.module.scss";
 
 interface DraftResponse {
 	draft_application_data: {
@@ -49,6 +50,7 @@ export default function BaseForm({
 	applyPath,
 	children,
 }: PropsWithChildren<BaseFormProps>) {
+	const isHackerApplication = applicationType === "Hacker";
 	const [submitting, setSubmitting] = useState(false);
 	const [sessionExpired, setSessionExpired] = useState(false);
 	const [fields, setFields] = useState<Record<string, DraftFieldValue>>({});
@@ -164,8 +166,16 @@ export default function BaseForm({
 	);
 
 	return (
-		<div className="min-h-[100dvh]">
-			<div className="fixed inset-0 -z-10 pointer-events-none">
+		<div
+			className={
+				isHackerApplication ? styles.hackerFormPage : "min-h-[100dvh]"
+			}
+		>
+			<div
+				className={`fixed inset-0 -z-10 pointer-events-none ${
+					isHackerApplication ? styles.hackerBackground : ""
+				}`}
+			>
 				<Image
 					src={cityBackground}
 					alt="Background image"
@@ -177,13 +187,21 @@ export default function BaseForm({
 				/>
 			</div>
 
-			<div className="relative z-10 flex justify-center py-12">
+			<div
+				className={`relative z-10 flex justify-center ${
+					isHackerApplication ? styles.hackerFormWrap : "py-12"
+				}`}
+			>
 				<form
 					method="post"
 					action={applyPath}
 					encType="multipart/form-data"
 					onSubmit={handleSubmit}
-					className="bg-black border-[4px] border-white text-[var(--color-white)] w-[92vw] max-w-[820px] flex flex-col items-center py-12 gap-14"
+					className={
+						isHackerApplication
+							? `flex w-full flex-col items-center gap-14 ${styles.hackerForm}`
+							: "bg-black border-[4px] border-white text-[var(--color-white)] w-[92vw] max-w-[820px] flex flex-col items-center py-12 gap-14"
+					}
 				>
 					<input
 						type="text"

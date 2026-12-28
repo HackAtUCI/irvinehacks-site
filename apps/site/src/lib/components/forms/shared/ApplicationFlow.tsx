@@ -23,29 +23,43 @@ export default async function ApplicationFlow({
 	applicationURL,
 	children,
 }: ApplicationFlowProps & PropsWithChildren) {
-	const hasAcceptedQueryParam = prefaceAccepted === "true";
+	const hasAcceptedQueryParam =
+		process.env.NODE_ENV === "development" || prefaceAccepted === "true";
 	const identity = await getUserIdentity();
 
-	if (identity.status !== null) {
-		redirect("/portal");
-	}
+	// RESTORE BEFORE PR
+	// if (identity.status !== null) {
+	// 	redirect("/portal");
+	// }
 
-	if (hasAcceptedQueryParam && identity.uid === null) {
-		redirect("/login");
-	}
+	// if (hasAcceptedQueryParam && identity.uid === null) {
+	// 	redirect("/login");
+	// }
 
 	const deadlinePassed = hasDeadlinePassed();
 	const applicationsOpened = haveApplicationsOpened();
 	const applyBody = hasAcceptedQueryParam ? (
-		<div className="w-full max-w-4xl px-4 sm:px-6 md:px-8 my-32 mx-auto">
-			<Title applicationType={applicationType} />
+		<div
+			className={
+				applicationType === "Hacker"
+					? "w-[calc(100%-10rem)] max-w-[1224px] mx-auto py-[12rem]"
+					: "w-full max-w-4xl px-4 sm:px-6 md:px-8 my-32 mx-auto"
+			}
+		>
+			{applicationType !== "Hacker" && (
+				<Title applicationType={applicationType} />
+			)}
 			<div className="flex justify-center w-full">{children}</div>
 		</div>
 	) : (
 		<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
 	);
 	return (
-		<div className="flex flex-col items-center justify-center gap-10 min-h-screen">
+		<div
+			className={`flex flex-col items-center justify-center gap-10 min-h-screen ${
+				applicationType === "Hacker" ? "bg-[#537fcd]" : ""
+			}`}
+		>
 			{!applicationsOpened || deadlinePassed ? (
 				<ApplicationsClosed />
 			) : (

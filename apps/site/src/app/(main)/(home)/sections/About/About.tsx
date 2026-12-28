@@ -8,10 +8,9 @@ import TapedPaper from "@/lib/components/TapedPaper/TapedPaper";
 
 import HiringPoster from "./HiringPoster";
 
-import applyNowRibbon from "@/assets/about/apply-now-ribbon.svg";
+import applyNowTicket from "@/assets/about/apply-now-ticket.svg";
 import mascotCashier from "@/assets/about/mascot-cashier.png";
-import cashierFlare1 from "@/assets/about/cashier-flare-1.svg";
-import cashierFlare2 from "@/assets/about/cashier-flare-2.svg";
+import cashierFlares from "@/assets/about/cashier-flares.svg";
 import greenOnionHackers from "@/assets/about/green-onion-hackers.svg";
 import greenOnionProjects from "@/assets/about/green-onion-projects.svg";
 import broccoliPrizes from "@/assets/about/broccoli-prizes.svg";
@@ -110,19 +109,14 @@ export default function About() {
 					<div className="flex w-full max-w-[425px] shrink-0 flex-col items-center gap-6 sm:gap-[27px]">
 						<Link
 							href="/applications"
-							className="group relative inline-flex h-[98px] w-[250px] items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:h-[126px] sm:w-[321px]"
+							aria-label="Apply Now!"
+							className="group relative inline-flex w-[260px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:w-[342px]"
 						>
 							<Image
-								src={applyNowRibbon}
-								alt=""
-								aria-hidden="true"
-								className="pointer-events-none h-full w-full select-none object-contain"
+								src={applyNowTicket}
+								alt="Apply Now!"
+								className="pointer-events-none h-auto w-full select-none object-contain"
 							/>
-							<span className="pointer-events-none absolute flex h-[64%] w-[72%] -rotate-[3.43deg] skew-x-[1.97deg] items-center justify-center rounded-[18px] bg-white sm:rounded-[23px]">
-								<span className="font-geo text-[32px] leading-none text-black sm:text-[42px]">
-									Apply Now!
-								</span>
-							</span>
 						</Link>
 
 						<div className="flex w-full justify-center">
@@ -178,23 +172,24 @@ export default function About() {
 				{/* Bottom Row: Cashier mascot (left) | Interested in Judging? card (right) */}
 				<div className="flex flex-col-reverse items-center gap-12 xl:flex-row xl:items-center xl:justify-between xl:gap-[116px]">
 					<div className="relative flex w-full max-w-[320px] shrink-0 justify-center sm:max-w-[360px] xl:max-w-[425px]">
-						<div className="relative w-[220px] sm:w-[283px]">
-							<Image
-								src={cashierFlare2}
-								alt=""
-								aria-hidden="true"
-								className="pointer-events-none absolute -right-1 -top-5 h-auto w-[36px] select-none sm:-right-2 sm:-top-6 sm:w-[42px]"
-							/>
-							<Image
-								src={cashierFlare1}
-								alt=""
-								aria-hidden="true"
-								className="pointer-events-none absolute -right-8 top-2 h-auto w-[42px] select-none sm:-right-10 sm:top-4 sm:w-[49px]"
-							/>
+						<div className="relative aspect-[306/375] w-[240px] sm:w-[306px]">
 							<Image
 								src={mascotCashier}
 								alt="IrvineHacks anteater mascot at the 2027 cash register"
-								className="h-auto w-full rotate-[3.66deg] select-none object-contain"
+								style={{
+									left: "6.8451%",
+									top: "7.9276%",
+									width: "92.4837%",
+									height: "87.3824%",
+								}}
+								className="absolute origin-top-left rotate-[3.665deg] select-none object-fill"
+							/>
+							<Image
+								src={cashierFlares}
+								alt=""
+								aria-hidden="true"
+								fill
+								className="pointer-events-none select-none object-fill"
 							/>
 						</div>
 					</div>

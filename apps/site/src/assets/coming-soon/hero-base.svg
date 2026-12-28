@@ -379,29 +379,8 @@
 <path d="M491.879 604.846H278.572V615.289H491.879V604.846Z" fill="white"/>
 <path d="M491.879 627.279H278.572V637.722H491.879V627.279Z" fill="white"/>
 </g>
-<g id="Center sliding doors">
-<g id="Sliding door Left">
-<path id="Door frame" d="M509.477 577.966H742.703V976.731H509.477V577.966Z" fill="#5C8064"/>
-<path id="Glass gradient" d="M526.688 957.227V582.891H725.491V957.227H526.688Z" fill="url(#paint7_linear_3_3)" fill-opacity="0.5"/>
-<path id="Glass tint" d="M526.688 957.227V582.891H725.491V957.227H526.688Z" fill="#EEE5A6" fill-opacity="0.74"/>
-<g id="Glass reflections">
-<path d="M725.298 582.994H526.882V593.437H725.298V582.994Z" fill="white"/>
-<path d="M725.298 605.04H526.882V615.483H725.298V605.04Z" fill="white"/>
-<path d="M725.298 627.473H526.882V637.916H725.298V627.473Z" fill="white"/>
-</g>
-<path id="Left door handle" d="M689.328 797.074V716.431H702.865V797.074H689.328Z" fill="#5C8064"/>
-</g>
-<g id="Sliding door Right">
-<path id="Door frame_2" d="M742.703 577.966H975.928V976.731H742.703V577.966Z" fill="#5C8064"/>
-<path id="Glass gradient_2" d="M759.914 952.302V577.966H958.717V952.302H759.914Z" fill="url(#paint8_linear_3_3)" fill-opacity="0.5"/>
-<path id="Glass tint_2" d="M759.914 952.302V577.966H958.717V952.302H759.914Z" fill="#EEE5A6" fill-opacity="0.74"/>
-<g id="Glass reflections_2">
-<path d="M958.524 577.966H760.108V588.408H958.524V577.966Z" fill="white"/>
-<path d="M958.524 600.012H760.108V610.455H958.524V600.012Z" fill="white"/>
-<path d="M958.524 622.445H760.108V632.888H958.524V622.445Z" fill="white"/>
-</g>
-<path id="Right door handle" d="M782.541 797.074V716.431H796.078V797.074H782.541Z" fill="#5C8064"/>
-</g>
+<g id="Doorway interior">
+<rect x="509.477" y="577.966" width="466.451" height="398.765" fill="#FFF9E7"/>
 </g>
 <g id="Saturday">
 <g id="Vector 47" filter="url(#filter11_d_3_3)">

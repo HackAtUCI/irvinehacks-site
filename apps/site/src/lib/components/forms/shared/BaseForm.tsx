@@ -38,6 +38,7 @@ const FIELDS_WITH_OTHER = [
 	"design_experienced_tools",
 	"dietary_restrictions",
 	"ih_reference",
+	"areas_interested",
 ];
 
 interface BaseFormProps {

@@ -31,15 +31,15 @@ export default function ComingSoonHero() {
 		offset: ["start start", "end start"],
 	});
 
-	const stageScale = useTransform(scrollYProgress, [0, 0.78], [1, 2.85]);
-	const leftDoorX = useTransform(scrollYProgress, [0.08, 0.68], ["0%", "-98%"]);
-	const rightDoorX = useTransform(scrollYProgress, [0.08, 0.68], ["0%", "98%"]);
-	const heroOpacity = useTransform(scrollYProgress, [0.58, 0.94], [1, 0]);
+	const stageScale = useTransform(scrollYProgress, [0, 0.72], [1, 2.75]);
+	const leftDoorX = useTransform(scrollYProgress, [0.04, 0.56], ["0%", "-98%"]);
+	const rightDoorX = useTransform(scrollYProgress, [0.04, 0.56], ["0%", "98%"]);
+	const heroOpacity = useTransform(scrollYProgress, [0.48, 0.76], [1, 0]);
 
 	if (prefersReducedMotion) {
 		return (
-			<section className="relative h-screen w-full overflow-hidden bg-cream">
-				<div className="absolute left-1/2 top-1/2 aspect-[4/3] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2">
+			<section className="relative flex h-screen w-full items-start justify-center overflow-hidden bg-cream">
+				<div className="relative h-[max(100vh,75vw)] w-[max(100%,133.3333vh)] shrink-0">
 					<Image
 						src={heroBase}
 						alt="IrvineHacks 2027 storefront"
@@ -75,19 +75,19 @@ export default function ComingSoonHero() {
 		<section
 			ref={containerRef}
 			aria-label="IrvineHacks 2027 storefront"
-			className="relative h-[220vh] w-full bg-cream"
+			className="pointer-events-none relative z-10 h-[185vh] w-full"
 		>
-			<div className="sticky top-0 h-screen w-full overflow-hidden bg-cream">
+			<div className="sticky top-0 h-screen w-full overflow-hidden">
 				<motion.div
 					style={{ opacity: heroOpacity }}
-					className="relative h-full w-full will-change-[opacity]"
+					className="flex h-full w-full items-start justify-center bg-cream will-change-[opacity]"
 				>
 					<motion.div
 						style={{
 							scale: stageScale,
 							transformOrigin: "51.5766% 71.9767%",
 						}}
-						className="absolute left-1/2 top-1/2 aspect-[4/3] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 will-change-transform"
+						className="relative h-[max(100vh,75vw)] w-[max(100%,133.3333vh)] shrink-0 will-change-transform"
 					>
 						<Image
 							src={heroBase}

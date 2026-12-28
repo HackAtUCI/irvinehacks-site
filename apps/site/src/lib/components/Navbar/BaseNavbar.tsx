@@ -158,7 +158,7 @@ export default function BaseNavbar({
 	);
 
 	const barcodeMark = (
-		<div className="relative flex h-[48px] w-[54px] shrink-0 items-end sm:h-[56px] sm:w-[62px]">
+		<div className="relative mb-[2px] flex h-[46px] w-[54px] shrink-0 items-end sm:h-[50px] sm:w-[62px]">
 			<Image
 				src={barcodeNav}
 				alt="IrvineHacks 2027 barcode"
@@ -167,7 +167,7 @@ export default function BaseNavbar({
 			<StickerText
 				text="2027!"
 				strokeWidth={6}
-				className="absolute right-0 top-[5px] rotate-[10.1deg] font-inter text-[12px] font-semibold leading-none drop-shadow-[0px_2px_2px_rgba(0,0,0,0.25)] sm:top-[6px] sm:text-[14px]"
+				className="absolute right-0 top-[2px] rotate-[10.1deg] font-inter text-[12px] font-semibold leading-none drop-shadow-[0px_2px_2px_rgba(0,0,0,0.25)] sm:top-[2px] sm:text-[14px]"
 			/>
 		</div>
 	);
@@ -190,7 +190,7 @@ export default function BaseNavbar({
 			{/* Desktop pill navbar (1:1 Figma layout) */}
 			<nav
 				aria-label="Primary navigation"
-				className="pointer-events-auto hidden h-[88px] items-center rounded-[12px] border-[5px] border-white bg-coral px-[12px] py-[8px] drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] xl:flex"
+				className="pointer-events-auto hidden h-[88px] items-center rounded-[12px] border-[5px] border-white bg-coral px-[12px] drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] xl:flex"
 			>
 				<div className="flex items-center gap-[16px]">
 					<div className="flex items-center gap-[22px]">{tickets}</div>

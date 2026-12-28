@@ -5,7 +5,7 @@ import TapedPaper from "@/lib/components/TapedPaper/TapedPaper";
 
 import judgesHeading from "@/assets/judges/judges-heading.svg";
 import mascotJudges from "@/assets/judges/mascot-judges.png";
-import judgeApplyRibbon from "@/assets/judges/judge-apply-ribbon.svg";
+import judgeApplyTicket from "@/assets/judges/judge-apply-ticket.svg";
 
 const JUDGE_APPLICATION_URL =
 	"https://docs.google.com/forms/d/e/1FAIpQLScsNEjUMP93yu63CMvUaJdsgljo6YjkQiu_IN_x9kZJcSmdzQ/viewform";
@@ -69,26 +69,19 @@ export default function JudgesPage() {
 									</p>
 								</div>
 
-								{/* Centered & parallel green serrated ribbon CTA (fixes Figma misalignment) */}
+								{/* Whole SVG aligned green serrated ribbon CTA (fixes Figma misalignment) */}
 								<a
 									href={JUDGE_APPLICATION_URL}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="group relative mt-8 inline-flex h-[102px] w-[300px] items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:mt-10 sm:h-[132px] sm:w-[405px]"
+									aria-label="Apply to be a Judge!"
+									className="group relative mt-8 inline-flex w-[300px] items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:mt-10 sm:w-[412px]"
 								>
 									<Image
-										src={judgeApplyRibbon}
-										alt=""
-										aria-hidden="true"
-										className="pointer-events-none h-full w-full select-none object-contain"
+										src={judgeApplyTicket}
+										alt="Apply to be a Judge!"
+										className="pointer-events-none h-auto w-full select-none object-contain"
 									/>
-									<span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-										<span className="flex h-[62%] w-[78%] -rotate-[2.1deg] items-center justify-center rounded-[16px] bg-white px-4 sm:rounded-[20px]">
-											<span className="whitespace-nowrap font-geo text-[24px] leading-none text-black sm:text-[36.48px]">
-												Apply to be a Judge!
-											</span>
-										</span>
-									</span>
 								</a>
 							</div>
 						</TapedPaper>

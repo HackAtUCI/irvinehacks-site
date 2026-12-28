@@ -1,4 +1,5 @@
 import RequiredAsterisk from "./RequiredAsterisk";
+import styles from "./inputs.module.scss";
 
 interface ControlledMultipleSelectProps {
 	name: string;
@@ -6,7 +7,7 @@ interface ControlledMultipleSelectProps {
 	values: Array<{ value: string; text: string }>;
 	controlledObject: Record<string, boolean>;
 	setControlledObject: (controlledObject: Record<string, boolean>) => void;
-	containerClass: string;
+	containerClass?: string;
 	inputType: "radio" | "checkbox";
 	horizontal?: boolean;
 	isRequired?: boolean;
@@ -25,19 +26,20 @@ export default function ControlledMultipleSelect({
 }: ControlledMultipleSelectProps) {
 	return (
 		<div className={containerClass}>
-			<p className="m-0 text-lg mb-4">
+			<p className={`m-0 mb-[18px] ${styles.label}`}>
 				{labelText} {isRequired && <RequiredAsterisk />}
 			</p>
 			<div
-				className={`w-10/12 flex ${
-					horizontal ? "flex-wrap gap-10" : "flex-col gap-2"
+				className={`flex ${
+					horizontal ? "flex-wrap gap-[17px]" : "flex-col gap-[10px]"
 				}`}
 			>
 				{values.map((item, i) => (
-					<div key={i} className="flex gap-2 items-center">
+					<div key={i} className="flex gap-[5px] items-center">
 						<input
 							id={`${name}-${i}`}
 							type={inputType}
+							className={styles.choice}
 							key={`option-${i}`}
 							name={name}
 							value={item.value}
@@ -49,7 +51,10 @@ export default function ControlledMultipleSelect({
 								})
 							}
 						/>
-						<label className="text-lg" htmlFor={`${name}-${i}`}>
+						<label
+							className={`cursor-pointer ${styles.choiceText}`}
+							htmlFor={`${name}-${i}`}
+						>
 							{item.text}
 						</label>
 					</div>

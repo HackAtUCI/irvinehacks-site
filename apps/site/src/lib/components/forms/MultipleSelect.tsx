@@ -1,233 +1,212 @@
 "use client";
 
-import { useState, useEffect, useRef, forwardRef } from "react";
+import { ReactNode, useState, useEffect, useId, useRef } from "react";
 import clsx from "clsx";
 
 import RequiredAsterisk from "./RequiredAsterisk";
+import RequiredBlocker from "./RequiredBlocker";
+import styles from "./inputs.module.scss";
 import { useMultipleSelectSet } from "./MultipleSelectSet/MultipleSelectSetContext";
 import { useDraftContext, DraftFieldValue } from "./shared/DraftContext";
 
+interface SelectOption {
+	value: string;
+	text: string;
+	/** Horizontal lists only: which row the option is on */
+	row?: number;
+	className?: string;
+}
+
 interface MultipleSelectProps {
 	name: string;
-	labelText: string;
-	values: Array<{ value: string; text: string }>;
-	containerClass: string;
+	/** Leave empty when the caller renders its own heading */
+	labelText: ReactNode;
+	labelClass?: string;
+	/** Puts the label at the start of the first row of a horizontal list */
+	inlineLabel?: boolean;
+	values: SelectOption[];
+	containerClass?: string;
 	inputType: "radio" | "checkbox";
+	/** Draws checkboxes as circles */
+	round?: boolean;
 	horizontal?: boolean;
+	/** Vertical lists only: more space, with the "Other" line underneath */
+	spaced?: boolean;
+	/** Size and spacing of the "Other" line in a horizontal list */
+	otherClass?: string;
 	isRequired?: boolean;
+	showAsterisk?: boolean;
 	hidden?: boolean;
 }
 
-interface OtherInputProps {
-	isChecked: boolean;
-	name: string;
-	defaultValue: string;
-	onChange: (value: string) => void;
+function initialCheckedValues(
+	inputType: "radio" | "checkbox",
+	initial: DraftFieldValue | undefined,
+): string[] {
+	if (inputType === "radio") {
+		return typeof initial === "string" && initial ? [initial] : [];
+	}
+	return Array.isArray(initial)
+		? initial.filter((value): value is string => typeof value === "string")
+		: [];
 }
 
-const OtherInput = forwardRef<HTMLInputElement, OtherInputProps>(
-	({ isChecked, name, defaultValue, onChange }, ref) => (
-		<input
-			ref={ref}
-			type="text"
-			name={name}
-			className={
-				isChecked
-					? "text-[var(--color-black)] border-b-2 p-1 h-6 border-black w-6/12"
-					: "text-[var(--color-white)]border-b-2 p-1 h-6 border-black w-6/12 bg-transparent"
-			}
-			required={isChecked}
-			disabled={!isChecked}
-			defaultValue={defaultValue}
-			onChange={(e) => onChange(e.target.value)}
-		/>
-	),
-);
-OtherInput.displayName = "OtherInput";
-
-// A miniscule input that will appear if none of the checkboxes/radios
-// are checked. Used to enforce isRequired
-const RequiredBlocker = () => (
-	<input className="w-[1px] h-[1px] bg-black" required />
-);
-
-function initialCheckedValues(
-	name: string,
-	inputType: "radio" | "checkbox",
-	initialValues: Record<string, DraftFieldValue> | undefined,
-): Set<string> {
-	const initial = initialValues?.[name];
-	if (inputType === "radio") {
-		if (typeof initial === "string" && initial) {
-			return new Set([initial]);
-		}
-		return new Set();
-	}
-	if (Array.isArray(initial)) {
-		return new Set(
-			initial.filter((value): value is string => typeof value === "string"),
-		);
-	}
-	return new Set();
+function groupByRow(values: SelectOption[]) {
+	const rows: SelectOption[][] = [];
+	for (const option of values) (rows[option.row ?? 0] ??= []).push(option);
+	return rows.filter(Boolean);
 }
 
 export default function MultipleSelect({
 	name,
 	labelText,
+	labelClass = styles.label,
+	inlineLabel,
 	inputType,
+	round,
 	values,
 	containerClass,
 	horizontal,
+	spaced,
+	otherClass = "ml-[5px] w-[96px] sm:-translate-y-1",
 	isRequired,
+	showAsterisk = true,
 	hidden,
 }: MultipleSelectProps) {
 	const draftContext = useDraftContext();
 	const otherFieldName = `_other_${name}`;
-
 	const initialOther = draftContext?.initialValues[otherFieldName];
-	const initialOtherValue =
-		typeof initialOther === "string" ? initialOther : "";
 
 	const [checkedValues, setCheckedValues] = useState(() =>
-		initialCheckedValues(name, inputType, draftContext?.initialValues),
+		initialCheckedValues(inputType, draftContext?.initialValues[name]),
 	);
-	const [isOtherChecked, setIsOtherChecked] = useState(() =>
-		checkedValues.has("other"),
-	);
-	const [otherText, setOtherText] = useState(initialOtherValue);
 	const otherRef = useRef<HTMLInputElement>(null);
+	const id = useId();
+	const isOtherChecked = checkedValues.includes("other");
+	const anyChecked = checkedValues.length > 0;
 
 	const setContext = useMultipleSelectSet();
-	const idRef = useRef(crypto.randomUUID());
-
-	const anyChecked = checkedValues.size > 0 || isOtherChecked;
-
-	const publishDraft = (
-		nextChecked: Set<string>,
-		nextOtherChecked: boolean,
-		nextOtherText: string,
-	) => {
-		if (!draftContext) {
-			return;
-		}
-
-		if (inputType === "radio") {
-			const selected = nextChecked.values().next().value;
-			if (selected) {
-				draftContext.setValue(name, selected);
-			}
-		} else {
-			draftContext.setValue(name, Array.from(nextChecked));
-		}
-
-		if (nextOtherChecked) {
-			draftContext.setValue(otherFieldName, nextOtherText);
-		}
-	};
 
 	useEffect(() => {
-		if (isOtherChecked) {
-			otherRef.current?.focus();
-		}
-	}, [isOtherChecked]);
+		setContext?.reportChecked(id, anyChecked);
+	}, [anyChecked, id, setContext]);
 
-	useEffect(() => {
-		if (setContext) {
-			setContext.reportChecked(idRef.current, anyChecked);
-		}
-	}, [anyChecked, setContext]);
-
-	const handleCheckChange = (
-		value: string,
-		checked: boolean,
-		otherChecked = isOtherChecked,
-	) => {
-		setCheckedValues((prev) => {
-			let next: Set<string>;
-			if (inputType === "radio") {
-				next = checked ? new Set([value]) : new Set();
-			} else {
-				next = new Set(prev);
-				if (checked) {
-					next.add(value);
-				} else {
-					next.delete(value);
-				}
-			}
-			publishDraft(next, otherChecked, otherText);
-			return next;
-		});
+	const handleCheckChange = (value: string, checked: boolean) => {
+		const others =
+			inputType === "radio"
+				? []
+				: checkedValues.filter((item) => item !== value);
+		const next = checked ? [...others, value] : others;
+		setCheckedValues(next);
+		draftContext?.setValue(name, inputType === "radio" ? value : next);
 	};
 
-	const handleOtherTextChange = (text: string) => {
-		setOtherText(text);
-		publishDraft(checkedValues, isOtherChecked, text);
+	const renderOption = (item: SelectOption) => {
+		const inputId = `${name}-${values.indexOf(item)}`;
+		const isOther = item.value === "other";
+		return (
+			<div
+				key={item.value}
+				className={clsx(
+					"flex items-center gap-[5px]",
+					isOther && spaced && "sm:flex-wrap",
+					item.className,
+				)}
+			>
+				<input
+					id={inputId}
+					type={inputType}
+					className={clsx(styles.choice, round && styles.round)}
+					name={name}
+					value={item.value}
+					checked={checkedValues.includes(item.value)}
+					required={isRequired && inputType === "radio"}
+					onChange={(e) => {
+						handleCheckChange(item.value, e.target.checked);
+						if (isOther && e.target.checked) otherRef.current?.focus();
+					}}
+				/>
+				<label
+					className={clsx("cursor-pointer", styles.choiceText)}
+					htmlFor={inputId}
+				>
+					{item.text}
+				</label>
+				{isOther && (
+					<input
+						ref={otherRef}
+						type="text"
+						// an unselected "Other" line is left out of the submission
+						name={isOtherChecked ? otherFieldName : undefined}
+						aria-label={`Other ${name.replace(/_/g, " ")}`}
+						className={clsx(
+							"font-nunito",
+							styles.textLine,
+							horizontal
+								? ["h-[25px] text-[18px] max-sm:h-[34px]", otherClass]
+								: "ml-1 h-[26px] w-[146px] self-start text-[20px] max-sm:max-w-[220px] max-sm:flex-1",
+							spaced &&
+								"sm:-ml-[11px] sm:-mt-[3px] sm:mr-[calc(100%-146px)] sm:basis-[146px]",
+						)}
+						required={isOtherChecked}
+						defaultValue={typeof initialOther === "string" ? initialOther : ""}
+						onChange={(e) => {
+							draftContext?.setValue(otherFieldName, e.target.value);
+							if (e.target.value && !isOtherChecked) {
+								handleCheckChange("other", true);
+							}
+						}}
+					/>
+				)}
+			</div>
+		);
 	};
+
+	const label = labelText && (
+		<p
+			id={`${id}-label`}
+			className={clsx(
+				"m-0",
+				inlineLabel ? "-mr-[5px] max-sm:w-full" : "mb-[18px]",
+				labelClass,
+			)}
+		>
+			{labelText} {isRequired && showAsterisk && <RequiredAsterisk />}
+		</p>
+	);
 
 	return (
-		<div className={clsx(hidden && "hidden", containerClass)}>
-			{/* without a label, the caller renders its own heading and asterisk */}
-			<p className="m-0 text-lg mb-4">
-				{labelText} {labelText && isRequired && <RequiredAsterisk />}
-				{isRequired && !anyChecked && <RequiredBlocker />}
-			</p>
-
-			<div
-				className={`w-full flex ${
-					horizontal ? "flex-wrap gap-10" : "flex-col gap-2"
-				}`}
-			>
-				{values.map((item, i) => {
-					const inputId = `${name}-${i}`;
-					if (item.value === "other") {
-						return (
-							<div key={item.value} className="flex gap-2 items-center">
-								<input
-									id={inputId}
-									type={inputType}
-									key={`option-${i}`}
-									name={name}
-									value={item.value}
-									checked={checkedValues.has(item.value)}
-									onChange={(e) => {
-										const checked = e.target.checked;
-										setIsOtherChecked(checked);
-										handleCheckChange(item.value, checked, checked);
-									}}
-								/>
-								<label className="text-lg" htmlFor={inputId}>
-									{item.text}
-								</label>
-								<OtherInput
-									isChecked={isOtherChecked}
-									name={otherFieldName}
-									ref={otherRef}
-									defaultValue={initialOtherValue}
-									onChange={handleOtherTextChange}
-								/>
-							</div>
-						);
-					}
-					return (
-						<div key={i} className="flex gap-2 items-center">
-							<input
-								id={inputId}
-								type={inputType}
-								key={`option-${i}`}
-								name={name}
-								value={item.value}
-								checked={checkedValues.has(item.value)}
-								onChange={(e) =>
-									handleCheckChange(item.value, e.target.checked)
-								}
-							/>
-							<label className="text-lg" htmlFor={inputId}>
-								{item.text}
-							</label>
+		<div
+			className={clsx("relative", hidden && "hidden", containerClass)}
+			role={labelText ? "group" : undefined}
+			aria-labelledby={labelText ? `${id}-label` : undefined}
+		>
+			{!inlineLabel && label}
+			{isRequired && inputType === "checkbox" && !anyChecked && (
+				<RequiredBlocker />
+			)}
+			{horizontal ? (
+				<div className="flex flex-col gap-[18px] max-sm:gap-3">
+					{groupByRow(values).map((row, i) => (
+						<div
+							key={row[0].value}
+							className="flex flex-wrap items-center gap-x-[17px] gap-y-[18px] max-sm:gap-y-3"
+						>
+							{i === 0 && inlineLabel && label}
+							{row.map(renderOption)}
 						</div>
-					);
-				})}
-			</div>
+					))}
+				</div>
+			) : (
+				<div
+					className={clsx(
+						"flex flex-col pl-[11px] max-sm:pl-0",
+						spaced ? "gap-5 max-sm:gap-[14px]" : "gap-[10px]",
+					)}
+				>
+					{values.map(renderOption)}
+				</div>
+			)}
 		</div>
 	);
 }

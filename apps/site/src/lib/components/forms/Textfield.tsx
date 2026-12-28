@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import clsx from "clsx";
+
 import RequiredAsterisk from "./RequiredAsterisk";
+import styles from "./inputs.module.scss";
 import normalizeWhitespace from "@/lib/utils/normalizeWhitespace";
 import getWordCount from "@/lib/utils/getWordCount";
 import { useDraftContext } from "./shared/DraftContext";
@@ -29,7 +32,7 @@ export default function Textfield({
 	isRequired,
 	maxWordCount,
 	maxCharCount = 1500,
-	textAreaClass = "h-48",
+	textAreaClass = "h-[366px] max-sm:h-[240px]",
 }: TextfieldProps) {
 	const draftContext = useDraftContext();
 	const [value, setValue] = useState(() => {
@@ -75,21 +78,21 @@ export default function Textfield({
 	return (
 		<div className={containerClass}>
 			<div className="flex flex-col w-full">
-				<label className="text-lg mb-2" htmlFor={name}>
+				<label className={clsx("mb-[18px]", styles.label)} htmlFor={name}>
 					{labelText} {isRequired && <RequiredAsterisk />}
 				</label>
 
 				<textarea
 					id={name}
 					name={name}
-					className={`text-black bg-[#E1E1E1] p-3 resize-none rounded-xl ${textAreaClass}`}
+					className={clsx("font-nunito", styles.textArea, textAreaClass)}
 					required={isRequired}
 					maxLength={maxCharCount}
 					value={value}
 					onChange={handleChange}
 				/>
 
-				<div className="mt-2 text-sm text-[#E1E1E1]">
+				<div className="mt-2 text-[16px] text-form-ink">
 					{maxWordCount && (
 						<span>
 							{wordCount}/{maxWordCount} words

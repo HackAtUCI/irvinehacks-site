@@ -1,0 +1,115 @@
+// Base look of the application inputs. Sizes and spacing that differ between
+// questions are left to utility classes, since these would override them.
+
+.label {
+	color: var(--color-form-ink);
+	font-size: 25px;
+	font-weight: 700;
+	line-height: 1.364;
+	text-transform: uppercase;
+}
+
+.choiceText {
+	color: var(--color-form-ink);
+	font-size: 25px;
+	font-weight: 400;
+	line-height: 1.364;
+}
+
+// Radio buttons and checkboxes
+.choice {
+	appearance: none;
+	box-sizing: border-box;
+	flex-shrink: 0;
+	width: 25px;
+	height: 25px;
+	margin: 0;
+	border: 2px solid var(--color-form-ink);
+	background: var(--color-white);
+	cursor: pointer;
+
+	&:checked {
+		background: var(--color-form-ink);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-form-ink);
+		outline-offset: 2px;
+	}
+
+	&[type="radio"],
+	&.round {
+		border-radius: 50%;
+	}
+}
+
+// Single line of text
+.textLine {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--color-form-ink);
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-form-ink);
+	font-weight: 400;
+
+	&:focus {
+		border-bottom-width: 2px;
+		outline: none;
+	}
+}
+
+.textArea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 12px;
+	border: 2px solid var(--color-form-ink);
+	border-radius: 0;
+	background: var(--color-form-field);
+	color: var(--color-form-ink);
+	font-size: 20px;
+	resize: none;
+
+	&:focus-visible {
+		outline: 2px solid var(--color-form-ink);
+		outline-offset: 2px;
+	}
+}
+
+// Light blue 360x79 box used by the dropdowns and the resume upload
+.selectBox {
+	box-sizing: border-box;
+	width: 360px;
+	max-width: 100%;
+	height: 79px;
+	border-radius: 10px;
+	background: var(--color-form-fill);
+	color: var(--color-form-ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.8;
+	letter-spacing: 0.02em;
+	cursor: pointer;
+}
+
+@media (max-width: 639px) {
+	.label {
+		font-size: 19px;
+	}
+
+	.choiceText {
+		font-size: 18px;
+	}
+
+	.textArea {
+		font-size: 17px;
+	}
+
+	.selectBox {
+		height: 64px;
+		font-size: 19px;
+		line-height: 1.3;
+	}
+}

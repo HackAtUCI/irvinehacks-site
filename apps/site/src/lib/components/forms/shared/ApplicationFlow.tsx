@@ -22,18 +22,16 @@ export default async function ApplicationFlow({
 	applicationURL,
 	children,
 }: ApplicationFlowProps & PropsWithChildren) {
-	const hasAcceptedQueryParam =
-		process.env.NODE_ENV === "development" || prefaceAccepted === "true";
+	const hasAcceptedQueryParam = prefaceAccepted === "true";
 	const identity = await getUserIdentity();
 
-	// RESTORE BEFORE PR
-	// if (identity.status !== null) {
-	// 	redirect("/portal");
-	// }
+	if (identity.status !== null) {
+		redirect("/portal");
+	}
 
-	// if (hasAcceptedQueryParam && identity.uid === null) {
-	// 	redirect("/login");
-	// }
+	if (hasAcceptedQueryParam && identity.uid === null) {
+		redirect("/login");
+	}
 
 	const deadlinePassed = hasDeadlinePassed();
 	const applicationsOpened = haveApplicationsOpened();

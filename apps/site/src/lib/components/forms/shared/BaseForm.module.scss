@@ -1,3 +1,6 @@
+$figma-black: #000;
+$figma-light-blue: #deeaf6;
+
 .hackerFormPage {
 	width: 100%;
 }
@@ -12,18 +15,259 @@
 }
 
 .hackerForm {
-	box-sizing: border-box;
 	width: 100%;
 	max-width: none;
 	margin: 0;
-	padding: 73.5px 144px;
 	border: 0;
-	background: #fff;
-	color: #000;
+	gap: 83px;
 }
 
-@media (max-width: 768px) {
+// One white sheet of the application; each section of the form sits on its own
+.card {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 1449px;
+	padding: 74px 145px 112.5px 144px;
+	background: #fff;
+	color: $figma-black;
+}
+
+.sectionBar {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 41px;
+	border: 2px solid $figma-black;
+	background: $figma-light-blue;
+	color: $figma-black;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 37px;
+	text-align: center;
+}
+
+.continueBar {
+	composes: sectionBar;
+	line-height: 39px;
+	cursor: pointer;
+
+	&:disabled {
+		cursor: default;
+		opacity: 0.5;
+	}
+}
+
+.heading {
+	font-size: 25px;
+	font-weight: 700;
+	line-height: 1.364;
+	text-transform: uppercase;
+}
+
+.choiceText {
+	font-size: 25px;
+	font-weight: 400;
+	line-height: 1.364;
+}
+
+// Light blue 360x79 box used by the dropdowns and the resume upload
+.selectBox {
+	box-sizing: border-box;
+	width: 360px;
+	max-width: 100%;
+	height: 79px;
+	border-radius: 10px;
+	background: $figma-light-blue;
+	color: $figma-black;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.8;
+	letter-spacing: 0.02em;
+	cursor: pointer;
+}
+
+// Restyles the inputs rendered inside the shared form components
+.figmaInputs {
+	color: $figma-black;
+
+	label:not(.selectBox) {
+		font-size: 25px;
+		font-weight: 400;
+		line-height: 1.364;
+	}
+
+	input[type="radio"],
+	input[type="checkbox"] {
+		appearance: none;
+		box-sizing: border-box;
+		flex-shrink: 0;
+		width: 25px;
+		height: 25px;
+		margin: 0;
+		border: 2px solid $figma-black;
+		background: #fff;
+		cursor: pointer;
+
+		&:checked {
+			background: $figma-black;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $figma-black;
+			outline-offset: 2px;
+		}
+	}
+
+	input[type="radio"] {
+		border-radius: 50%;
+	}
+
+	input[type="text"],
+	input[type="url"] {
+		box-sizing: border-box;
+		height: 34px;
+		padding: 0;
+		border: 0;
+		border-bottom: 1px solid $figma-black;
+		border-radius: 0;
+		background: transparent;
+		color: $figma-black;
+		font-size: 20px;
+
+		&:focus {
+			border-bottom-width: 2px;
+			outline: none;
+		}
+	}
+
+	// MultipleSelect: the last child is its list of options
+	.optionList {
+		padding-left: 11px;
+
+		// the empty label line; the heading is rendered separately
+		> p {
+			height: 0;
+			margin: 0;
+		}
+
+		> div:last-child {
+			gap: 10px;
+
+			> div {
+				gap: 5px;
+			}
+		}
+
+		input[type="text"] {
+			align-self: flex-start;
+			width: 146px;
+			height: 26px;
+			margin-left: 4px;
+		}
+	}
+
+	.spacedOptionList {
+		> div:last-child {
+			gap: 20px;
+
+			// "Other" has its line underneath, flush with the headings
+			> div:last-child {
+				flex-wrap: wrap;
+			}
+		}
+
+		input[type="text"] {
+			flex-basis: 146px;
+			margin-top: -3px;
+			margin-right: calc(100% - 146px);
+			margin-left: -11px;
+		}
+	}
+
+	.linkField {
+		display: flex;
+		flex-direction: column;
+
+		label {
+			margin: 0;
+			font-weight: 700;
+		}
+
+		input[type="url"] {
+			width: 410px;
+			max-width: 100%;
+			margin-top: 22px;
+		}
+	}
+}
+
+@media (max-width: 1024px) {
+	.card {
+		min-height: 0;
+		padding: 48px 40px;
+	}
+}
+
+@media (max-width: 639px) {
 	.hackerForm {
-		padding: 48px 24px;
+		gap: 32px;
+	}
+
+	.card {
+		padding: 32px 20px;
+	}
+
+	.sectionBar {
+		font-size: 21px;
+		line-height: 1.3;
+		padding: 5px 8px;
+	}
+
+	.continueBar {
+		min-height: 48px;
+	}
+
+	.heading {
+		font-size: 19px;
+	}
+
+	.choiceText {
+		font-size: 18px;
+	}
+
+	.selectBox {
+		height: 64px;
+		font-size: 19px;
+		line-height: 1.3;
+	}
+
+	.figmaInputs {
+		label:not(.selectBox) {
+			font-size: 18px;
+		}
+
+		.optionList {
+			padding-left: 0;
+
+			input[type="text"] {
+				flex: 1 1 0;
+				min-width: 0;
+				max-width: 220px;
+			}
+		}
+
+		// room is tight, so the line sits beside "Other" like the other lists
+		.spacedOptionList {
+			> div:last-child {
+				gap: 14px;
+			}
+
+			input[type="text"] {
+				margin: 0 0 0 4px;
+			}
+		}
+
+		.linkField label {
+			font-size: 19px;
+		}
 	}
 }

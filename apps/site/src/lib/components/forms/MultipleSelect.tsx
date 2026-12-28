@@ -166,8 +166,9 @@ export default function MultipleSelect({
 
 	return (
 		<div className={clsx(hidden && "hidden", containerClass)}>
+			{/* without a label, the caller renders its own heading and asterisk */}
 			<p className="m-0 text-lg mb-4">
-				{labelText} {isRequired && <RequiredAsterisk />}
+				{labelText} {labelText && isRequired && <RequiredAsterisk />}
 				{isRequired && !anyChecked && <RequiredBlocker />}
 			</p>
 

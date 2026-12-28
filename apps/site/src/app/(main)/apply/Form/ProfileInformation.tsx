@@ -3,8 +3,6 @@
 import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 import styles from "@/lib/components/forms/inputs.module.scss";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
-import CharacterCustomizer from "@/lib/components/forms/shared/CharacterCustomizer";
-import Textfield from "@/lib/components/forms/Textfield";
 import TextInput from "@/lib/components/forms/TextInput";
 import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
 import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
@@ -67,7 +65,6 @@ export default function ProfileInformation({
 				/>
 			</div>
 
-			{/* TODO: submits until the free response screen is added to HackerForm */}
 			<ContinueButton
 				text="Continue to Free Response ➔"
 				className="mt-[140px] max-sm:mt-12"

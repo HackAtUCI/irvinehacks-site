@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import clsx from "clsx";
 
 import RequiredAsterisk from "./RequiredAsterisk";
@@ -11,7 +11,9 @@ import { useDraftContext } from "./shared/DraftContext";
 
 interface TextfieldProps {
 	name: string;
-	labelText: string;
+	labelText: ReactNode;
+	labelClass?: string;
+	note?: ReactNode;
 	containerClass: string;
 	isRequired: boolean;
 	maxWordCount?: number;
@@ -28,6 +30,8 @@ function truncateToWordCount(str: string, maxWords: number) {
 export default function Textfield({
 	name,
 	labelText,
+	labelClass = "mb-[18px]",
+	note,
 	containerClass,
 	isRequired,
 	maxWordCount,
@@ -78,13 +82,15 @@ export default function Textfield({
 	return (
 		<div className={containerClass}>
 			<div className="flex flex-col w-full">
-				<label className={clsx("mb-[18px]", styles.label)} htmlFor={name}>
+				<label className={clsx(styles.label, labelClass)} htmlFor={name}>
 					{labelText} {isRequired && <RequiredAsterisk />}
 				</label>
+				{note && <div id={`${name}-note`}>{note}</div>}
 
 				<textarea
 					id={name}
 					name={name}
+					aria-describedby={note ? `${name}-note` : undefined}
 					className={clsx("font-nunito", styles.textArea, textAreaClass)}
 					required={isRequired}
 					maxLength={maxCharCount}

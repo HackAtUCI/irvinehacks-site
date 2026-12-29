@@ -21,6 +21,7 @@ interface SimpleRadioProps {
 	containerClassValues: string;
 	labelClass?: string;
 	isRequired: boolean;
+	showAsterisk?: boolean;
 }
 
 export default function SimpleRadio({
@@ -34,6 +35,7 @@ export default function SimpleRadio({
 	containerClassValues,
 	labelClass,
 	isRequired,
+	showAsterisk = true,
 }: SimpleRadioProps) {
 	const draftContext = useDraftContext();
 	const initial = draftContext?.initialValues[name];
@@ -43,7 +45,7 @@ export default function SimpleRadio({
 		<div className={containerClassTotal}>
 			<div className={titleClass}>
 				{`${title} `}
-				{isRequired && <RequiredAsterisk />}
+				{isRequired && showAsterisk && <RequiredAsterisk />}
 				{subtitle && (
 					<>
 						<br />

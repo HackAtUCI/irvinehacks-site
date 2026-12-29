@@ -12,12 +12,14 @@ export const revalidate = 60;
 
 interface ApplicationFlowProps {
 	prefaceAccepted?: string;
+	preview?: boolean;
 	applicationType: "Hacker" | "Mentor" | "Volunteer";
 	applicationURL: "/apply" | "/mentor" | "/volunteer";
 }
 
 export default async function ApplicationFlow({
 	prefaceAccepted,
+	preview = false,
 	applicationType,
 	applicationURL,
 	children,
@@ -25,32 +27,42 @@ export default async function ApplicationFlow({
 	const hasAcceptedQueryParam = prefaceAccepted === "true";
 	const identity = await getUserIdentity();
 
-	if (identity.status !== null) {
+	if (!preview && identity.status !== null) {
 		redirect("/portal");
 	}
 
-	if (hasAcceptedQueryParam && identity.uid === null) {
+	if (!preview && hasAcceptedQueryParam && identity.uid === null) {
 		redirect("/login");
 	}
 
 	const deadlinePassed = hasDeadlinePassed();
 	const applicationsOpened = haveApplicationsOpened();
-	const applyBody = hasAcceptedQueryParam ? (
-		<div className="mx-auto w-[calc(100%-2rem)] max-w-[1224px] py-32 lg:w-[calc(100%-10rem)] lg:py-[12rem]">
-			{children}
-		</div>
-	) : (
-		<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
-	);
-	const showClosed = !applicationsOpened || deadlinePassed;
+	const content =
+		hasAcceptedQueryParam || preview ? (
+			children
+		) : (
+			<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
+		);
+	// The mentor commitments use the 2027 layout as well
+	const usesCardLayout =
+		hasAcceptedQueryParam || preview || applicationType === "Mentor";
+	const showClosed = !preview && (!applicationsOpened || deadlinePassed);
 
 	return (
 		<div
 			className={`flex flex-col items-center justify-center gap-10 min-h-screen ${
-				!showClosed && hasAcceptedQueryParam ? "bg-form-page" : ""
+				!showClosed && usesCardLayout ? "bg-form-page" : ""
 			}`}
 		>
-			{showClosed ? <ApplicationsClosed /> : applyBody}
+			{showClosed ? (
+				<ApplicationsClosed />
+			) : usesCardLayout ? (
+				<div className="mx-auto w-[calc(100%-2rem)] max-w-[1224px] py-32 lg:w-[calc(100%-10rem)] lg:py-[12rem]">
+					{content}
+				</div>
+			) : (
+				content
+			)}
 		</div>
 	);
 }

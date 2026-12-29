@@ -1,32 +1,46 @@
-import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
-import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
+"use client";
+
+import { ReactNode, useEffect, useId, useState } from "react";
+
+import CheckDropdown from "@/lib/components/forms/CheckDropdown";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import { MultipleSelectSet } from "@/lib/components/forms/MultipleSelectSet/MultipleSelectSet";
+import { useMultipleSelectSet } from "@/lib/components/forms/MultipleSelectSet/MultipleSelectSetContext";
 import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
-import Slider from "@/lib/components/forms/Slider";
-import Textfield from "@/lib/components/forms/Textfield";
+import TextInput from "@/lib/components/forms/TextInput";
 import styles from "@/lib/components/forms/inputs.module.scss";
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
+import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
+import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 
-const techExperienceOptions = [
+import ProfileInformation from "./MentorProfileInformation";
+
+const ratingOptions = ["1", "2", "3", "4", "5"].map((rating) => ({
+	value: rating,
+	text: rating,
+}));
+
+const techSkills = [
 	{ value: "python", text: "Python" },
 	{ value: "java", text: "Java" },
 	{ value: "cpp", text: "C++" },
 	{ value: "javascript", text: "JavaScript" },
 	{ value: "typescript", text: "TypeScript" },
 	{ value: "html_css", text: "HTML/CSS" },
-	{ value: "react", text: "React.js" },
-	{ value: "nextjs", text: "Next.js" },
+	{ value: "react", text: "React" },
+	{ value: "nextjs", text: "Next" },
 	{ value: "csharp", text: "C#" },
 	{ value: "unity", text: "Unity UE5" },
 	{ value: "godot", text: "Godot" },
-	{ value: "git", text: "Git" },
 	{ value: "sql", text: "SQL" },
 	{ value: "aws", text: "AWS" },
 	{ value: "vercel", text: "Vercel" },
-	{ value: "other", text: "Other:" },
+	{ value: "other", text: "Other (please specify):" },
 ];
 
-const hardwareExperienceOptions = [
+const hardwareSkills = [
 	{ value: "arduino", text: "Arduino" },
 	{ value: "arduino_ide", text: "Arduino IDE" },
 	{ value: "embedded_c_cpp", text: "Embedded C/C++" },
@@ -42,129 +56,168 @@ const hardwareExperienceOptions = [
 	},
 	{ value: "hardware_debugging", text: "Hardware Debugging" },
 	{ value: "power_management", text: "Power Management" },
-	{ value: "other", text: "Other:" },
+	{ value: "other", text: "Other (please specify):" },
 ];
 
-const designToolOptions = [
-	{ value: "figma", text: "Figma" },
-	{ value: "affinity", text: "Affinity" },
-	{ value: "photoshop", text: "Adobe Photoshop" },
-	{ value: "illustrator", text: "Illustrator" },
-	{ value: "framer", text: "Framer" },
-	{ value: "indesign", text: "Adobe InDesign" },
-	{ value: "other", text: "Other:" },
+const yesNoOptions = [
+	{ value: "yes", text: "Yes" },
+	{ value: "no", text: "No" },
 ];
 
-interface ExperienceInformationProps {
-	isTechMentor: boolean;
-	isDesignMentor: boolean;
-	hidden: boolean;
-}
-
-function TechMentorQuestions({ isTechMentor }: { isTechMentor: boolean }) {
-	return (
-		<div className={`${!isTechMentor && "hidden"} flex flex-col gap-20`}>
-			<div className="flex flex-col gap-20 w-full">
-				<Slider
-					containerClass="w-full"
-					labelText="Rate your experience with Git:"
-					pretext="No Experience"
-					postText="Expert"
-					name="git_experience"
-				/>
-				<Slider
-					containerClass="w-full"
-					labelText="Rate your experience with Arduino IDE:"
-					pretext="No Experience"
-					postText="Expert"
-					name="arduino_experience"
-				/>
-			</div>
-			<MultipleSelectSet
-				className="flex flex-col gap-10 w-full"
-				labelText="List of Technical Skills"
-				isRequired={isTechMentor}
-			>
-				<div className="w-full flex flex-col gap-10 sm:gap-0 sm:flex-row">
-					<div className="w-full sm:w-1/2">
-						<p className={`m-0 mb-[18px] ${styles.label}`}>Tech</p>
-						<MultipleSelect
-							name="tech_experienced_technologies"
-							labelText=""
-							containerClass="w-full"
-							inputType="checkbox"
-							values={techExperienceOptions}
-						/>
-					</div>
-					<div className="w-full sm:w-1/2">
-						<p className={`m-0 mb-[18px] ${styles.label}`}>Hardware</p>
-						<MultipleSelect
-							name="hardware_experienced_technologies"
-							labelText=""
-							containerClass="w-full"
-							inputType="checkbox"
-							values={hardwareExperienceOptions}
-						/>
-					</div>
-				</div>
-			</MultipleSelectSet>
-		</div>
-	);
-}
-
-function DesignMentorQuestions({
-	isDesignMentor,
+function ExperienceRating({
+	name,
+	isRequired,
+	children,
 }: {
-	isDesignMentor: boolean;
+	name: string;
+	isRequired?: boolean;
+	children: ReactNode;
 }) {
 	return (
-		<div className={`${!isDesignMentor && "hidden"} flex flex-col gap-20`}>
-			<div className="flex flex-col gap-20 w-full">
-				<Slider
-					containerClass="w-full"
-					labelText="Rate your experience with Figma:"
-					pretext="No Experience"
-					postText="Expert"
-					name="figma_experience"
+		<div>
+			<h3 id={`${name}_heading`} className={styles.label}>
+				{children}
+			</h3>
+			<p className="m-0 mb-[18px] text-[19px] max-sm:text-[15px]">
+				No Experience to Expert on a 1-5 scale
+			</p>
+			<div
+				role="group"
+				aria-labelledby={`${name}_heading`}
+				className="sm:[&_label]:min-w-[68px]"
+			>
+				<MultipleSelect
+					name={name}
+					labelText=""
+					values={ratingOptions}
+					inputType="radio"
+					horizontal
+					isRequired={isRequired}
 				/>
-			</div>
-			<div className="flex flex-col gap-10 w-full">
-				<p className={`m-0 ${styles.label}`}>
-					List of Design Tools <RequiredAsterisk />
-				</p>
-				<div className="w-full flex flex-col gap-10 sm:gap-0 sm:flex-row">
-					<MultipleSelect
-						name="design_experienced_tools"
-						labelText=""
-						containerClass="w-full"
-						inputType="checkbox"
-						values={designToolOptions}
-						isRequired={isDesignMentor}
-					/>
-				</div>
 			</div>
 		</div>
 	);
 }
 
-export default function ExperienceInformation({
-	isTechMentor,
-	isDesignMentor,
-	hidden,
-}: ExperienceInformationProps) {
-	return (
-		<ApplicationCard className="gap-14" hidden={hidden}>
-			<SectionHeader>Skills Showcase</SectionHeader>
-			<Textfield
-				name="mentor_prev_experience_saq1"
-				labelText="Have you participated or mentored at a hackathon before? If so, please list which ones. e.g. IrvineHacks 2024 (Hacker), ZotHacks 2024 (Mentor)"
-				containerClass="flex flex-col w-full"
-				textAreaClass="h-36"
-				isRequired={false}
-			/>
+function SkillDropdown({
+	name,
+	label,
+	options,
+}: {
+	name: string;
+	label: string;
+	options: { value: string; text: string }[];
+}) {
+	const draft = useDraftContext();
+	const saved = draft?.initialValues[name];
+	const savedOther = draft?.initialValues[`_other_${name}`];
+	const [selected, setSelected] = useState<string[]>(
+		Array.isArray(saved) ? saved : [],
+	);
+	const [otherText, setOtherText] = useState(
+		typeof savedOther === "string" ? savedOther : "",
+	);
 
-			<TechMentorQuestions isTechMentor={isTechMentor} />
-			<DesignMentorQuestions isDesignMentor={isDesignMentor} />
+	const id = useId();
+	const set = useMultipleSelectSet();
+	const anySelected = selected.length > 0;
+	useEffect(() => {
+		set?.reportChecked(id, anySelected);
+	}, [anySelected, id, set]);
+
+	return (
+		<div>
+			<p className={`m-0 mb-2 ${styles.choiceText}`}>{label}</p>
+			<CheckDropdown
+				label={`${label} skills`}
+				name={name}
+				options={options}
+				firstIsNone={false}
+				scrollable
+				selected={selected}
+				otherText={otherText}
+				onChange={(next, nextOther) => {
+					setSelected(next);
+					setOtherText(nextOther);
+					draft?.setValue(name, next);
+					draft?.setValue(`_other_${name}`, nextOther);
+				}}
+			/>
+		</div>
+	);
+}
+
+export default function MentorExperienceInformation() {
+	const draft = useDraftContext();
+
+	return (
+		<ApplicationCard fullHeight>
+			<SectionHeader>Personal Information Continued</SectionHeader>
+
+			<div className="mt-[81px] flex flex-col gap-[60px] max-sm:mt-8 max-sm:gap-9">
+				<TextInput
+					name="mentor_prev_experience_saq1"
+					labelText="Have you participated or mentored at a hackathon before? If so, please list which ones. e.g. IrvineHacks 2025 (Hacker), ZotHacks 2025 (Mentor)"
+					labelClass={`max-w-[892px] ${styles.label}`}
+					containerClass="flex flex-col"
+					inputClass="mt-[17px] h-[34px] w-[410px] max-w-full text-[20px]"
+					type="text"
+					placeholder=""
+					isRequired={false}
+				/>
+
+				<ExperienceRating name="git_experience" isRequired>
+					Rate your experience with Git <RequiredAsterisk />
+				</ExperienceRating>
+
+				<ExperienceRating name="arduino_experience">
+					Rate your experience with Arduino IDE
+				</ExperienceRating>
+				{!draft?.initialValues.arduino_experience && (
+					<input type="hidden" name="arduino_experience" value="" />
+				)}
+
+				<MultipleSelectSet
+					className="flex flex-col gap-[18px]"
+					labelText="List of technical skills"
+					isRequired
+				>
+					<div className="grid grid-cols-2 gap-x-10 gap-y-5 max-[900px]:grid-cols-1">
+						<SkillDropdown
+							name="tech_experienced_technologies"
+							label="Tech"
+							options={techSkills}
+						/>
+						<SkillDropdown
+							name="hardware_experienced_technologies"
+							label="Hardware"
+							options={hardwareSkills}
+						/>
+					</div>
+				</MultipleSelectSet>
+
+				<ResumeInformation isRequired />
+
+				<MultipleSelect
+					name="resume_share_to_sponsors"
+					labelText="Would you like us to share your resume with our sponsors?"
+					values={yesNoOptions}
+					inputType="radio"
+					horizontal
+				/>
+
+				<ProfileInformation />
+
+				<p className={`m-0 ${styles.choiceText}`}>
+					Note: If you have any questions about IrvineHacks or being a mentor,
+					please email <strong>hack@uci.edu</strong>.
+				</p>
+			</div>
+
+			<ContinueButton
+				text="Continue to Free Response ➔"
+				className="mt-[49px]"
+			/>
 		</ApplicationCard>
 	);
 }

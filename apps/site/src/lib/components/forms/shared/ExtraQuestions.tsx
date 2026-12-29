@@ -134,6 +134,7 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 						draft?.setValue("_other_dietary_restrictions", nextOther);
 					}}
 					required
+					scrollable
 				/>
 			</div>
 			<p className="m-0 mt-[20px] text-[20px] font-medium uppercase leading-[1.8] tracking-[0.02em] text-form-note max-sm:text-[15px] max-sm:leading-normal">
@@ -153,6 +154,7 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 					setAllergies({ selected, otherText });
 					draft?.setValue("allergies", formatAllergies(selected, otherText));
 				}}
+				scrollable
 			/>
 			{/* sent as one string, the same shape as the old text field */}
 			<input

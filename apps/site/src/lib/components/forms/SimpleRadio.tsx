@@ -1,8 +1,11 @@
 "use client";
 
 import { ReactNode } from "react";
+import clsx from "clsx";
+
 import RequiredAsterisk from "./RequiredAsterisk";
 import { useDraftContext } from "./shared/DraftContext";
+import styles from "./inputs.module.scss";
 
 interface SimpleRadioProps {
 	name: string;
@@ -16,7 +19,7 @@ interface SimpleRadioProps {
 	containerClassTotal: string;
 	containerClassInputLabels: string;
 	containerClassValues: string;
-	labelClass: string;
+	labelClass?: string;
 	isRequired: boolean;
 }
 
@@ -38,7 +41,7 @@ export default function SimpleRadio({
 
 	return (
 		<div className={containerClassTotal}>
-			<p className={titleClass}>
+			<div className={titleClass}>
 				{`${title} `}
 				{isRequired && <RequiredAsterisk />}
 				{subtitle && (
@@ -47,13 +50,14 @@ export default function SimpleRadio({
 						{subtitle}
 					</>
 				)}
-			</p>
+			</div>
 			<div className={containerClassValues}>
 				{values.map((value, i) => {
 					return (
 						<div key={`${name}-${i}`} className={containerClassInputLabels}>
 							<input
 								type="radio"
+								className={styles.choice}
 								id={`option_${name}_${value.inputValue}`}
 								name={name}
 								value={value.inputValue}
@@ -67,7 +71,11 @@ export default function SimpleRadio({
 							/>
 							<label
 								htmlFor={`option_${name}_${value.inputValue}`}
-								className={labelClass}
+								className={clsx(
+									"cursor-pointer",
+									styles.choiceText,
+									labelClass,
+								)}
 							>
 								{value.labelText}
 							</label>

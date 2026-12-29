@@ -7,17 +7,13 @@ import {
 	useEffect,
 	useState,
 } from "react";
-import Image from "next/image";
 import axios from "axios";
-
-import Button from "@/lib/components/Button/Button";
 
 import hasDeadlinePassed from "@/lib/utils/hasDeadlinePassed";
 import useDraftAutosave from "@/lib/utils/useDraftAutosave";
 
-import cityBackground from "@/assets/backgrounds/alt_illus_moonless.png";
-
 import { DraftContext, DraftFieldValue } from "./DraftContext";
+import styles from "./BaseForm.module.scss";
 
 interface DraftResponse {
 	draft_application_data: {
@@ -37,6 +33,8 @@ const FIELDS_WITH_OTHER = [
 	"design_experienced_tools",
 	"dietary_restrictions",
 	"ih_reference",
+	"areas_interested",
+	"education_level",
 ];
 
 interface BaseFormProps {
@@ -154,7 +152,7 @@ export default function BaseForm({
 	};
 
 	const sessionExpiredMessage = (
-		<p className="text-red-500 w-11/12">
+		<p className="font-nunito m-0 w-full bg-white p-6 text-red-500">
 			Your session has expired. Please{" "}
 			<a href="/login" target="_blank" className="text-blue-600 underline">
 				log in from a new tab
@@ -164,50 +162,31 @@ export default function BaseForm({
 	);
 
 	return (
-		<div className="min-h-[100dvh]">
-			<div className="fixed inset-0 -z-10 pointer-events-none">
-				<Image
-					src={cityBackground}
-					alt="Background image"
-					fill
-					priority
-					quality={100}
-					sizes="100vw"
-					className="object-cover"
-				/>
-			</div>
-
-			<div className="relative z-10 flex justify-center py-12">
-				<form
-					method="post"
-					action={applyPath}
-					encType="multipart/form-data"
-					onSubmit={handleSubmit}
-					className="bg-black border-[4px] border-white text-[var(--color-white)] w-[92vw] max-w-[820px] flex flex-col items-center py-12 gap-14"
-				>
-					<input
-						type="text"
-						name="application_type"
-						value={applicationType}
-						readOnly
-						hidden
-					/>
-					<DraftContext.Provider value={{ initialValues: fields, setValue }}>
-						{draftLoaded ? (
-							children
-						) : (
-							<p className="text-[var(--color-white)]">Loading your draft...</p>
-						)}
-						<Button
-							text="Submit"
-							className="text-2xl !px-11 !py-2"
-							isLightVersion={true}
-							disabled={submitting || !draftLoaded}
-						/>
-					</DraftContext.Provider>
-					{sessionExpired && sessionExpiredMessage}
-				</form>
-			</div>
-		</div>
+		<form
+			method="post"
+			action={applyPath}
+			encType="multipart/form-data"
+			onSubmit={handleSubmit}
+			className={`flex w-full flex-col items-center ${styles.form}`}
+		>
+			<input
+				type="text"
+				name="application_type"
+				value={applicationType}
+				readOnly
+				hidden
+			/>
+			{/* each application renders its own ContinueButton in its last card */}
+			<DraftContext.Provider
+				value={{ initialValues: fields, setValue, submitting }}
+			>
+				{draftLoaded ? (
+					children
+				) : (
+					<p className="text-white">Loading your draft...</p>
+				)}
+			</DraftContext.Provider>
+			{sessionExpired && sessionExpiredMessage}
+		</form>
 	);
 }

@@ -188,7 +188,7 @@ export default function SlurpeeBuilder({
 								<span className="text-[25px] font-bold leading-tight max-sm:text-[20px]">
 									{label}
 								</span>
-								<span className="text-[18px] max-sm:text-[14px]">
+								<span className="text-[14px] [@container(min-width:935px)]:text-[18px]">
 									{caption}
 								</span>
 							</SlurpeeOption>
@@ -282,9 +282,9 @@ export default function SlurpeeBuilder({
 			<div className="flex w-full flex-col items-center font-nunito text-black [container-type:inline-size]">
 				<div
 					onInvalidCapture={handleInvalid}
-					className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 [@container(min-width:935px)]:flex-row [@container(min-width:935px)]:items-end [@container(min-width:935px)]:gap-[63px] [@container(min-width:935px)]:pl-[67px]"
+					className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 [@container(min-width:750px)]:flex-row [@container(min-width:750px)]:items-end [@container(min-width:750px)]:justify-center [@container(min-width:935px)]:gap-[63px] [@container(min-width:935px)]:pl-[67px]"
 				>
-					<div className="shrink-0 max-sm:h-[362px] [@container(min-width:935px)]:mb-[33px]">
+					<div className="shrink-0 max-sm:h-[362px] [@container(min-width:750px)]:mb-[33px]">
 						<SlurpeePreview
 							slurpee={slurpee}
 							className="origin-top max-sm:scale-[0.7]"

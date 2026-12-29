@@ -36,6 +36,7 @@ export const LAST_HOUR = 23;
 export const shiftDays = [
 	{
 		name: "friday_availability",
+		day: "Friday",
 		heading: "Fri 2/12",
 		summary: "Friday, February 12 — 2 PM–12 AM",
 		startHour: 14,
@@ -43,6 +44,7 @@ export const shiftDays = [
 	},
 	{
 		name: "saturday_availability",
+		day: "Saturday",
 		heading: "Sat 2/13",
 		summary: "Saturday, February 13 — 7 AM–12 AM",
 		startHour: 7,
@@ -50,9 +52,10 @@ export const shiftDays = [
 	},
 	{
 		name: "sunday_availability",
+		day: "Sunday",
 		heading: "Sun 2/14",
 		summary: "Sunday, February 14 — 7 AM–3 PM",
 		startHour: 7,
 		endHour: 15,
 	},
-];
+] as const;

@@ -9,7 +9,6 @@ import SlurpeeScreen from "@/lib/components/forms/shared/SlurpeeBuilder/SlurpeeS
 import ShiftSchedule from "./components/ShiftSchedule";
 import VolunteerBasicInformation from "./components/VolunteerBasicInformation";
 import VolunteerFRQ from "./components/VolunteerFRQ";
-import VolunteerSubmitted from "./components/VolunteerSubmitted";
 import { hackEvents } from "./options";
 
 const hackEventReference = {
@@ -37,7 +36,7 @@ export default function VolunteerForm({
 			applicationType="Volunteer"
 			applyPath="/api/user/volunteer"
 			previewOnly={previewOnly}
-			submittedContent={<VolunteerSubmitted />}
+			submittedPath="/volunteer/submitted"
 		>
 			<ApplicationScreens
 				screens={[

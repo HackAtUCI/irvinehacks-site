@@ -1,23 +1,40 @@
 "use client";
 
-import { CSSProperties, useState } from "react";
+import { CSSProperties, useEffect, useRef, useState } from "react";
 
 import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 
 import { MAX_HOURS, MIN_HOURS } from "../options";
 import styles from "./HoursSlider.module.scss";
 
-export default function HoursSlider({ labelledBy }: { labelledBy: string }) {
+export default function HoursSlider({
+	labelledBy,
+	availableHours,
+}: {
+	labelledBy: string;
+	availableHours: number;
+}) {
 	const draft = useDraftContext();
 	const [hours, setHours] = useState(
 		() => Number(draft?.initialValues.volunteer_hours) || MIN_HOURS,
 	);
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		inputRef.current?.setCustomValidity(
+			hours > availableHours
+				? `You selected ${availableHours} available hours. Choose ${availableHours} or fewer, or add more availability.`
+				: "",
+		);
+	}, [hours, availableHours]);
+
 	const fill = ((hours - MIN_HOURS) / (MAX_HOURS - MIN_HOURS)) * 100;
 
 	return (
 		<div className="flex max-w-[824px] items-start gap-x-[34px] gap-y-3 rounded-[10px] border border-action-blue py-[11px] pl-[17px] pr-4 text-[16px] leading-[24px] text-ink max-md:flex-col max-md:pl-4">
 			<div className="w-[402px] max-w-full pt-[20px] max-md:w-full max-md:pt-0">
 				<input
+					ref={inputRef}
 					type="range"
 					name="volunteer_hours"
 					aria-labelledby={labelledBy}

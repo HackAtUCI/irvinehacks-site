@@ -3,6 +3,7 @@ import Header from "@cloudscape-design/components/header";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 import ColumnLayout from "@cloudscape-design/components/column-layout";
 
+import { shiftDays } from "@/app/(main)/volunteer/options";
 import {
 	VolunteerApplicationQuestion,
 	VolunteerApplicationData,
@@ -72,33 +73,27 @@ function VolunteerApplication({
 			/>
 			<SAQSection
 				question="If you purchased a One Wish Willow, a fictional object from the 2025 film “Obsession,” what would you wish for? (max word count 150)"
-				response={application_data.frq_wish}
+				response={application_data.frq_wish ?? "Not provided"}
 			/>
 
 			<Container header={<Header variant="h2">Shift Availability</Header>}>
 				<ColumnLayout columns={3}>
-					<DayShift
-						shiftText="Friday"
-						startHour={7}
-						endHour={24}
-						hoursArray={application_data.friday_availability}
-					/>
-					<DayShift
-						shiftText="Saturday"
-						startHour={7}
-						endHour={24}
-						hoursArray={application_data.saturday_availability}
-					/>
-					<DayShift
-						shiftText="Sunday"
-						startHour={7}
-						endHour={19}
-						hoursArray={application_data.sunday_availability}
-					/>
+					{shiftDays.map(({ name, day, startHour, endHour }) => {
+						const hours = application_data[name];
+						return (
+							<DayShift
+								key={name}
+								shiftText={day}
+								startHour={Math.min(startHour, ...hours)}
+								endHour={Math.max(endHour, ...hours.map((hour) => hour + 1))}
+								hoursArray={hours}
+							/>
+						);
+					})}
 				</ColumnLayout>
 			</Container>
 
-			{application_data.slurpee_toppings && (
+			{application_data.slurpee_cup_size && (
 				<SlurpeeDisplay
 					cupSize={application_data.slurpee_cup_size}
 					flavor={application_data.slurpee_flavor}

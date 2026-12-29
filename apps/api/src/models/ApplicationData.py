@@ -206,9 +206,7 @@ class BaseVolunteerApplicationData(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, str_max_length=1024)
 
     pronouns: StringList = []
-    ethnicity: str
     is_18_older: bool
-    is_first_hackathon: bool
     t_shirt_size: Literal["S", "M", "L", "XL"]
     school: str
     education_level: str
@@ -222,21 +220,8 @@ class BaseVolunteerApplicationData(BaseModel):
     friday_availability: list[Hour] = []
     saturday_availability: list[Hour] = []
     sunday_availability: list[Hour] = []
-    volunteer_hours: int = Field(ge=MIN_VOLUNTEER_HOURS, le=MAX_VOLUNTEER_HOURS)
-    volunteer_tasks: list[VolunteerTask] = Field(min_length=1)
 
     frq_volunteer: str = Field(max_length=2048)
-    frq_wish: str = Field(max_length=2048)
-
-    slurpee_cup_size: SlurpeeCupSize
-    slurpee_flavor: SlurpeeFlavor
-    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
-    slurpee_straws: int = Field(ge=1, le=1)
-    slurpee_name: str = Field(max_length=50)
-
-    _validate_frq_words = field_validator("frq_volunteer", "frq_wish")(
-        validate_150_words
-    )
 
 
 class BaseZotHacksHackerApplicationData(BaseModel):
@@ -339,8 +324,24 @@ class RawVolunteerApplicationData(BaseVolunteerApplicationData):
     resume: None = None  # to simplify usage of union
     application_type: Literal["Volunteer"]
 
+    ethnicity: str
+    is_first_hackathon: bool
+    volunteer_hours: int = Field(ge=MIN_VOLUNTEER_HOURS, le=MAX_VOLUNTEER_HOURS)
+    volunteer_tasks: list[VolunteerTask] = Field(min_length=1)
+    frq_wish: str = Field(max_length=2048)
+
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=1, le=1)
+    slurpee_name: str = Field(max_length=50)
+
+    _validate_frq_words = field_validator("frq_volunteer", "frq_wish")(
+        validate_150_words
+    )
+
     @model_validator(mode="after")
-    def check_minimum_availability(self) -> "RawVolunteerApplicationData":
+    def check_availability(self) -> "RawVolunteerApplicationData":
         available_hours = (
             len(set(self.friday_availability))
             + len(set(self.saturday_availability))
@@ -350,6 +351,8 @@ class RawVolunteerApplicationData(BaseVolunteerApplicationData):
             raise ValueError(
                 f"Availability must be at least {MIN_VOLUNTEER_HOURS} hours."
             )
+        if self.volunteer_hours > available_hours:
+            raise ValueError("Requested hours cannot exceed available hours.")
         return self
 
 
@@ -420,6 +423,18 @@ class ProcessedMentorApplicationData(BaseMentorApplicationData):
 
 
 class ProcessedVolunteerApplication(BaseVolunteerApplicationData):
+    # Applications from before 2027 don't have these answers
+    ethnicity: Optional[str] = None
+    is_first_hackathon: Optional[bool] = None
+    volunteer_hours: Optional[int] = None
+    volunteer_tasks: list[VolunteerTask] = []
+    frq_wish: Optional[str] = None
+    slurpee_cup_size: Optional[SlurpeeCupSize] = None
+    slurpee_flavor: Optional[SlurpeeFlavor] = None
+    slurpee_toppings: list[SlurpeeTopping] = []
+    slurpee_straws: Optional[int] = None
+    slurpee_name: Optional[str] = None
+
     # TODO: specify common attributes in mixin
     email: EmailStr
     submission_time: datetime

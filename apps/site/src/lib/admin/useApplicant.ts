@@ -170,12 +170,12 @@ export interface ZotHacksMentorApplicationData {
 export interface VolunteerApplicationData extends BaseApplicationData {
 	t_shirt_size: string;
 	ih_reference: string[];
-	is_first_hackathon: boolean;
+	is_first_hackathon: boolean | null;
 	hack_uci_events: string[];
-	volunteer_hours: number;
+	volunteer_hours: number | null;
 	volunteer_tasks: string[];
 	frq_volunteer: string;
-	frq_wish: string;
+	frq_wish: string | null;
 	dietary_restrictions: string[];
 	allergies: string | null;
 	friday_availability: ReadonlyArray<number>;
@@ -183,7 +183,7 @@ export interface VolunteerApplicationData extends BaseApplicationData {
 	sunday_availability: ReadonlyArray<number>;
 	submission_time: string;
 	reviews: Review[];
-	slurpee_cup_size: CupSize;
+	slurpee_cup_size: CupSize | null;
 	slurpee_flavor: Flavor;
 	slurpee_toppings: Topping[];
 	slurpee_straws: number;

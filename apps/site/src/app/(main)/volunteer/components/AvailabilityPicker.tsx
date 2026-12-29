@@ -16,7 +16,7 @@ import {
 
 import { FIRST_HOUR, LAST_HOUR, MIN_HOURS, shiftDays } from "../options";
 
-type Availability = Record<string, number[]>;
+export type Availability = Record<string, number[]>;
 
 const hours = Array.from(
 	{ length: LAST_HOUR - FIRST_HOUR + 1 },
@@ -29,7 +29,7 @@ function formatHour(hour: number) {
 	return `${hour % 12 || 12} ${hour >= 12 ? "PM" : "AM"}`;
 }
 
-function restoreAvailability(
+export function restoreAvailability(
 	saved: Record<string, DraftFieldValue> | undefined,
 ): Availability {
 	return Object.fromEntries(
@@ -44,15 +44,18 @@ function restoreAvailability(
 	);
 }
 
-function countHours(availability: Availability) {
+export function countHours(availability: Availability) {
 	return Object.values(availability).reduce((sum, day) => sum + day.length, 0);
 }
 
-export default function AvailabilityPicker() {
+export default function AvailabilityPicker({
+	confirmed,
+	onConfirm,
+}: {
+	confirmed: Availability;
+	onConfirm: (availability: Availability) => void;
+}) {
 	const draft = useDraftContext();
-	const [confirmed, setConfirmed] = useState(() =>
-		restoreAvailability(draft?.initialValues),
-	);
 	const [selected, setSelected] = useState(confirmed);
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -74,7 +77,7 @@ export default function AvailabilityPicker() {
 		}));
 
 	const confirm = () => {
-		setConfirmed(selected);
+		onConfirm(selected);
 		for (const [day, dayHours] of Object.entries(selected)) {
 			draft?.setValue(day, dayHours.map(String));
 		}

@@ -11,7 +11,10 @@ import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 
 import { MAX_HOURS, MIN_HOURS, shiftDays, volunteerTasks } from "../options";
-import AvailabilityPicker from "./AvailabilityPicker";
+import AvailabilityPicker, {
+	countHours,
+	restoreAvailability,
+} from "./AvailabilityPicker";
 import HoursSlider from "./HoursSlider";
 
 const headingClass = `m-0 ${styles.label}`;
@@ -19,6 +22,9 @@ const noteClass = "m-0 text-[20px] max-sm:text-[16px]";
 
 export default function ShiftSchedule() {
 	const draft = useDraftContext();
+	const [availability, setAvailability] = useState(() =>
+		restoreAvailability(draft?.initialValues),
+	);
 	const savedTasks = draft?.initialValues.volunteer_tasks;
 	const [tasks, setTasks] = useState<string[]>(
 		Array.isArray(savedTasks) ? savedTasks : [],
@@ -57,7 +63,10 @@ export default function ShiftSchedule() {
 					<h3 className={headingClass}>
 						Please indicate your availability: <RequiredAsterisk />
 					</h3>
-					<AvailabilityPicker />
+					<AvailabilityPicker
+						confirmed={availability}
+						onConfirm={setAvailability}
+					/>
 					<p className={noteClass}>
 						Please confirm transportation and housing in advance. Lodging is not
 						provided.
@@ -73,7 +82,10 @@ export default function ShiftSchedule() {
 						</span>{" "}
 						<RequiredAsterisk />
 					</h3>
-					<HoursSlider labelledBy="volunteer_hours_heading" />
+					<HoursSlider
+						labelledBy="volunteer_hours_heading"
+						availableHours={countHours(availability)}
+					/>
 				</div>
 
 				<div>

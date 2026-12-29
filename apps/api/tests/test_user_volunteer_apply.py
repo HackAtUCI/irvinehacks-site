@@ -47,7 +47,7 @@ SAMPLE_APPLICATION = {
     "friday_availability": ["14", "15", "16", "17"],
     "saturday_availability": ["9", "10", "11", "12"],
     "sunday_availability": ["9", "10"],
-    "volunteer_hours": "12",
+    "volunteer_hours": "10",
     "volunteer_tasks": ["food_service"],
     "email": USER_EMAIL,
 }
@@ -131,6 +131,7 @@ def test_volunteer_apply_with_invalid_availability_causes_422(
         {"sunday_availability": ["9", "9"]},
         {"volunteer_hours": "9"},
         {"volunteer_hours": "34"},
+        {"volunteer_hours": "11"},
         {"volunteer_tasks": []},
         {"volunteer_tasks": ["napping"]},
         {"slurpee_straws": "2"},
@@ -201,6 +202,33 @@ def test_volunteer_apply_skips_confirmation_email_issue(
     assert res.status_code == 201
     mock_raw_update_one.assert_awaited_once()
     mock_send_application_confirmation_email.assert_awaited_once()
+
+
+def test_volunteer_application_from_before_2027_is_readable() -> None:
+    stored = {
+        "pronouns": ["they"],
+        "is_18_older": True,
+        "t_shirt_size": "M",
+        "school": "UC Irvine",
+        "education_level": "graduate",
+        "major": "Informatics",
+        "frq_volunteer": "I like helping",
+        "frq_memory": "A memory",
+        "frq_volunteer_allergy": "",
+        "character_head_index": 0,
+        "character_body_index": 0,
+        "character_feet_index": 0,
+        "character_companion_index": 0,
+        "friday_availability": [7, 8],
+        "email": USER_EMAIL,
+        "submission_time": SAMPLE_SUBMISSION_TIME,
+    }
+
+    application = ProcessedVolunteerApplication.model_validate(stored)
+
+    assert application.friday_availability == [7, 8]
+    assert application.volunteer_hours is None
+    assert application.slurpee_cup_size is None
 
 
 def test_volunteer_application_data_is_bson_encodable() -> None:

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
 import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
@@ -14,6 +14,8 @@ import ControlledMultipleSelect from "@/lib/components/forms/ControlledMultipleS
 import ExtraQuestions from "@/lib/components/forms/shared/ExtraQuestions";
 import ShiftAvailability from "../../volunteer/components/ShiftAvailability";
 import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
+import PlaceholderCard from "@/lib/components/forms/shared/PlaceholderCard";
+import SlurpeeBuilder from "@/lib/components/forms/shared/SlurpeeBuilder/SlurpeeBuilder";
 
 const MENTOR_TYPE_KEYS = ["is_tech_mentor", "is_design_mentor"] as const;
 
@@ -27,6 +29,7 @@ export default function MentorForm() {
 
 function MentorFormFields() {
 	const draftContext = useDraftContext();
+	const slurpeeRef = useRef<HTMLDivElement>(null);
 
 	const [mentorSelection, setMentorSelectionState] = useState<
 		Record<string, boolean>
@@ -133,6 +136,20 @@ function MentorFormFields() {
 				isDesignMentor={mentorSelection.is_design_mentor}
 				hidden={hidden}
 			/>
+
+			<div ref={slurpeeRef} className="contents">
+				<PlaceholderCard title="Build Your Slurpee!" hidden={hidden}>
+					<SlurpeeBuilder
+						variant="mentor"
+						onFinish={() =>
+							slurpeeRef.current?.nextElementSibling?.scrollIntoView({
+								behavior: "smooth",
+								block: "center",
+							})
+						}
+					/>
+				</PlaceholderCard>
+			</div>
 
 			{/* <Textfield
 				name="other_questions"

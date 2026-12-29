@@ -237,12 +237,12 @@ export default function SlurpeeBuilder({
 
 	return (
 		<MotionConfig reducedMotion="user">
-			<div className="flex w-full flex-col items-center font-nunito text-black">
+			<div className="flex w-full flex-col items-center font-nunito text-black [container-type:inline-size]">
 				<div
 					onInvalidCapture={handleInvalid}
-					className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 lg:flex-row lg:items-end lg:gap-[63px] lg:pl-[67px]"
+					className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 [@container(min-width:935px)]:flex-row [@container(min-width:935px)]:items-end [@container(min-width:935px)]:gap-[63px] [@container(min-width:935px)]:pl-[67px]"
 				>
-					<div className="shrink-0 max-sm:h-[362px] lg:mb-[33px]">
+					<div className="shrink-0 max-sm:h-[362px] [@container(min-width:935px)]:mb-[33px]">
 						<SlurpeePreview
 							slurpee={slurpee}
 							className="origin-top max-sm:scale-[0.7]"

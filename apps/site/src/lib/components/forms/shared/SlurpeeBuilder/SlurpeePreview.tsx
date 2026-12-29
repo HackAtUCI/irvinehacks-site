@@ -136,25 +136,7 @@ export default function SlurpeePreview({
 					<div className="absolute inset-[25.31%_6.18%_0_5.62%]">
 						<MaskedFill src={cup.body} className={fill} />
 					</div>
-					<Layer
-						src={cup.band}
-						className="inset-[53.13%_10.26%_32.81%_10.01%]"
-					/>
-					<Layer
-						src={cup.stripeGreen}
-						className="inset-[65.63%_12.09%_32.81%_11.98%]"
-					/>
 					<Layer src={cup.base} style={{ inset: cup.baseInset }} />
-					<Layer
-						src={cup.stripeRed}
-						className="inset-[53.13%_10.26%_45.31%_10.01%]"
-					/>
-					<p
-						className="absolute m-0 flex items-center justify-center whitespace-nowrap font-storefront leading-none text-action-blue"
-						style={{ inset: cup.labelInset, fontSize: cup.labelSize }}
-					>
-						IrvineHacks
-					</p>
 					<div className="absolute inset-[0_3.93%_73.9%_3.37%] rotate-180">
 						<MaskedFill src={cup.lid} className={fill} />
 						<Image
@@ -193,6 +175,24 @@ export default function SlurpeePreview({
 							))}
 						</AnimatePresence>
 					</div>
+					<Layer
+						src={cup.band}
+						className="inset-[53.13%_10.26%_32.81%_10.01%]"
+					/>
+					<Layer
+						src={cup.stripeGreen}
+						className="inset-[65.63%_12.09%_32.81%_11.98%]"
+					/>
+					<Layer
+						src={cup.stripeRed}
+						className="inset-[53.13%_10.26%_45.31%_10.01%]"
+					/>
+					<p
+						className="absolute m-0 flex items-center justify-center whitespace-nowrap font-storefront leading-none text-action-blue"
+						style={{ inset: cup.labelInset, fontSize: cup.labelSize }}
+					>
+						IrvineHacks
+					</p>
 				</motion.div>
 			</div>
 

@@ -1,10 +1,13 @@
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 import CharacterCustomizer from "@/lib/components/forms/shared/CharacterCustomizer";
 import Textfield from "@/lib/components/forms/Textfield";
 
 export default function VolunteerFRQ() {
 	return (
-		<div className="flex flex-col items-start w-11/12 gap-5">
-			<div className="text-4xl font-bold">Volunteer Information</div>
+		<ApplicationCard className="gap-[29px]">
+			<SectionHeader>Volunteer Information</SectionHeader>
 			<Textfield
 				name="frq_volunteer"
 				labelText="Why are you interested in volunteering, and what do you expect to gain from this experience? (max word count 150)"
@@ -19,12 +22,13 @@ export default function VolunteerFRQ() {
 				isRequired={true}
 				maxWordCount={100}
 			/>
-			<p className="text-lg mb-2">
+			<p className="m-0 text-[20px] max-sm:text-[17px]">
 				Our IrvineHacks 2026 theme is cyberpunk! Want to design a cyberpunk
 				avatar? Pick their augmentations, accessories, and companion, and just
 				have fun creating your character.
 			</p>
 			<CharacterCustomizer />
-		</div>
+			<ContinueButton text="Submit" />
+		</ApplicationCard>
 	);
 }

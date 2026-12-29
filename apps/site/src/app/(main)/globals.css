@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Cantarell:ital,wght@0,400;0,700;1,400;1,700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Lexend+Giga:wght@100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Geo&family=Inter:wght@600&family=Lilita+One&family=Londrina+Solid&family=Nunito+Sans:ital,opsz,wght@0,6..12,300..700;1,6..12,300..700&family=Single+Day&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Geo&family=Inter:wght@600&family=Lilita+One&family=Londrina+Solid&family=Nunito+Sans:ital,opsz,wght@0,6..12,300..700;1,6..12,300..700&family=Single+Day&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -54,6 +54,28 @@
 	--color-stripe-blue: #3b6fd4;
 	--color-stripe-green: #13994a;
 	--color-sticker-green: #407c50;
+	--color-coupon-blue: #3c64b4;
+	--color-coupon-green: #7ebf57;
+	--color-coupon-cream: #fffced;
+	--color-tape-gray: rgba(210, 210, 205, 0.85);
+	--color-shelf-brown: #3c2e2d;
+	--color-shelf-cream: #f5efe2;
+	--color-flier-ink: #2b1700;
+	--color-prize-wall: #818181;
+	--color-sponsor-wall: #537fcd;
+	--color-sponsor-cardboard: #d19a5e;
+	--color-sponsor-cardboard-edge: #b9834a;
+	--color-sunglow: #ffc53d;
+	--color-boulder: #777;
+	--color-cod-gray: #1f1d1d;
+
+	/* 2027 application forms */
+	--color-form-ink: #000;
+	--color-form-page: #537fcd;
+	--color-form-fill: #deeaf6;
+	--color-form-field: #d9d9d9;
+	--color-form-link: #4a6e94;
+	--color-form-note: #315c89;
 
 	/* Slurpee builder */
 	--color-slurpee-empty: #d9d9d9;

@@ -6,19 +6,20 @@ import haveApplicationsOpened from "@/lib/utils/haveApplicationsOpened";
 
 import ApplicationsClosed from "./ApplicationsClosed/ApplicationsClosed";
 import ApplyConfirm from "./ApplyConfirmation/ApplyConfirm";
-import Title from "./Title/Title";
 import getUserIdentity from "@/lib/utils/getUserIdentity";
 
 export const revalidate = 60;
 
 interface ApplicationFlowProps {
 	prefaceAccepted?: string;
+	preview?: boolean;
 	applicationType: "Hacker" | "Mentor" | "Volunteer";
 	applicationURL: "/apply" | "/mentor" | "/volunteer";
 }
 
 export default async function ApplicationFlow({
 	prefaceAccepted,
+	preview = false,
 	applicationType,
 	applicationURL,
 	children,
@@ -26,30 +27,41 @@ export default async function ApplicationFlow({
 	const hasAcceptedQueryParam = prefaceAccepted === "true";
 	const identity = await getUserIdentity();
 
-	if (identity.status !== null) {
+	if (!preview && identity.status !== null) {
 		redirect("/portal");
 	}
 
-	if (hasAcceptedQueryParam && identity.uid === null) {
+	if (!preview && hasAcceptedQueryParam && identity.uid === null) {
 		redirect("/login");
 	}
 
 	const deadlinePassed = hasDeadlinePassed();
 	const applicationsOpened = haveApplicationsOpened();
-	const applyBody = hasAcceptedQueryParam ? (
-		<div className="w-full max-w-4xl px-4 sm:px-6 md:px-8 my-32 mx-auto">
-			<Title applicationType={applicationType} />
-			<div className="flex justify-center w-full">{children}</div>
-		</div>
-	) : (
-		<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
-	);
+	const content =
+		hasAcceptedQueryParam || preview ? (
+			children
+		) : (
+			<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
+		);
+	// The mentor commitments use the 2027 layout as well
+	const usesCardLayout =
+		hasAcceptedQueryParam || preview || applicationType === "Mentor";
+	const showClosed = !preview && (!applicationsOpened || deadlinePassed);
+
 	return (
-		<div className="flex flex-col items-center justify-center gap-10 min-h-screen">
-			{!applicationsOpened || deadlinePassed ? (
+		<div
+			className={`flex flex-col items-center justify-center gap-10 min-h-screen ${
+				!showClosed && usesCardLayout ? "bg-form-page" : ""
+			}`}
+		>
+			{showClosed ? (
 				<ApplicationsClosed />
+			) : usesCardLayout ? (
+				<div className="mx-auto w-[calc(100%-2rem)] max-w-[1224px] py-32 lg:w-[calc(100%-10rem)] lg:py-[12rem]">
+					{content}
+				</div>
 			) : (
-				applyBody
+				content
 			)}
 		</div>
 	);

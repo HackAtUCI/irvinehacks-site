@@ -1,6 +1,9 @@
 "use client";
 
+import clsx from "clsx";
+
 import RequiredAsterisk from "./RequiredAsterisk";
+import styles from "./inputs.module.scss";
 import { useDraftContext } from "./shared/DraftContext";
 
 interface TextProps {
@@ -10,6 +13,10 @@ interface TextProps {
 	type: string;
 	placeholder: string;
 	isRequired: boolean;
+	showAsterisk?: boolean;
+	labelClass?: string;
+	/** Size and spacing of the line */
+	inputClass?: string;
 }
 
 export default function TextInput({
@@ -19,6 +26,9 @@ export default function TextInput({
 	placeholder,
 	type,
 	isRequired,
+	showAsterisk = true,
+	labelClass = styles.label,
+	inputClass = "mt-2 h-[34px] w-full text-[20px]",
 }: TextProps) {
 	const draftContext = useDraftContext();
 	const initial = draftContext?.initialValues[name];
@@ -26,11 +36,11 @@ export default function TextInput({
 
 	return (
 		<div className={containerClass}>
-			<label className="text-lg mb-2" htmlFor={name}>
-				{`${labelText} `} {isRequired && <RequiredAsterisk />}
+			<label className={labelClass} htmlFor={name}>
+				{labelText} {isRequired && showAsterisk && <RequiredAsterisk />}
 			</label>
 			<input
-				className="bg-[#e1e1e1] text-[var(--color-black)] text-lg h-10 p-1.5 rounded-md"
+				className={clsx("font-nunito", styles.textLine, inputClass)}
 				type={type}
 				name={name}
 				id={name}

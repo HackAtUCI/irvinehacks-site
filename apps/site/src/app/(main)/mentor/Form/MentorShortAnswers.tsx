@@ -1,45 +1,54 @@
 import Textfield from "@/lib/components/forms/Textfield";
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
+import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 
-interface ShortAnswersProps {
-	isTechMentor: boolean;
-	isDesignMentor: boolean;
-	hidden: boolean;
-}
+const questions = [
+	{
+		name: "mentor_interest_saq2",
+		text: "Why are you interested in being a mentor for IrvineHacks 2027?",
+		hint: "[100+ words recommended]",
+	},
+	{
+		name: "mentor_tech_saq3",
+		text: "You’re mentoring a team where one participant is taking the lead on most decisions while the other team members aren’t contributing much. How would you handle the situation?",
+	},
+	{
+		name: "mentor_interest_saq5",
+		text: "A team has a strong idea but is struggling to decide what to prioritize with the time they have left. How would you help them make that decision?",
+	},
+];
 
-export default function ShortAnswers({
-	isTechMentor,
-	isDesignMentor,
-	hidden,
-}: ShortAnswersProps) {
+export default function MentorShortAnswers() {
 	return (
-		<div className={`${hidden && "hidden"} flex flex-col gap-5 w-11/12`}>
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-				Question Prompts
-			</p>
-			<Textfield
-				name="mentor_interest_saq2"
-				labelText="Why are you interested in being a mentor for IrvineHacks 2026? (100+ words recommended)"
-				containerClass="flex flex-col w-full"
-				isRequired
-			/>
-			<Textfield
-				name="mentor_tech_saq3"
-				labelText="How would you go about helping a team that is struggling with a bug?"
-				containerClass={`${!isTechMentor && "hidden"} flex flex-col w-full`}
-				isRequired={isTechMentor}
-			/>
-			<Textfield
-				name="mentor_design_saq4"
-				labelText="How would you go about helping a team that is struggling with a design problem?"
-				containerClass={`${!isDesignMentor && "hidden"} flex flex-col w-full`}
-				isRequired={isDesignMentor}
-			/>
-			<Textfield
-				name="mentor_interest_saq5"
-				labelText="How would you help participants turn an ambitious idea into something achievable within the hackathon?"
-				containerClass="flex flex-col w-full"
-				isRequired
-			/>
-		</div>
+		<ApplicationCard className="gap-[29px]" fullHeight>
+			<ApplicationTitle>Mentor Application</ApplicationTitle>
+			<SectionHeader>Free-Response Questions</SectionHeader>
+
+			{questions.map(({ name, text, hint }, i) => (
+				<Textfield
+					key={name}
+					name={name}
+					// the number hangs to the left of the question
+					labelClass="mb-[28px] pl-[38px] -indent-[30px] max-sm:mb-4 max-sm:pl-0 max-sm:indent-0"
+					labelText={
+						<>
+							<span className="inline-block w-[30px] indent-0 max-sm:w-[24px]">
+								{i + 1}.
+							</span>
+							{text}
+							{hint && (
+								<span className="text-[20px] max-sm:text-[16px]"> {hint}</span>
+							)}
+						</>
+					}
+					containerClass="w-full"
+					isRequired
+				/>
+			))}
+
+			<ContinueButton text="Continue" className="max-w-[768px] self-center" />
+		</ApplicationCard>
 	);
 }

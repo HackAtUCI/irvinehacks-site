@@ -1,32 +1,29 @@
-import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
+import { Fragment } from "react";
+
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
-import SchoolInformation from "@/lib/components/forms/shared/SchoolInformation";
+import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
 import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
 
-import BasicInformation from "./HackerBasicInformation";
 import ProfileInformation from "./ProfileInformation";
 import ExtraQuestions from "@/lib/components/forms/shared/ExtraQuestions";
+import BasicInformation from "./HackerBasicInformation";
+import CharacterScreen from "./CharacterScreen";
+import FreeResponse from "./FreeResponse";
 
 export default function HackerForm() {
 	return (
 		<BaseForm applicationType="Hacker" applyPath="/api/user/apply">
-			<div className="w-11/12">
-				<p className="text-lg">
-					[Note] If you have any questions about IrvineHacks, please email{" "}
-					<b>
-						<span>irvinehacks2026</span>
-						<span>@gmail.com</span>
-					</b>
-					.
-				</p>
-			</div>
-			<AgeInformation />
-			<BasicInformation />
-			<SchoolInformation />
-			<ExtraQuestions />
-			<ProfileInformation />
-
-			<ResumeInformation isRequired />
+			<ApplicationScreens
+				screens={[
+					<Fragment key="information">
+						<BasicInformation />
+						<ExtraQuestions />
+						<ProfileInformation resume={<ResumeInformation isRequired />} />
+					</Fragment>,
+					<FreeResponse key="free-response" />,
+					<CharacterScreen key="character" />,
+				]}
+			/>
 		</BaseForm>
 	);
 }

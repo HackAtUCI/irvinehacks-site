@@ -21,7 +21,7 @@ import {
 	Topping,
 } from "./options";
 
-type Variant = "hacker" | "volunteer" | "mentor";
+export type Variant = "hacker" | "volunteer" | "mentor";
 type StepKey = "size" | "flavor" | "toppings" | "straws" | "name";
 
 const STEPS: Record<StepKey, { title: string; subtitle: string }> = {

@@ -64,16 +64,16 @@ export default function CheckDropdown({
 					src={dropdownChevron}
 					alt=""
 					loading="eager"
-					className="absolute left-[min(274px,calc(100%-38px))] top-1/2 -translate-y-1/2 group-open:-scale-y-100"
+					className="absolute right-[34px] max-sm:right-4 top-1/2 -translate-y-1/2 group-open:-scale-y-100"
 				/>
 			</summary>
 			<div className="absolute left-0 top-full z-20 w-full overflow-hidden rounded-b-[10px] bg-white">
-				{options.map((option, i) => {
+				{options.map((option) => {
 					if (option.value === "other") {
 						return (
 							<div
 								key={option.value}
-								className="h-[104px] border-t border-action-blue pl-[22px] pt-[20px]"
+								className="h-[104px] border-x border-t border-action-blue pl-[21px] pt-[20px]"
 							>
 								<label
 									className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${styles.choiceText}`}
@@ -104,16 +104,7 @@ export default function CheckDropdown({
 					return (
 						<label
 							key={option.value}
-							className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${
-								styles.choiceText
-							} ${
-								i === 0
-									? "pl-[22px] pt-[9px]"
-									: "border-x border-t border-action-blue pl-[21px]"
-							} ${
-								// Figma draws the row above "Other" slightly shorter
-								i === options.length - 2 ? "h-[74px]" : "h-[79px]"
-							}`}
+							className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${styles.choiceText} h-[79px] border-x border-t border-action-blue pl-[21px]`}
 						>
 							{renderCheckbox(option.value)}
 							{option.text}

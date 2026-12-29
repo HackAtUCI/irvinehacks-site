@@ -1,4 +1,5 @@
 import DropdownSelect from "@/lib/components/forms/DropdownSelect";
+import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import TextInput from "@/lib/components/forms/TextInput";
 import styles from "@/lib/components/forms/inputs.module.scss";
@@ -31,33 +32,13 @@ const ethnicityOptions = [
 
 const educationOptions = [
 	{ value: "first-year-undergrad", text: "First Year", row: 0 },
-	{
-		value: "second-year-undergrad",
-		text: "Second Year",
-		row: 0,
-		className: "sm:w-[174px]",
-	},
-	{
-		value: "third-year-undergrad",
-		text: "Third Year",
-		row: 0,
-		className: "sm:w-[154px]",
-	},
-	{
-		value: "fourth-year-undergrad",
-		text: "Fourth Year",
-		row: 0,
-		className: "sm:w-[165px]",
-	},
-	{
-		value: "fifth-year-undergrad",
-		text: "Fifth+ Year",
-		row: 0,
-		className: "sm:w-[165px]",
-	},
-	{ value: "high school", text: "High School: 18+ Years old", row: 1 },
+	{ value: "second-year-undergrad", text: "Second Year", row: 0 },
+	{ value: "third-year-undergrad", text: "Third Year", row: 0 },
+	{ value: "fourth-year-undergrad", text: "Fourth Year", row: 0 },
+	{ value: "fifth-year-undergrad", text: "Fifth+ Year", row: 0 },
+	{ value: "high school", text: "High School: 18+ years old", row: 1 },
 	{ value: "graduate", text: "Graduate", row: 1 },
-	{ value: "Masters", text: "Masters", row: 1, className: "sm:w-[144px]" },
+	{ value: "Masters", text: "Masters", row: 1 },
 	{ value: "other", text: "Other:", row: 1 },
 ];
 
@@ -87,20 +68,17 @@ export default function BasicInformation() {
 				<div
 					role="group"
 					aria-labelledby="full_name_heading"
-					className="grid grid-cols-[163px_minmax(0,1fr)] items-start max-sm:grid-cols-1"
+					className="grid grid-cols-[176px_minmax(0,1fr)] items-start max-sm:grid-cols-1"
 				>
-					<h3
-						id="full_name_heading"
-						className={`pl-[7px] max-sm:pl-0 ${styles.label}`}
-					>
-						FULL NAME:
+					<h3 id="full_name_heading" className={styles.label}>
+						FULL NAME: <RequiredAsterisk />
 					</h3>
 					<div className="grid grid-cols-[2fr_3fr] max-sm:grid-cols-1 max-sm:gap-3">
 						{/* the captions are under the lines */}
 						<TextInput
 							name="first_name"
 							labelText="First"
-							labelClass={`${captionClass} sm:pl-[46px]`}
+							labelClass={captionClass}
 							containerClass="flex min-w-0 flex-col-reverse"
 							inputClass={lineClass}
 							type="text"
@@ -151,16 +129,15 @@ export default function BasicInformation() {
 					horizontal
 					otherClass="ml-[5px] w-[79px] sm:-translate-y-1"
 					isRequired
-					showAsterisk={false}
 				/>
 
 				<MultipleSelect
 					name="is_18_older"
 					labelText={
 						<>
-							You must be 18 years or older to participate in IRVINE hacks.
+							You must be 18 years or older to participate in IrvineHacks.
 							<br className="max-sm:hidden" /> Will you meet this requirement by
-							February 12 2027?
+							February 12, 2027?
 						</>
 					}
 					labelClass="text-[24px] font-bold uppercase leading-[1.8] tracking-[0.02em] max-sm:text-[17px] max-sm:leading-normal"
@@ -168,7 +145,6 @@ export default function BasicInformation() {
 					inputType="radio"
 					horizontal
 					isRequired
-					showAsterisk={false}
 				/>
 
 				<MultipleSelect
@@ -178,7 +154,6 @@ export default function BasicInformation() {
 					inputType="radio"
 					horizontal
 					isRequired
-					showAsterisk={false}
 				/>
 
 				<div className="grid grid-cols-[minmax(0,360px)_minmax(0,360px)] items-start gap-x-[155px] max-[1383px]:gap-x-10 gap-y-5 max-[900px]:grid-cols-1">
@@ -186,26 +161,21 @@ export default function BasicInformation() {
 						name="school"
 						labelText="SCHOOL NAME:"
 						values={universityOptions}
-						showAsterisk={false}
 					/>
 					<DropdownSelect
 						name="major"
 						labelText="MAJOR:"
 						values={majorOptions}
-						containerClass="mt-1 max-[900px]:mt-0"
-						showAsterisk={false}
 					/>
 				</div>
 
 				<MultipleSelect
 					name="is_first_hackathon"
 					labelText="IS THIS YOUR FIRST HACKATHON?"
-					containerClass="mt-[29px] max-sm:mt-2"
 					values={firstHackathonOptions}
 					inputType="radio"
 					horizontal
 					isRequired
-					showAsterisk={false}
 				/>
 			</div>
 		</ApplicationCard>

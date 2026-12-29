@@ -1,5 +1,6 @@
 "use client";
 
+import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 import SimpleRadio from "@/lib/components/forms/SimpleRadio";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
 import CheckDropdown from "@/lib/components/forms/CheckDropdown";
@@ -101,14 +102,13 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 				subtitle={<SizingChart />}
 				containerClassTotal="mt-[81px] max-sm:mt-8 flex flex-col gap-3"
 				isRequired={true}
-				showAsterisk={false}
 				containerClassInputLabels="flex gap-[5px] items-center"
 				containerClassValues="flex flex-wrap gap-[17px]"
 			/>
 
 			<div className="mt-7 text-[24px] uppercase leading-[1.8] tracking-[0.02em] max-sm:text-[16px] max-sm:leading-normal">
 				<h3 className="m-0 text-[1em] font-bold max-sm:text-[19px]">
-					Dietary restrictions:
+					Dietary restrictions: <RequiredAsterisk />
 				</h3>
 				<p className="m-0 font-medium">
 					Please keep in mind that IrvineHacks takes place February 12–14. If
@@ -166,7 +166,8 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 					id="ih_reference_heading"
 					className={`mb-[37px] max-sm:mb-5 ${inputStyles.label}`}
 				>
-					Where did you hear about IrvineHacks? (Select all that apply)
+					Where did you hear about IrvineHacks? (Select all that apply){" "}
+					<RequiredAsterisk />
 				</h3>
 				<MultipleSelect
 					name="ih_reference"

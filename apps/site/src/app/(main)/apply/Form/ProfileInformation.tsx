@@ -43,12 +43,8 @@ export default function ProfileInformation({
 				aria-labelledby="areas_interested_heading"
 				className="mt-[98px] max-sm:mt-10"
 			>
-				<h3
-					id="areas_interested_heading"
-					className={`${styles.label} min-[1384px]:whitespace-nowrap`}
-				>
-					Which of the following areas of tech interests you the most for{" "}
-					<br className="hidden min-[1384px]:inline" />
+				<h3 id="areas_interested_heading" className={styles.label}>
+					Which of the following areas of tech interest you the most for
 					building a project in this upcoming hackathon? <RequiredAsterisk />
 				</h3>
 				<p className="mb-[40px] mt-[27px] text-[25px] font-normal leading-[1.364] max-sm:mb-5 max-sm:mt-3 max-sm:text-[17px]">

@@ -86,10 +86,13 @@ export default function BaseForm({
 		setSessionExpired(true);
 	}, []);
 
-	const setValue = useCallback((name: string, value: DraftFieldValue) => {
-		setFields((prev) => ({ ...prev, [name]: value }));
-		if (!previewOnly) setHasUserEdited(true);
-	}, [previewOnly]);
+	const setValue = useCallback(
+		(name: string, value: DraftFieldValue) => {
+			setFields((prev) => ({ ...prev, [name]: value }));
+			if (!previewOnly) setHasUserEdited(true);
+		},
+		[previewOnly],
+	);
 
 	useDraftAutosave(
 		applicationType,

@@ -1,9 +1,9 @@
 import TextInput from "@/lib/components/forms/TextInput";
 
 const links = [
-	{name: "linkedin", label: "LinkedIn (optional):"},
-	{name: "github", label: "GitHub profile / portfolio (optional):"},
-	{name: "portfolio", label: "Personal website (optional):"},
+	{ name: "linkedin", label: "LinkedIn (optional):" },
+	{ name: "github", label: "GitHub profile / portfolio (optional):" },
+	{ name: "portfolio", label: "Personal website (optional):" },
 ];
 
 export default function MentorProfileInformation() {

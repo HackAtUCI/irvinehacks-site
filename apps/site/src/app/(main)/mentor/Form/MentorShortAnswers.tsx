@@ -1,11 +1,13 @@
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
+import CharacterCustomizer from "@/lib/components/forms/shared/CharacterCustomizer";
 import Textfield from "@/lib/components/forms/Textfield";
 
 export default function ShortAnswers() {
 	return (
-		<div className="flex flex-col gap-5 w-11/12">
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-				Free-Response Questions
-			</p>
+		<ApplicationCard className="gap-[29px]" hidden={hidden}>
+			<SectionHeader>Question Prompts</SectionHeader>
 			<Textfield
 				name="mentor_interest_saq2"
 				labelText="1. WHY ARE YOU INTERESTED IN BEING A MENTOR FOR IRVINE HACKS 2027? [MINIMUM 100 WORDS]"
@@ -24,6 +26,13 @@ export default function ShortAnswers() {
 				containerClass="flex flex-col w-full"
 				isRequired
 			/>
-		</div>
+			<p className="m-0 text-[20px] max-sm:text-[17px]">
+				Our IrvineHacks 2026 theme is cyberpunk! Want to design a cyberpunk
+				avatar? Pick their augmentations, accessories, and companion, and just
+				have fun creating your character.
+			</p>
+			<CharacterCustomizer />
+			<ContinueButton text="Submit" />
+		</ApplicationCard>
 	);
 }

@@ -1,27 +1,11 @@
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
-import SimpleRadio from "@/lib/components/forms/SimpleRadio";
-import TextInput from "@/lib/components/forms/TextInput";
-import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
-{/* TODO: CHECK HOW TO ADD TECH/HARDWARE MENTOR INFO */}
-const experienceRatings = ["1", "2", "3", "4", "5"].map((rating) => ({
-	labelText: rating,
-	inputValue: rating,
-}));
-
-const designTools = [
-	{ value: "figma", text: "Figma" },
-	{ value: "affinity", text: "Affinity" },
-	{ value: "photoshop", text: "Adobe Photoshop" },
-	{ value: "illustrator", text: "Adobe Illustrator" },
-	{ value: "indesign", text: "Adobe InDesign" },
-	{ value: "framer", text: "Framer" },
-	{ value: "other", text: "Other (please specify):" },
-];
-
-const yesNoOptions = [
-	{ value: "Yes", text: "Yes" },
-	{ value: "No", text: "No" },
-];
+import { MultipleSelectSet } from "@/lib/components/forms/MultipleSelectSet/MultipleSelectSet";
+import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
+import Slider from "@/lib/components/forms/Slider";
+import Textfield from "@/lib/components/forms/Textfield";
+import styles from "@/lib/components/forms/inputs.module.scss";
 
 const techExperienceOptions = [
 	{ value: "python", text: "Python" },
@@ -69,60 +53,86 @@ interface ExperienceInformationProps {
 
 export default function MentorExperienceInformation() {
 	return (
-		<div className="flex flex-col gap-10 w-11/12">
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-				Personal Information Continued
-			</p>
+		<div className={`${!isTechMentor && "hidden"} flex flex-col gap-20`}>
+			<div className="flex flex-col gap-20 w-full">
+				<Slider
+					containerClass="w-full"
+					labelText="Rate your experience with Git:"
+					pretext="No Experience"
+					postText="Expert"
+					name="git_experience"
+				/>
+				<Slider
+					containerClass="w-full"
+					labelText="Rate your experience with Arduino IDE:"
+					pretext="No Experience"
+					postText="Expert"
+					name="arduino_experience"
+				/>
+			</div>
+			<MultipleSelectSet
+				className="flex flex-col gap-10 w-full"
+				labelText="List of Technical Skills"
+				isRequired={isTechMentor}
+			>
+				<div className="w-full flex flex-col gap-10 sm:gap-0 sm:flex-row">
+					<div className="w-full sm:w-1/2">
+						<p className={`m-0 mb-[18px] ${styles.label}`}>Tech</p>
+						<MultipleSelect
+							name="tech_experienced_technologies"
+							labelText=""
+							containerClass="w-full"
+							inputType="checkbox"
+							values={techExperienceOptions}
+						/>
+					</div>
+					<div className="w-full sm:w-1/2">
+						<p className={`m-0 mb-[18px] ${styles.label}`}>Hardware</p>
+						<MultipleSelect
+							name="hardware_experienced_technologies"
+							labelText=""
+							containerClass="w-full"
+							inputType="checkbox"
+							values={hardwareExperienceOptions}
+						/>
+					</div>
+				</div>
+			</MultipleSelectSet>
+		</div>
+	);
+}
 
-			<TextInput
-				name="mentor_pre_experience_saq1"
-				labelText="HAVE YOU PARTICIPATED OR MENTORED AT A HACKATHON BEFORE? IF SO, PLEASE LIST WHICH ONES. IF NOT, PUT N/A."
-				containerClass="flex flex-col w-full"
-				isRequired
-				type="text"
-				placeholder=""
-			/>
-
-			<SimpleRadio
-				name="figma_experience"
-				values={experienceRatings}
-				title="RATE YOUR EXPERIENCE WITH FIGMA [DESIGN]"
-				titleClass="text-lg m-0 mb-4"
-				subtitle={
-					<span className="text-sm">
-						No Experience to Expert on a 1-5 scale
-					</span>
-				}
-				containerClassTotal="flex flex-col w-full"
-				isRequired
-				labelClass="text-lg"
-				containerClassInputLabels="flex gap-2 items-center"
-				containerClassValues="flex flex-wrap gap-10"
-			/>
-
-			<MultipleSelect
-				name="design_experienced_tools"
-				labelText="DESIGN TOOLS YOU ARE PROFICIENT IN:"
-				containerClass="flex flex-col w-full"
-				inputType="checkbox"
-				values={designTools}
-				isRequired
-			/>
-
-			<MultipleSelect
-				name="resume_share_to_sponsors"
-				labelText="WOULD YOU LIKE US TO SHARE YOUR RESUME WITH OUR SPONSORS?"
-				containerClass="flex flex-col w-full"
-				inputType="radio"
-				values={yesNoOptions}
-				horizontal
-			/>
-
-			<ResumeInformation
-				isRequired
-				labelText="UPLOAD YOUR RESUME:"
-				buttonText="Select a file"
-			/>
+function DesignMentorQuestions({
+	isDesignMentor,
+}: {
+	isDesignMentor: boolean;
+}) {
+	return (
+		<div className={`${!isDesignMentor && "hidden"} flex flex-col gap-20`}>
+			<div className="flex flex-col gap-20 w-full">
+				<Slider
+					containerClass="w-full"
+					labelText="Rate your experience with Figma:"
+					pretext="No Experience"
+					postText="Expert"
+					name="figma_experience"
+				/>
+			</div>
+			<div className="flex flex-col gap-10 w-full">
+				<p className={`m-0 ${styles.label}`}>
+					List of Design Tools <RequiredAsterisk />
+				</p>
+				<div className="w-full flex flex-col gap-10 sm:gap-0 sm:flex-row">
+					<MultipleSelect
+						name="design_experienced_tools"
+						labelText=""
+						containerClass="w-full"
+						inputType="checkbox"
+						values={designToolOptions}
+						isRequired={isDesignMentor}
+					/>
+				</div>
+			</div>
 		</div>
 	);
 }
@@ -134,23 +144,19 @@ export default function ExperienceInformation({
 	hidden,
 }: ExperienceInformationProps) {
 	return (
-		<div className={`${hidden && "hidden"} flex flex-col gap-20 w-11/12`}>
-			<div className="flex flex-col gap-5 w-11/12">
-				<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-					Skills Showcase
-				</p>
-				<Textfield
-					name="mentor_prev_experience_saq1"
-					labelText="Have you participated or mentored at a hackathon before? If so, please list which ones. e.g. IrvineHacks 2024 (Hacker), ZotHacks 2024 (Mentor)"
-					containerClass="flex flex-col w-full"
-					textAreaClass="h-36"
-					isRequired={false}
-				/>
-			</div>
+		<ApplicationCard className="gap-14" hidden={hidden}>
+			<SectionHeader>Skills Showcase</SectionHeader>
+			<Textfield
+				name="mentor_prev_experience_saq1"
+				labelText="Have you participated or mentored at a hackathon before? If so, please list which ones. e.g. IrvineHacks 2024 (Hacker), ZotHacks 2024 (Mentor)"
+				containerClass="flex flex-col w-full"
+				textAreaClass="h-36"
+				isRequired={false}
+			/>
 
 			<TechMentorQuestions isTechMentor={isTechMentor} />
 			<DesignMentorQuestions isDesignMentor={isDesignMentor} />
-		</div>
+		</ApplicationCard>
 	);
 }
 

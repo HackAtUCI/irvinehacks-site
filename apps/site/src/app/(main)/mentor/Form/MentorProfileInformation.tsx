@@ -2,7 +2,7 @@ import TextInput from "@/lib/components/forms/TextInput";
 
 export default function MentorProfileInformation() {
 	return (
-		<div className= "flex flex-col gap-5 w-11/12">
+		<div className="flex flex-col gap-7">
 			<TextInput
 				name="profile"
 				labelText="GITHUB / PORTFOLIO / LINKEDIN LINK (OPTIONAL):"

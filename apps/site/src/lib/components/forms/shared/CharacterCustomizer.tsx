@@ -86,7 +86,7 @@ export const CharacterCustomizer = () => {
 	};
 
 	return (
-		<div className="relative w-full border-white border-4 rounded-xl bg-gradient-to-b from-[#02031D] via-[#090D83] via-54% to-[#090D83]">
+		<div className="relative w-full text-white border-white border-4 rounded-xl bg-gradient-to-b from-[#02031D] via-[#090D83] via-54% to-[#090D83]">
 			<input
 				type="text"
 				name="character_head_index"

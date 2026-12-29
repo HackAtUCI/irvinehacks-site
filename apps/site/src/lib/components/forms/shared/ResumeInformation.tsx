@@ -2,10 +2,9 @@
 
 import { ChangeEvent, useState } from "react";
 
-import { FileCheck, FileText, FileWarning } from "lucide-react";
-
 import OutputFeedBack from "./ResumeOutputFeedback";
 import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
+import styles from "@/lib/components/forms/inputs.module.scss";
 
 class InvalidFile extends Error {
 	constructor(message: string) {
@@ -28,7 +27,6 @@ export default function ResumeInformation({
 	buttonText,
 }: ResumeInformationProps) {
 	const [resumePath, setResumePath] = useState<string>("");
-	const [hasUploaded, setHasUploaded] = useState<boolean>(false);
 	const [errorMessage, setErrorMessage] = useState<string>("");
 
 	const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
@@ -43,7 +41,6 @@ export default function ResumeInformation({
 		} catch {
 			event.target.value = "";
 		}
-		setHasUploaded(true);
 	};
 
 	const handleFile = (file: File | null) => {
@@ -63,25 +60,20 @@ export default function ResumeInformation({
 	};
 
 	return (
-		<div className={`${hidden && "hidden"} flex flex-col items-start w-11/12`}>
-			<label className="text-lg mb-2">
-				{labelText} {isRequired && <RequiredAsterisk />}
-			</label>
+		<div
+			className={`${hidden ? "hidden" : ""} relative flex flex-col items-start`}
+		>
+			<h3 className={`${styles.label} mb-[18px]`}>
+				Upload your resume: {isRequired && <RequiredAsterisk />}
+			</h3>
 			<label
 				htmlFor="resume_upload"
-				className="cursor-pointer mb-3 p-5 rounded-xl text-[#000] bg-[#e1e1e1]"
+				className={`${styles.selectBox} flex items-center justify-center`}
 			>
-				{!hasUploaded ? (
-					<FileText className="m-auto" width={50} height={50} />
-				) : errorMessage === "" ? (
-					<FileCheck className="m-auto" width={50} height={50} color="green" />
-				) : (
-					<FileWarning className="m-auto" width={50} height={50} color="red" />
-				)}
-				<h2 className="text-center">{buttonText}</h2>
+				Select a file
 			</label>
 			<input
-				className="opacity-0 absolute"
+				className="absolute opacity-0"
 				name="resume"
 				id="resume_upload"
 				type="file"

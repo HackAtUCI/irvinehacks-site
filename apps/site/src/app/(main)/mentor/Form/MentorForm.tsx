@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
 import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
 import SchoolInformation from "@/lib/components/forms/shared/SchoolInformation";
@@ -61,8 +64,10 @@ function MentorFormFields() {
 
 	return (
 		<>
-			<div className="w-11/12">
-				<p className="text-lg">
+			<ApplicationCard className="gap-[29px]">
+				<ApplicationTitle>Mentor Application</ApplicationTitle>
+				<SectionHeader>Personal Information</SectionHeader>
+				<p className="m-0 text-[20px] max-sm:text-[17px]">
 					[Note] If you have any questions about IrvineHacks or being a mentor,
 					please email{" "}
 					<b>
@@ -71,24 +76,21 @@ function MentorFormFields() {
 					</b>
 					.
 				</p>
-			</div>
 
-			<ControlledMultipleSelect
-				name="mentor_type"
-				containerClass="w-11/12"
-				labelText="What type of mentor are you applying for? Select at least one option."
-				values={[
-					{ value: "is_tech_mentor", text: "Tech" },
-					{ value: "is_design_mentor", text: "Design" },
-				]}
-				controlledObject={mentorSelection}
-				setControlledObject={setMentorSelection}
-				inputType="checkbox"
-				isRequired
-			/>
-			<div className="w-11/12">
-				<p className="text-lg">
-					[<strong className="text-[#FBA80A]">Tech Mentor</strong>]: Tech
+				<ControlledMultipleSelect
+					name="mentor_type"
+					labelText="What type of mentor are you applying for? Select at least one option."
+					values={[
+						{ value: "is_tech_mentor", text: "Tech" },
+						{ value: "is_design_mentor", text: "Design" },
+					]}
+					controlledObject={mentorSelection}
+					setControlledObject={setMentorSelection}
+					inputType="checkbox"
+					isRequired
+				/>
+				<p className="m-0 text-[20px] max-sm:text-[17px]">
+					[<strong className="text-action-blue">Tech Mentor</strong>]: Tech
 					mentors help hackers with technical challenges during the hackathon.
 					This includes debugging code, troubleshooting hardware, advising on
 					tools and tech stacks, and helping teams scope their ideas into
@@ -96,21 +98,21 @@ function MentorFormFields() {
 					Tech mentors guide teams through problem-solving without building the
 					project for them.
 				</p>
-			</div>
-			<div className="w-11/12">
-				<p className="text-lg">
-					[<strong className="text-[#FBA80A]">Design Mentor</strong>]: Design
+				<p className="m-0 text-[20px] max-sm:text-[17px]">
+					[<strong className="text-action-blue">Design Mentor</strong>]: Design
 					mentors help hackers with UX, UI, and visual design. This includes
 					giving feedback on user flows, wireframes, and prototypes, improving
 					usability and accessibility, and helping teams turn ideas into clear,
 					intuitive designs that can be completed during the hackathon.
 				</p>
-			</div>
-			<AgeInformation hidden={hidden} />
+			</ApplicationCard>
 
-			<BasicInformation />
-			<MentorEventInformation />
-			<SchoolInformation hidden={hidden} />
+			<ApplicationCard className="gap-10" hidden={hidden}>
+				<SectionHeader>Personal Information Continued</SectionHeader>
+				<AgeInformation />
+				<BasicInformation />
+				<SchoolInformation />
+			</ApplicationCard>
 			<ShiftAvailability hidden={hidden} />
 			<ExtraQuestions hidden={hidden} />
 
@@ -120,20 +122,20 @@ function MentorFormFields() {
 				hidden={hidden}
 			/>
 
-			<ResumeInformation isRequired hidden={hidden} />
-			<MultipleSelect
-				name="resume_share_to_sponsors"
-				containerClass="w-11/12"
-				labelText="Would you like us to share your resume with our sponsors?"
-				values={[
-					{ value: "yes", text: "Yes" },
-					{ value: "no", text: "No" },
-				]}
-				inputType="radio"
-				hidden={hidden}
-			/>
-
-			<ProfileInformation hidden={hidden} />
+			<ApplicationCard className="gap-10" hidden={hidden}>
+				<SectionHeader>Resume and Links</SectionHeader>
+				<ResumeInformation isRequired />
+				<MultipleSelect
+					name="resume_share_to_sponsors"
+					labelText="Would you like us to share your resume with our sponsors?"
+					values={[
+						{ value: "yes", text: "Yes" },
+						{ value: "no", text: "No" },
+					]}
+					inputType="radio"
+				/>
+				<ProfileInformation />
+			</ApplicationCard>
 			<ShortAnswers
 				isTechMentor={mentorSelection.is_tech_mentor}
 				isDesignMentor={mentorSelection.is_design_mentor}

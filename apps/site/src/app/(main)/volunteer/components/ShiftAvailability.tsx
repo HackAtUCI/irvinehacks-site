@@ -1,11 +1,12 @@
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
+
 import DayShift from "./DayShift";
 
 export default function ShiftAvailability({ hidden }: { hidden?: boolean }) {
 	return (
-		<div
-			className={hidden ? "hidden" : "flex flex-col gap-10 items-start w-11/12"}
-		>
-			<div className="text-4xl font-bold">Shift Availability</div>
+		<ApplicationCard className="gap-10" hidden={hidden}>
+			<SectionHeader>Shift Availability</SectionHeader>
 			<div className="w-full flex flex-col items-center gap-10">
 				<DayShift
 					shiftText="February 27 - Friday Shift"
@@ -26,6 +27,6 @@ export default function ShiftAvailability({ hidden }: { hidden?: boolean }) {
 					endHour={19}
 				/>
 			</div>
-		</div>
+		</ApplicationCard>
 	);
 }

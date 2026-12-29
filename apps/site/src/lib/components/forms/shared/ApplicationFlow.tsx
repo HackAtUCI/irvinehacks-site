@@ -6,7 +6,6 @@ import haveApplicationsOpened from "@/lib/utils/haveApplicationsOpened";
 
 import ApplicationsClosed from "./ApplicationsClosed/ApplicationsClosed";
 import ApplyConfirm from "./ApplyConfirmation/ApplyConfirm";
-import Title from "./Title/Title";
 import getUserIdentity from "@/lib/utils/getUserIdentity";
 
 export const revalidate = 60;
@@ -37,23 +36,24 @@ export default async function ApplicationFlow({
 		redirect("/login");
 	}
 
-	const deadlinePassed = !isLocalPreview && hasDeadlinePassed();
-	const applicationsOpened = isLocalPreview || haveApplicationsOpened();
-	const applyBody = hasAcceptedQueryParam || isLocalPreview ? (
-		<div className="w-full max-w-4xl px-4 sm:px-6 md:px-8 my-32 mx-auto">
-			<Title applicationType={applicationType} />
-			<div className="flex justify-center w-full">{children}</div>
+	const deadlinePassed = hasDeadlinePassed();
+	const applicationsOpened = haveApplicationsOpened();
+	const applyBody = hasAcceptedQueryParam ? (
+		<div className="mx-auto w-[calc(100%-2rem)] max-w-[1224px] py-32 lg:w-[calc(100%-10rem)] lg:py-[12rem]">
+			{children}
 		</div>
 	) : (
 		<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
 	);
+	const showClosed = !applicationsOpened || deadlinePassed;
+
 	return (
-		<div className="flex flex-col items-center justify-center gap-10 min-h-screen">
-			{!applicationsOpened || deadlinePassed ? (
-				<ApplicationsClosed />
-			) : (
-				applyBody
-			)}
+		<div
+			className={`flex flex-col items-center justify-center gap-10 min-h-screen ${
+				!showClosed && hasAcceptedQueryParam ? "bg-form-page" : ""
+			}`}
+		>
+			{showClosed ? <ApplicationsClosed /> : applyBody}
 		</div>
 	);
 }

@@ -76,6 +76,23 @@
 	--color-form-field: #d9d9d9;
 	--color-form-link: #4a6e94;
 	--color-form-note: #315c89;
+
+	/* Slurpee builder */
+	--color-slurpee-empty: #d9d9d9;
+	--color-slurpee-ramune: #87d3ff;
+	--color-slurpee-yakult: #ffedbc;
+	--color-slurpee-melon: #cfeb75;
+	--color-slurpee-strawberry: #ffbed6;
+	--color-slurpee-grape: #d8b8fa;
+	--color-slurpee-boba: #26201d;
+	--color-slurpee-mochi: #ffe2c9;
+	--color-slurpee-pearls: #ffa387;
+	--color-slurpee-jelly: #dcccff;
+	--color-slurpee-cream: #fbfaef;
+	--color-slurpee-sprinkles: #aad0fc;
+	--color-slurpee-gummy: #ffbbdc;
+	--color-slurpee-button: #deeaf6;
+	--color-slurpee-shelf: #949494;
 }
 
 html {

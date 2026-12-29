@@ -3,8 +3,8 @@ import { Fragment } from "react";
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
 import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
 import ExtraQuestions from "@/lib/components/forms/shared/ExtraQuestions";
+import SlurpeeScreen from "@/lib/components/forms/shared/SlurpeeBuilder/SlurpeeScreen";
 
-import CharacterScreen from "../../apply/Form/CharacterScreen";
 import BasicInformation from "./MentorBasicInformation";
 import ExperienceInformation from "./MentorExperienceInformation";
 import ShortAnswers from "./MentorShortAnswers";
@@ -37,7 +37,11 @@ export default function MentorForm({
 						<ExperienceInformation />
 					</Fragment>,
 					<ShortAnswers key="free-response" />,
-					<CharacterScreen key="character" />, // the slurpee builder
+					<SlurpeeScreen
+						key="slurpee"
+						title="Mentor Application"
+						variant="mentor"
+					/>,
 				]}
 			/>
 		</BaseForm>

@@ -2,6 +2,11 @@ import axios from "axios";
 import useSWR from "swr";
 
 import { ParticipantRole, Status, Uid, Score } from "@/lib/userRecord";
+import {
+	CupSize,
+	Flavor,
+	Topping,
+} from "@/lib/components/forms/shared/SlurpeeBuilder/options";
 
 export type Review = [string, Uid, Score, string | null];
 
@@ -98,10 +103,11 @@ export interface IrvineHacksMentorApplicationData extends BaseApplicationData {
 	friday_availability: ReadonlyArray<number>;
 	saturday_availability: ReadonlyArray<number>;
 	sunday_availability: ReadonlyArray<number>;
-	character_head_index: number;
-	character_body_index: number;
-	character_feet_index: number;
-	character_companion_index: number;
+	slurpee_cup_size: CupSize;
+	slurpee_flavor: Flavor;
+	slurpee_toppings: Topping[];
+	slurpee_straws: number;
+	slurpee_name: string;
 	mentor_prev_experience_saq1: string | null;
 	// Tech mentor specific
 	github: string | null;

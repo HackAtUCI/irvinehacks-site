@@ -131,6 +131,14 @@ class BaseApplicationData(BaseModel):
 
 Hour = Annotated[int, Field(ge=7, lt=24)]
 
+SlurpeeCupSize = Literal["small", "medium", "large"]
+SlurpeeFlavor = Literal[
+    "creativity", "explorer", "problem_solving", "communication", "project_management"
+]
+SlurpeeTopping = Literal[
+    "software", "hardware", "ai_data", "infrastructure", "industry", "design", "fun"
+]
+
 
 class BaseMentorApplicationData(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, str_max_length=254)
@@ -165,10 +173,11 @@ class BaseMentorApplicationData(BaseModel):
     mentor_design_saq4: str = Field(max_length=2048)
     mentor_interest_saq5: str = Field(max_length=2048)
 
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=1, le=1)
+    slurpee_name: str = Field(max_length=50)
 
     friday_availability: list[Hour] = []
     saturday_availability: list[Hour] = []

@@ -264,6 +264,12 @@ async def application(
     if not user_record:
         return ApplicationData()
 
+    # TODO: remove once every application type stores slurpees and the portal shows them
+    # Only the mentor app has slurpees so far; the others still use CharacterCustomizer
+    stored = user_record.get("application_data") or {}
+    if not all(field in stored for field in CharacterIndexes.model_fields):
+        return ApplicationData()
+
     return ApplicationData(**user_record)
 
 
@@ -954,6 +960,7 @@ def _parsed_form(form: FormData) -> dict[str, Any]:
         "friday_availability",
         "saturday_availability",
         "sunday_availability",
+        "slurpee_toppings",
     }
 
     data: dict[str, Any] = {}

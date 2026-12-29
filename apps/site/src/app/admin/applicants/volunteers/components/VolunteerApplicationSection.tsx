@@ -1,6 +1,7 @@
 import ColumnLayout from "@cloudscape-design/components/column-layout";
 import TextContent from "@cloudscape-design/components/text-content";
 
+import { hackEvents, volunteerTasks } from "@/app/(main)/volunteer/options";
 import {
 	VolunteerApplicationData,
 	VolunteerApplicationQuestion,
@@ -39,6 +40,7 @@ const IH_REFERENCE_LABELS: Record<string, string> = {
 	instagram: "Instagram",
 	classes: "Classes (Ed, Canvas, Announcements, etc.)",
 	word_of_mouth: "Word of Mouth",
+	hack_uci_event: "Hack @ UCI Event",
 	other: "Other",
 };
 
@@ -46,6 +48,9 @@ const LIST_LABELS: Record<string, string> = {
 	...PRONOUNS_LABELS,
 	...DIETARY_RESTRICT_LABELS,
 	...IH_REFERENCE_LABELS,
+	...Object.fromEntries(
+		[...hackEvents, ...volunteerTasks].map(({ value, text }) => [value, text]),
+	),
 };
 
 const SINGLE_ANSWER_LABELS: Record<string, string> = {
@@ -69,6 +74,8 @@ function ApplicationResponse({ value }: ApplicationResponseProps) {
 	switch (typeof value) {
 		case "boolean":
 			return <p>{value ? "Yes" : "No"}</p>;
+		case "number":
+			return <p>{value}</p>;
 		case "string":
 			if (value.startsWith("http")) {
 				return (

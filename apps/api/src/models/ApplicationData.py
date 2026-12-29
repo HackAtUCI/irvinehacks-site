@@ -16,6 +16,7 @@ from pydantic import (
     field_validator,
     field_serializer,
     model_serializer,
+    model_validator,
 )
 
 
@@ -139,6 +140,19 @@ SlurpeeTopping = Literal[
     "software", "hardware", "ai_data", "infrastructure", "industry", "design", "fun"
 ]
 
+VolunteerTask = Literal[
+    "setup_inventory",
+    "teardown",
+    "floor_security",
+    "food_service",
+    "info_snack_table",
+    "social_events",
+    "sponsor_support",
+    "workshop_support",
+]
+MIN_VOLUNTEER_HOURS = 10
+MAX_VOLUNTEER_HOURS = 33
+
 
 class BaseMentorApplicationData(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, str_max_length=254)
@@ -192,28 +206,37 @@ class BaseVolunteerApplicationData(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, str_max_length=1024)
 
     pronouns: StringList = []
-    # ethnicity: str
+    ethnicity: str
     is_18_older: bool
+    is_first_hackathon: bool
     t_shirt_size: Literal["S", "M", "L", "XL"]
     school: str
     education_level: str
     major: str
     # Field for question: "How did you hear about IrvineHacks?"
     ih_reference: list[str] = []
-    frq_volunteer: str = Field(max_length=2048)
-    frq_memory: str = Field(max_length=2048)
+    hack_uci_events: list[str] = []
     dietary_restrictions: StringList = []
     allergies: Union[str, None] = Field(None, max_length=2048)
-    frq_volunteer_allergy: Optional[str] = ""
-
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
 
     friday_availability: list[Hour] = []
     saturday_availability: list[Hour] = []
     sunday_availability: list[Hour] = []
+    volunteer_hours: int = Field(ge=MIN_VOLUNTEER_HOURS, le=MAX_VOLUNTEER_HOURS)
+    volunteer_tasks: list[VolunteerTask] = Field(min_length=1)
+
+    frq_volunteer: str = Field(max_length=2048)
+    frq_wish: str = Field(max_length=2048)
+
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=1, le=1)
+    slurpee_name: str = Field(max_length=50)
+
+    _validate_frq_words = field_validator("frq_volunteer", "frq_wish")(
+        validate_150_words
+    )
 
 
 class BaseZotHacksHackerApplicationData(BaseModel):
@@ -315,6 +338,19 @@ class RawVolunteerApplicationData(BaseVolunteerApplicationData):
     last_name: str
     resume: None = None  # to simplify usage of union
     application_type: Literal["Volunteer"]
+
+    @model_validator(mode="after")
+    def check_minimum_availability(self) -> "RawVolunteerApplicationData":
+        available_hours = (
+            len(set(self.friday_availability))
+            + len(set(self.saturday_availability))
+            + len(set(self.sunday_availability))
+        )
+        if available_hours < MIN_VOLUNTEER_HOURS:
+            raise ValueError(
+                f"Availability must be at least {MIN_VOLUNTEER_HOURS} hours."
+            )
+        return self
 
 
 class RawZotHacksHackerApplicationData(BaseZotHacksHackerApplicationData):

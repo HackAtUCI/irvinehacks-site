@@ -1,8 +1,9 @@
 import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
 import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
-import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
 import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 import styles from "@/lib/components/forms/inputs.module.scss";
+
+import AcknowledgeForm from "./AcknowledgeForm";
 
 interface MentorCommitmentsProps {
 	isLoggedIn: boolean;
@@ -61,27 +62,10 @@ export default function MentorCommitments({
 				</p>
 			</div>
 
-			{/* A GET form lets the browser enforce the checkbox before continuing */}
-			<form
-				method="get"
-				action={isLoggedIn ? applicationURL : "/login"}
-				className="mt-[46px] flex flex-col gap-[86px] max-sm:mt-4 max-sm:gap-8"
-			>
-				{isLoggedIn ? (
-					<input type="hidden" name="prefaceAccepted" value="true" />
-				) : (
-					<input type="hidden" name="return_to" value={applicationURL} />
-				)}
-				<label
-					className={`flex cursor-pointer items-center gap-[11px] sm:pl-[34px] ${styles.choiceText}`}
-				>
-					<input type="checkbox" className={styles.choice} required />
-					By checking this box, you have acknowledged the commitments above.
-				</label>
-				<ContinueButton
-					text={isLoggedIn ? "Continue to Applications ➔" : "Log in to Apply ➔"}
-				/>
-			</form>
+			<AcknowledgeForm
+				isLoggedIn={isLoggedIn}
+				applicationURL={applicationURL}
+			/>
 		</ApplicationCard>
 	);
 }

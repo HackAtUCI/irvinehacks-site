@@ -2,7 +2,9 @@
 
 import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 import SimpleRadio from "@/lib/components/forms/SimpleRadio";
-import MultipleSelect from "@/lib/components/forms/MultipleSelect";
+import MultipleSelect, {
+	SelectOption,
+} from "@/lib/components/forms/MultipleSelect";
 import CheckDropdown from "@/lib/components/forms/CheckDropdown";
 import inputStyles from "@/lib/components/forms/inputs.module.scss";
 import { useState } from "react";
@@ -72,7 +74,13 @@ const ihReferences = [
 	{ value: "other", text: "Other:" },
 ];
 
-export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
+export default function ExtraQuestions({
+	hidden,
+	extraReferences = [],
+}: {
+	hidden?: boolean;
+	extraReferences?: SelectOption[];
+}) {
 	const draft = useDraftContext();
 	const savedDietary = draft?.initialValues.dietary_restrictions;
 	const [dietary, setDietary] = useState<string[]>(() =>
@@ -175,7 +183,7 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 					name="ih_reference"
 					labelText=""
 					inputType="checkbox"
-					values={ihReferences}
+					values={[...ihReferences, ...extraReferences]}
 					isRequired={true}
 				/>
 			</div>

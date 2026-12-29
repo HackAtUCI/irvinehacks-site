@@ -3,6 +3,7 @@
 import {
 	FormEvent,
 	PropsWithChildren,
+	ReactNode,
 	useCallback,
 	useEffect,
 	useState,
@@ -41,15 +42,18 @@ interface BaseFormProps {
 	applicationType: "Hacker" | "Mentor" | "Volunteer";
 	applyPath: string;
 	previewOnly?: boolean;
+	submittedContent?: ReactNode;
 }
 
 export default function BaseForm({
 	applicationType,
 	applyPath,
 	previewOnly = false,
+	submittedContent,
 	children,
 }: PropsWithChildren<BaseFormProps>) {
 	const [submitting, setSubmitting] = useState(false);
+	const [submitted, setSubmitted] = useState(false);
 	const [sessionExpired, setSessionExpired] = useState(false);
 	const [fields, setFields] = useState<Record<string, DraftFieldValue>>({});
 	const [hasUserEdited, setHasUserEdited] = useState(false);
@@ -97,9 +101,14 @@ export default function BaseForm({
 	useDraftAutosave(
 		applicationType,
 		fields,
-		hasUserEdited,
+		hasUserEdited && !submitting && !submitted,
 		handleSessionExpired,
 	);
+
+	const showSubmitted = () => {
+		setSubmitted(true);
+		window.scrollTo({ top: 0, behavior: "instant" });
+	};
 
 	const handleSubmit = async (
 		event: FormEvent<HTMLFormElement>,
@@ -107,7 +116,10 @@ export default function BaseForm({
 		// Disable native post submission
 		event.preventDefault();
 
-		if (previewOnly) return;
+		if (previewOnly) {
+			if (submittedContent) showSubmitted();
+			return;
+		}
 
 		// On the chance that a user presses submit after the deadline,
 		// this check is to prevent the application from submitting
@@ -145,6 +157,11 @@ export default function BaseForm({
 			if (res.status === 201) {
 				console.log("Application submitted");
 
+				if (submittedContent) {
+					showSubmitted();
+					return;
+				}
+
 				// Use window.location instead of router.push in order
 				// to force reload the page to allow user identity to
 				// update with the new status
@@ -172,6 +189,8 @@ export default function BaseForm({
 			to restore your session and then try submitting again.
 		</p>
 	);
+
+	if (submitted) return <>{submittedContent}</>;
 
 	return (
 		<form

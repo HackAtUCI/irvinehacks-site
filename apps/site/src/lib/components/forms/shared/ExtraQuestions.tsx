@@ -8,6 +8,7 @@ import { useState } from "react";
 import ApplicationCard from "./ApplicationCard";
 import { useDraftContext } from "./DraftContext";
 import SectionHeader from "./SectionHeader";
+import SizingChart from "./SizingChart";
 
 const sizes = [
 	{ labelText: "Small", inputValue: "S" },
@@ -97,16 +98,7 @@ export default function ExtraQuestions({ hidden }: { hidden?: boolean }) {
 				values={sizes}
 				title="T-SHIRT SIZE:"
 				titleClass="m-0 text-[25px] font-bold leading-[40px] max-sm:text-[19px] max-sm:leading-[30px]"
-				subtitle={
-					<a
-						href="https://drive.google.com/file/d/1Pzz5KYmFGCSGXuVOg2E9znkYVfun0X4w/view?usp=sharing"
-						className="text-[20px] font-semibold uppercase text-form-link max-sm:text-[16px]"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						View sizing chart
-					</a>
-				}
+				subtitle={<SizingChart />}
 				containerClassTotal="mt-[81px] max-sm:mt-8 flex flex-col gap-3"
 				isRequired={true}
 				showAsterisk={false}

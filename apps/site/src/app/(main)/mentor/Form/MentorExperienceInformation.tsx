@@ -20,7 +20,6 @@ import ProfileInformation from "./MentorProfileInformation";
 const ratingOptions = ["1", "2", "3", "4", "5"].map((rating) => ({
 	value: rating,
 	text: rating,
-	className: "sm:w-[98px]",
 }));
 
 const techSkills = [
@@ -82,7 +81,11 @@ function ExperienceRating({
 			<p className="m-0 mb-[18px] text-[19px] max-sm:text-[15px]">
 				No Experience to Expert on a 1-5 scale
 			</p>
-			<div role="group" aria-labelledby={`${name}_heading`}>
+			<div
+				role="group"
+				aria-labelledby={`${name}_heading`}
+				className="sm:[&_label]:min-w-[68px]"
+			>
 				<MultipleSelect
 					name={name}
 					labelText=""
@@ -96,8 +99,6 @@ function ExperienceRating({
 	);
 }
 
-// Keeps the picked skills in the draft, and tells the surrounding
-// MultipleSelectSet whether anything is picked
 function SkillDropdown({
 	name,
 	label,
@@ -171,12 +172,10 @@ export default function MentorExperienceInformation() {
 				<ExperienceRating name="arduino_experience">
 					Rate your experience with Arduino IDE
 				</ExperienceRating>
-				{/* optional, but the API returns a 422 if the field is missing */}
 				{!draft?.initialValues.arduino_experience && (
 					<input type="hidden" name="arduino_experience" value="" />
 				)}
 
-				{/* at least one skill from either dropdown */}
 				<MultipleSelectSet
 					className="flex flex-col gap-[18px]"
 					labelText="List of technical skills"

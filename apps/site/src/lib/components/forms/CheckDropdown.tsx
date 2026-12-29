@@ -7,7 +7,6 @@ import clsx from "clsx";
 import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
 import styles from "./inputs.module.scss";
 
-// With `firstIsNone`, picking the first option clears the others, and vice versa
 export default function CheckDropdown({
 	options,
 	selected,
@@ -81,7 +80,6 @@ export default function CheckDropdown({
 		<details
 			ref={detailsRef}
 			className="group relative w-[360px] max-w-full"
-			// open on invalid so the required message is visible
 			onInvalidCapture={(e) => (e.currentTarget.open = true)}
 			// close when tabbing out of the dropdown
 			onBlur={(e) => {
@@ -101,8 +99,7 @@ export default function CheckDropdown({
 				title={selectedText || undefined}
 				className={clsx(
 					styles.selectBox,
-					"relative flex list-none items-center border border-transparent max-sm:pl-4 group-open:rounded-b-none group-open:border-action-blue [&::-webkit-details-marker]:hidden",
-					hasSelection ? "pl-4 pr-14" : "pl-[34px]",
+					"relative flex list-none items-center border border-transparent pl-[34px] pr-[72px] max-sm:pl-4 max-sm:pr-14 group-open:rounded-b-none group-open:border-action-blue [&::-webkit-details-marker]:hidden",
 				)}
 			>
 				{hasSelection ? (
@@ -119,10 +116,7 @@ export default function CheckDropdown({
 					src={dropdownChevron}
 					alt=""
 					loading="eager"
-					className={clsx(
-						"absolute top-1/2 -translate-y-1/2 group-open:-scale-y-100",
-						hasSelection ? "right-4" : "left-[min(274px,calc(100%-38px))]",
-					)}
+					className="absolute right-[34px] max-sm:right-4 top-1/2 -translate-y-1/2 group-open:-scale-y-100"
 				/>
 			</summary>
 			<div
@@ -130,12 +124,12 @@ export default function CheckDropdown({
 				tabIndex={-1}
 				className="absolute left-0 top-full z-20 w-full overflow-hidden rounded-b-[10px] bg-white outline-none"
 			>
-				{options.map((option, i) => {
+				{options.map((option) => {
 					if (option.value === "other") {
 						return (
 							<div
 								key={option.value}
-								className="h-[104px] border-t border-action-blue pl-[22px] pt-[20px]"
+								className="h-[104px] border-x border-t border-action-blue pl-[21px] pt-[20px]"
 							>
 								<label
 									className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${styles.choiceText}`}
@@ -146,7 +140,6 @@ export default function CheckDropdown({
 								<input
 									type="text"
 									aria-label={`Other ${label}`}
-									// left out of the submission unless "Other" is checked
 									name={name && otherChecked ? `_other_${name}` : undefined}
 									className={`font-nunito ml-[52px] block h-[34px] w-[243px] max-w-[calc(100%-64px)] text-[20px] max-sm:ml-[37px] ${styles.textLine}`}
 									value={otherText}
@@ -166,16 +159,7 @@ export default function CheckDropdown({
 					return (
 						<label
 							key={option.value}
-							className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${
-								styles.choiceText
-							} ${
-								i === 0
-									? "pl-[22px] pt-[9px]"
-									: "border-x border-t border-action-blue pl-[21px]"
-							} ${
-								// Figma draws the row above "Other" slightly shorter
-								i === options.length - 2 ? "h-[74px]" : "h-[79px]"
-							}`}
+							className={`flex cursor-pointer items-center gap-[27px] max-sm:gap-3 ${styles.choiceText} h-[79px] border-x border-t border-action-blue pl-[21px]`}
 						>
 							{renderCheckbox(option.value)}
 							{option.text}

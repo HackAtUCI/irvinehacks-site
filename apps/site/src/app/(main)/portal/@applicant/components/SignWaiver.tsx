@@ -7,7 +7,7 @@ function SignWaiver() {
 				Waiver
 			</h3>
 			<p className="font-sans font-normal md:text-2xl">
-				In order to attend IrvineHacks 2026, all participants must complete the
+				In order to attend IrvineHacks 2027, all participants must complete the
 				Participation Waiver and review the Code of Conduct. The button below
 				will take you to a Docusign form to sign the waiver.{" "}
 				<span>
@@ -17,7 +17,7 @@ function SignWaiver() {
 			</p>
 			<div className="mt-6 md:mt-12">
 				<Button
-					text="Sign Waiver to attend IrvineHacks 2026"
+					text="Sign Waiver to attend IrvineHacks 2027"
 					href="/api/user/waiver"
 					newWindow={true}
 					usePrefetch={false}

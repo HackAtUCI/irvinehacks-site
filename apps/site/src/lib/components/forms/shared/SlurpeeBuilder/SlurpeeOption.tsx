@@ -38,7 +38,7 @@ export default function SlurpeeOption({
 			/>
 			<div
 				className={clsx(
-					"border-2 border-solid border-black text-black peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action-blue",
+					"border-2 border-solid border-black text-black transition-transform duration-150 hover:-rotate-1 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:transform-none peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action-blue",
 					checked ? "bg-ih-yellow drop-shadow-[2px_2px_0px_black]" : "bg-white",
 					className,
 				)}

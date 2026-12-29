@@ -1,4 +1,7 @@
+"use client";
+
 import { CSSProperties } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Image, { StaticImageData } from "next/image";
 import clsx from "clsx";
 
@@ -17,6 +20,13 @@ import {
 
 const DEFAULT_NAME = "Your Slurpee";
 
+const DROP_IN = {
+	initial: { opacity: 0, y: -24 },
+	animate: { opacity: 1, y: 0 },
+	exit: { opacity: 0, y: -12 },
+	transition: { type: "spring", stiffness: 400, damping: 22 },
+};
+
 function MaskedFill({
 	src,
 	className,
@@ -27,7 +37,10 @@ function MaskedFill({
 	const mask = `url(${src.src})`;
 	return (
 		<div
-			className={clsx("absolute inset-0", className)}
+			className={clsx(
+				"absolute inset-0 transition-colors duration-300",
+				className,
+			)}
 			style={{
 				maskImage: mask,
 				WebkitMaskImage: mask,
@@ -81,8 +94,12 @@ export default function SlurpeePreview({
 					height: largest.height + STRAW_OVERHANG,
 				}}
 			>
-				<div
-					className="absolute bottom-0 left-1/2 -translate-x-1/2"
+				<motion.div
+					key={size}
+					initial={{ scale: 0.92, x: "-50%" }}
+					animate={{ scale: 1, x: "-50%" }}
+					transition={{ type: "spring", stiffness: 300, damping: 15 }}
+					className="absolute bottom-0 left-1/2 origin-bottom"
 					style={{ width: cup.width, height: cup.height }}
 				>
 					<div
@@ -93,24 +110,27 @@ export default function SlurpeePreview({
 							height: cup.height + STRAW_OVERHANG,
 						}}
 					>
-						{straws.map(({ color, src, rotate, box }) => (
-							<div
-								key={color}
-								className="absolute flex items-center justify-center"
-								style={box}
-							>
-								<div
-									className="relative flex-none"
-									style={{ ...STRAW_SIZE, rotate: `${rotate}deg` }}
+						<AnimatePresence>
+							{straws.map(({ color, src, rotate, box }) => (
+								<motion.div
+									key={color}
+									{...DROP_IN}
+									className="absolute flex items-center justify-center"
+									style={box}
 								>
-									<Image
-										src={src}
-										alt=""
-										className="absolute inset-0 h-full w-full"
-									/>
-								</div>
-							</div>
-						))}
+									<div
+										className="relative flex-none"
+										style={{ ...STRAW_SIZE, rotate: `${rotate}deg` }}
+									>
+										<Image
+											src={src}
+											alt=""
+											className="absolute inset-0 h-full w-full"
+										/>
+									</div>
+								</motion.div>
+							))}
+						</AnimatePresence>
 					</div>
 
 					<div className="absolute inset-[25.31%_6.18%_0_5.62%]">
@@ -146,20 +166,34 @@ export default function SlurpeePreview({
 					<Layer src={cupRim} className="inset-[25.31%_0_71.25%_0]" />
 
 					<div className="absolute inset-0 overflow-hidden">
-						{slurpee.toppings.includes("industry") && (
-							<Layer
-								src={WHIPPED_CREAM[size]}
-								className="rotate-180"
-								style={{ inset: WHIPPED_CREAM_INSET }}
-							/>
-						)}
-						{TOPPING_LAYERS.filter(({ topping }) =>
-							slurpee.toppings.includes(topping),
-						).map(({ topping, src, box }) => (
-							<Layer key={topping} src={src[size]} style={box[size]} />
-						))}
+						<AnimatePresence>
+							{slurpee.toppings.includes("industry") && (
+								<motion.div
+									key="industry"
+									{...DROP_IN}
+									className="absolute inset-0"
+								>
+									<Layer
+										src={WHIPPED_CREAM[size]}
+										className="rotate-180"
+										style={{ inset: WHIPPED_CREAM_INSET }}
+									/>
+								</motion.div>
+							)}
+							{TOPPING_LAYERS.filter(({ topping }) =>
+								slurpee.toppings.includes(topping),
+							).map(({ topping, src, box }) => (
+								<motion.div
+									key={topping}
+									{...DROP_IN}
+									className="absolute inset-0"
+								>
+									<Layer src={src[size]} style={box[size]} />
+								</motion.div>
+							))}
+						</AnimatePresence>
 					</div>
-				</div>
+				</motion.div>
 			</div>
 
 			<div className="mt-[6px] h-[15px] w-[245px] rounded-[20px] bg-slurpee-shelf" />

@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import { MotionConfig, motion } from "framer-motion";
 
 import Textfield from "@/lib/components/forms/Textfield";
 import SlurpeeOption from "./SlurpeeOption";
@@ -235,73 +236,85 @@ export default function SlurpeeBuilder({
 	};
 
 	return (
-		<div className="flex w-full flex-col items-center font-nunito text-black">
-			<div
-				onInvalidCapture={handleInvalid}
-				className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 lg:flex-row lg:items-end lg:gap-[63px] lg:pl-[67px]"
-			>
-				<div className="shrink-0 max-sm:h-[362px] lg:mb-[33px]">
-					<SlurpeePreview
-						slurpee={slurpee}
-						className="origin-top max-sm:scale-[0.7]"
-					/>
-				</div>
+		<MotionConfig reducedMotion="user">
+			<div className="flex w-full flex-col items-center font-nunito text-black">
+				<div
+					onInvalidCapture={handleInvalid}
+					className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 lg:flex-row lg:items-end lg:gap-[63px] lg:pl-[67px]"
+				>
+					<div className="shrink-0 max-sm:h-[362px] lg:mb-[33px]">
+						<SlurpeePreview
+							slurpee={slurpee}
+							className="origin-top max-sm:scale-[0.7]"
+						/>
+					</div>
 
-				<div className="flex min-h-[591px] w-full max-w-[528px] flex-col items-center rounded-[30px] border-2 border-solid border-black bg-white px-4 pb-[38px] pt-[31px] text-center sm:px-[25px]">
-					{steps.map((key, i) => (
-						<div
-							key={key}
-							ref={(el) => (stepRefs.current[i] = el)}
-							className={clsx(
-								"w-full flex-col items-center",
-								i === step ? "flex" : "hidden",
+					<div className="flex min-h-[591px] w-full max-w-[528px] flex-col items-center rounded-[30px] border-2 border-solid border-black bg-white px-4 pb-[38px] pt-[31px] text-center sm:px-[25px]">
+						{steps.map((key, i) => (
+							<motion.div
+								key={key}
+								ref={(el) => (stepRefs.current[i] = el)}
+								initial={false}
+								animate={{
+									opacity: i === step ? 1 : 0,
+									x: i === step ? 0 : i < step ? -40 : 40,
+								}}
+								transition={{ duration: 0.25, ease: "easeOut" }}
+								className={clsx(
+									"w-full flex-col items-center",
+									i === step ? "flex" : "hidden",
+								)}
+							>
+								<p className="m-0 text-[20px] font-semibold text-action-blue">
+									Step {i + 1} of {steps.length}
+								</p>
+								<p className="m-0 pt-[27px] text-[36px] font-bold leading-tight max-sm:text-[30px]">
+									{STEPS[key].title}
+								</p>
+								<p className="m-0 text-[20px]">{STEPS[key].subtitle}</p>
+								{renderStep(key)}
+							</motion.div>
+						))}
+						{isMentor && (
+							<input
+								type="hidden"
+								name="slurpee_straws"
+								value={MENTOR_STRAWS}
+							/>
+						)}
+
+						<div className="mt-auto flex gap-4 pt-[28px]">
+							{step > 0 && (
+								<button
+									type="button"
+									onClick={() => setStep(step - 1)}
+									className="h-[45px] w-[174px] border-2 border-solid border-black bg-white text-[24px] font-bold text-black transition-transform duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none max-sm:w-[130px]"
+								>
+									Back
+								</button>
 							)}
-						>
-							<p className="m-0 text-[20px] font-semibold text-action-blue">
-								Step {i + 1} of {steps.length}
-							</p>
-							<p className="m-0 pt-[27px] text-[36px] font-bold leading-tight max-sm:text-[30px]">
-								{STEPS[key].title}
-							</p>
-							<p className="m-0 text-[20px]">{STEPS[key].subtitle}</p>
-							{renderStep(key)}
-						</div>
-					))}
-					{isMentor && (
-						<input type="hidden" name="slurpee_straws" value={MENTOR_STRAWS} />
-					)}
-
-					<div className="mt-auto flex gap-4 pt-[28px]">
-						{step > 0 && (
 							<button
 								type="button"
-								onClick={() => setStep(step - 1)}
-								className="h-[45px] w-[174px] border-2 border-solid border-black bg-white text-[24px] font-bold text-black max-sm:w-[130px]"
+								onClick={goNext}
+								className="h-[45px] w-[174px] border-2 border-solid border-black bg-slurpee-button text-[24px] font-bold text-black transition-transform duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none max-sm:w-[130px]"
 							>
-								Back
+								{step === steps.length - 1 ? "Finish" : "Next"}
 							</button>
-						)}
-						<button
-							type="button"
-							onClick={goNext}
-							className="h-[45px] w-[174px] border-2 border-solid border-black bg-slurpee-button text-[24px] font-bold text-black max-sm:w-[130px]"
-						>
-							{step === steps.length - 1 ? "Finish" : "Next"}
-						</button>
+						</div>
 					</div>
 				</div>
-			</div>
 
-			{!isMentor && (
-				<Textfield
-					name="frq_slurpee"
-					labelText={`${FRQ_PROMPT} (75 words max)`}
-					containerClass="mt-8 flex w-full max-w-[935px] flex-col"
-					maxWordCount={75}
-					isRequired
-				/>
-			)}
-		</div>
+				{!isMentor && (
+					<Textfield
+						name="frq_slurpee"
+						labelText={`${FRQ_PROMPT} (75 words max)`}
+						containerClass="mt-8 flex w-full max-w-[935px] flex-col"
+						maxWordCount={75}
+						isRequired
+					/>
+				)}
+			</div>
+		</MotionConfig>
 	);
 }
 

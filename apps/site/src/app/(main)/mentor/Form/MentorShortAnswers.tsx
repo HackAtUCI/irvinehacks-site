@@ -1,38 +1,54 @@
+import Textfield from "@/lib/components/forms/Textfield";
 import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
 import ContinueButton from "@/lib/components/forms/shared/ContinueButton";
 import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
-import CharacterCustomizer from "@/lib/components/forms/shared/CharacterCustomizer";
-import Textfield from "@/lib/components/forms/Textfield";
 
-export default function ShortAnswers() {
+const questions = [
+	{
+		name: "mentor_interest_saq2",
+		text: "Why are you interested in being a mentor for IrvineHacks 2027?",
+		hint: "[100+ words recommended]",
+	},
+	{
+		name: "mentor_tech_saq3",
+		text: "You’re mentoring a team where one participant is taking the lead on most decisions while the other team members aren’t contributing much. How would you handle the situation?",
+	},
+	{
+		name: "mentor_interest_saq5",
+		text: "A team has a strong idea but is struggling to decide what to prioritize with the time they have left. How would you help them make that decision?",
+	},
+];
+
+export default function MentorShortAnswers() {
 	return (
-		<ApplicationCard className="gap-[29px]" hidden={hidden}>
-			<SectionHeader>Question Prompts</SectionHeader>
-			<Textfield
-				name="mentor_interest_saq2"
-				labelText="1. WHY ARE YOU INTERESTED IN BEING A MENTOR FOR IRVINE HACKS 2027? [MINIMUM 100 WORDS]"
-				containerClass="flex flex-col w-full"
-				isRequired
-			/>
-			<Textfield
-				name="mentor_tech_saq3"
-				labelText="2. HOW WOULD YOU GO ABOUT HELPING A TEAM THAT IS STRUGGLING WITH A DESIGN PROBLEM?"
-				containerClass="flex flex-col w-full"
-				isRequired
-			/>
-			<Textfield
-				name="mentor_design_saq4"
-				labelText="3. HOW WOULD YOU HELP PARTICIPANTS TURN AN AMBITIOUS IDEA INTO SOMETHING ACHIEVABLE WITHIN THE HACKATHON?"
-				containerClass="flex flex-col w-full"
-				isRequired
-			/>
-			<p className="m-0 text-[20px] max-sm:text-[17px]">
-				Our IrvineHacks 2026 theme is cyberpunk! Want to design a cyberpunk
-				avatar? Pick their augmentations, accessories, and companion, and just
-				have fun creating your character.
-			</p>
-			<CharacterCustomizer />
-			<ContinueButton text="Submit" />
+		<ApplicationCard className="gap-[29px]" fullHeight>
+			<ApplicationTitle>Mentor Application</ApplicationTitle>
+			<SectionHeader>Free-Response Questions</SectionHeader>
+
+			{questions.map(({ name, text, hint }, i) => (
+				<Textfield
+					key={name}
+					name={name}
+					// the number hangs to the left of the question
+					labelClass="mb-[28px] pl-[38px] -indent-[30px] max-sm:mb-4 max-sm:pl-0 max-sm:indent-0"
+					labelText={
+						<>
+							<span className="inline-block w-[30px] indent-0 max-sm:w-[24px]">
+								{i + 1}.
+							</span>
+							{text}
+							{hint && (
+								<span className="text-[20px] max-sm:text-[16px]"> {hint}</span>
+							)}
+						</>
+					}
+					containerClass="w-full"
+					isRequired
+				/>
+			))}
+
+			<ContinueButton text="Continue" className="max-w-[768px] self-center" />
 		</ApplicationCard>
 	);
 }

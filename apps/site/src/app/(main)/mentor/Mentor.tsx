@@ -11,14 +11,15 @@ export default async function Mentor({
 		preview?: string;
 	};
 }) {
+	const preview = process.env.NODE_ENV === "development" && searchParams.preview === "true";
 	return (
 		<ApplicationFlow
 			prefaceAccepted={searchParams.prefaceAccepted}
-			preview={searchParams.preview === "true"}
+			preview={preview}
 			applicationType="Mentor"
 			applicationURL="/mentor"
 		>
-			<MentorForm previewOnly={searchParams.preview === "true"} />
+			<MentorForm previewOnly={preview} />
 		</ApplicationFlow>
 	);
 }

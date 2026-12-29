@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
+import clsx from "clsx";
 
 import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
 import styles from "./inputs.module.scss";
 
-// Picking the "none" option (always first) clears the others, and vice versa
+// With `firstIsNone`, picking the first option clears the others, and vice versa
 export default function CheckDropdown({
 	options,
 	selected,
@@ -14,6 +16,7 @@ export default function CheckDropdown({
 	label,
 	name,
 	required = false,
+	firstIsNone = true,
 }: {
 	options: { value: string; text: string }[];
 	selected: string[];
@@ -22,8 +25,10 @@ export default function CheckDropdown({
 	label: string;
 	name?: string;
 	required?: boolean;
+	firstIsNone?: boolean;
 }) {
-	const none = options[0].value;
+	const first = options[0].value;
+	const none = firstIsNone ? first : undefined;
 	const otherChecked = selected.includes("other");
 	const withValue = (value: string) =>
 		value === none
@@ -37,6 +42,29 @@ export default function CheckDropdown({
 			otherText,
 		);
 
+	const detailsRef = useRef<HTMLDetailsElement>(null);
+
+	// Close when the user clicks anywhere else on the page
+	useEffect(() => {
+		const closeOnOutsideClick = (e: PointerEvent) => {
+			const details = detailsRef.current;
+			if (details?.open && !details.contains(e.target as Node)) {
+				details.open = false;
+			}
+		};
+		document.addEventListener("pointerdown", closeOnOutsideClick);
+		return () =>
+			document.removeEventListener("pointerdown", closeOnOutsideClick);
+	}, []);
+
+	const hasSelection = selected.length > 0;
+	const selectedText = options
+		.filter((option) => selected.includes(option.value))
+		.map((option) =>
+			option.value === "other" ? otherText.trim() || "Other" : option.text,
+		)
+		.join(", ");
+
 	const renderCheckbox = (value: string) => (
 		<input
 			type="checkbox"
@@ -44,30 +72,64 @@ export default function CheckDropdown({
 			name={name}
 			value={value}
 			checked={selected.includes(value)}
-			required={required && value === none && selected.length === 0}
+			required={required && value === first && selected.length === 0}
 			onChange={() => toggle(value)}
 		/>
 	);
 
 	return (
 		<details
+			ref={detailsRef}
 			className="group relative w-[360px] max-w-full"
 			// open on invalid so the required message is visible
 			onInvalidCapture={(e) => (e.currentTarget.open = true)}
+			// close when tabbing out of the dropdown
+			onBlur={(e) => {
+				if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+					e.currentTarget.open = false;
+				}
+			}}
+			onKeyDown={(e) => {
+				if (e.key === "Escape" && e.currentTarget.open) {
+					e.currentTarget.open = false;
+					e.currentTarget.querySelector("summary")?.focus();
+				}
+			}}
 		>
 			<summary
-				aria-label={`${label}: select all that apply`}
-				className={`${styles.selectBox} relative flex list-none items-center border border-transparent pl-[34px] max-sm:pl-4 group-open:rounded-b-none group-open:border-action-blue [&::-webkit-details-marker]:hidden`}
+				aria-label={`${label}: ${selectedText || "select all that apply"}`}
+				title={selectedText || undefined}
+				className={clsx(
+					styles.selectBox,
+					"relative flex list-none items-center border border-transparent max-sm:pl-4 group-open:rounded-b-none group-open:border-action-blue [&::-webkit-details-marker]:hidden",
+					hasSelection ? "pl-4 pr-14" : "pl-[34px]",
+				)}
 			>
-				Select all that apply
+				{hasSelection ? (
+					<>
+						<span className="truncate">{selectedText}</span>
+						{selected.length > 1 && (
+							<span className="ml-2 shrink-0">({selected.length})</span>
+						)}
+					</>
+				) : (
+					"Select all that apply"
+				)}
 				<Image
 					src={dropdownChevron}
 					alt=""
 					loading="eager"
-					className="absolute left-[min(274px,calc(100%-38px))] top-1/2 -translate-y-1/2 group-open:-scale-y-100"
+					className={clsx(
+						"absolute top-1/2 -translate-y-1/2 group-open:-scale-y-100",
+						hasSelection ? "right-4" : "left-[min(274px,calc(100%-38px))]",
+					)}
 				/>
 			</summary>
-			<div className="absolute left-0 top-full z-20 w-full overflow-hidden rounded-b-[10px] bg-white">
+			<div
+				// takes focus when an option's text is clicked, so onBlur doesn't close it
+				tabIndex={-1}
+				className="absolute left-0 top-full z-20 w-full overflow-hidden rounded-b-[10px] bg-white outline-none"
+			>
 				{options.map((option, i) => {
 					if (option.value === "other") {
 						return (

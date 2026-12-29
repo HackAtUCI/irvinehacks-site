@@ -100,16 +100,6 @@ export default function BasicInformation() {
 					</div>
 				</div>
 
-				<TextInput
-					name="preferred_email"
-					labelText="PREFERRED EMAIL:"
-					containerClass="grid grid-cols-[249px_minmax(0,1fr)] items-start max-sm:grid-cols-1"
-					inputClass={lineClass}
-					type="email"
-					placeholder=""
-					isRequired={false}
-				/>
-
 				<MultipleSelect
 					name="pronouns"
 					labelText="PRONOUNS:"

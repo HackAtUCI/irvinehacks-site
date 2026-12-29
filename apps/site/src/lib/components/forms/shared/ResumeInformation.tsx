@@ -16,15 +16,11 @@ class InvalidFile extends Error {
 interface ResumeInformationProps {
 	isRequired?: boolean;
 	hidden?: boolean;
-	labelText?: string;
-	buttonText?: string;
 }
 
 export default function ResumeInformation({
 	isRequired,
 	hidden,
-	labelText,
-	buttonText,
 }: ResumeInformationProps) {
 	const [resumePath, setResumePath] = useState<string>("");
 	const [errorMessage, setErrorMessage] = useState<string>("");
@@ -38,15 +34,17 @@ export default function ResumeInformation({
 		const file = event.target.files ? event.target.files[0] : null;
 		try {
 			handleFile(file);
-		} catch {
+		} catch (error) {
 			event.target.value = "";
 		}
 	};
 
 	const handleFile = (file: File | null) => {
-		if (!file) throw new TypeError();
+		if (!file) throw TypeError;
 
-		const extension = file.name.split(".").pop();
+		const path = file.name;
+
+		const extension = path.split(".").pop();
 		if (extension !== "pdf") {
 			setErrorMessage("Invalid file format");
 			throw new InvalidFile("Invalid file format");
@@ -56,7 +54,7 @@ export default function ResumeInformation({
 			setErrorMessage("Invalid file size (file size exceeds 0.5 MB)");
 			throw new InvalidFile("Invalid file size");
 		}
-		setResumePath(file.name);
+		setResumePath(path);
 	};
 
 	return (

@@ -97,7 +97,11 @@ async def queue_participants() -> None:
 
     await asyncio.gather(
         *(
-            _process_status(batch, Status.CONFIRMED)
+            _process_status(
+                batch,
+                Status.CONFIRMED,
+                extra_fields={"arrival_time": DEFAULT_CHECKIN_TIME},
+            )
             for batch in batched([record.uid for record in validated_records], 100)
         )
     )
@@ -345,10 +349,17 @@ async def close_walkins() -> None:
 
 
 async def _process_status(
-    uids: Sequence[str], status: Status, *, no_modifications_ok: bool = False
+    uids: Sequence[str],
+    status: Status,
+    *,
+    no_modifications_ok: bool = False,
+    extra_fields: Optional[dict[str, Any]] = None,
 ) -> None:
+    update_fields: dict[str, Any] = {"status": status}
+    if extra_fields:
+        update_fields.update(extra_fields)
     any_modified = await mongodb_handler.update(
-        Collection.USERS, {"_id": {"$in": uids}}, {"status": status}
+        Collection.USERS, {"_id": {"$in": uids}}, update_fields
     )
     if not any_modified and not no_modifications_ok:
         raise RuntimeError(

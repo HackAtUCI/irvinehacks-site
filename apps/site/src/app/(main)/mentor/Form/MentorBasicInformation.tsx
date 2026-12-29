@@ -78,16 +78,6 @@ export default function MentorBasicInformation() {
 					</div>
 				</div>
 
-				<TextInput
-					name="preferred_email"
-					labelText="Preferred email:"
-					containerClass="grid grid-cols-[262px_minmax(0,1fr)] items-start max-sm:grid-cols-1"
-					inputClass={lineClass}
-					type="email"
-					placeholder=""
-					isRequired
-				/>
-
 				<MultipleSelect
 					name="pronouns"
 					labelText="Pronouns:"

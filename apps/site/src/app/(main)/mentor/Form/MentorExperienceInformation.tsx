@@ -133,6 +133,7 @@ function SkillDropdown({
 				name={name}
 				options={options}
 				firstIsNone={false}
+				scrollable
 				selected={selected}
 				otherText={otherText}
 				onChange={(next, nextOther) => {

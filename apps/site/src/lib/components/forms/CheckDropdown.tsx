@@ -16,6 +16,7 @@ export default function CheckDropdown({
 	name,
 	required = false,
 	firstIsNone = true,
+	scrollable = false,
 }: {
 	options: { value: string; text: string }[];
 	selected: string[];
@@ -25,6 +26,7 @@ export default function CheckDropdown({
 	name?: string;
 	required?: boolean;
 	firstIsNone?: boolean;
+	scrollable?: boolean;
 }) {
 	const first = options[0].value;
 	const none = firstIsNone ? first : undefined;
@@ -122,7 +124,12 @@ export default function CheckDropdown({
 			<div
 				// takes focus when an option's text is clicked, so onBlur doesn't close it
 				tabIndex={-1}
-				className="absolute left-0 top-full z-20 w-full overflow-hidden rounded-b-[10px] bg-white outline-none"
+				className={clsx(
+					"absolute left-0 top-full z-20 w-full rounded-b-[10px] bg-white outline-none",
+					scrollable
+						? "max-h-[386px] overflow-y-auto overscroll-contain"
+						: "overflow-hidden",
+				)}
 			>
 				{options.map((option) => {
 					if (option.value === "other") {
@@ -166,7 +173,7 @@ export default function CheckDropdown({
 						</label>
 					);
 				})}
-				<div className="h-[30px] bg-form-fill" />
+				<div className="sticky bottom-0 h-[30px] bg-form-fill" />
 			</div>
 		</details>
 	);

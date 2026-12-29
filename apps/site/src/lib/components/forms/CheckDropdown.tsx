@@ -17,6 +17,7 @@ export default function CheckDropdown({
 	required = false,
 	firstIsNone = true,
 	scrollable = false,
+	className,
 }: {
 	options: { value: string; text: string }[];
 	selected: string[];
@@ -27,6 +28,7 @@ export default function CheckDropdown({
 	required?: boolean;
 	firstIsNone?: boolean;
 	scrollable?: boolean;
+	className?: string;
 }) {
 	const first = options[0].value;
 	const none = firstIsNone ? first : undefined;
@@ -81,7 +83,7 @@ export default function CheckDropdown({
 	return (
 		<details
 			ref={detailsRef}
-			className="group relative w-[360px] max-w-full"
+			className={clsx("group relative w-[360px] max-w-full", className)}
 			onInvalidCapture={(e) => (e.currentTarget.open = true)}
 			// close when tabbing out of the dropdown
 			onBlur={(e) => {

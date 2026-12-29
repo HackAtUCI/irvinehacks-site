@@ -47,7 +47,7 @@ const STEPS: Record<StepKey, { title: string; subtitle: string }> = {
 	},
 };
 
-const MENTOR_STRAWS: StrawCount = 1;
+const DEFAULT_STRAWS: StrawCount = 1;
 
 const FRQ_PROMPT =
 	"Now that you've built your Slurpee, explain your choices, what they say about you, and/or what you hope to get out of IrvineHacks. Note: You can pick certain part(s) of your Slurpee to describe here; you need not discuss every part, though you are welcome to if you wish!";
@@ -73,7 +73,7 @@ function findOption<T extends string | number>(
 
 function restoreSlurpee(
 	saved: Record<string, DraftFieldValue> | undefined,
-	isMentor: boolean,
+	isHacker: boolean,
 ): Slurpee {
 	const toppings = saved?.[FIELD_NAMES.toppings];
 	const name = saved?.[FIELD_NAMES.name];
@@ -83,9 +83,9 @@ function restoreSlurpee(
 		toppings: TOPPINGS.map(({ value }) => value).filter(
 			(value) => Array.isArray(toppings) && toppings.includes(value),
 		),
-		straws: isMentor
-			? MENTOR_STRAWS
-			: findOption(STRAW_COUNTS, saved?.[FIELD_NAMES.straws]),
+		straws: isHacker
+			? findOption(STRAW_COUNTS, saved?.[FIELD_NAMES.straws])
+			: DEFAULT_STRAWS,
 		name: typeof name === "string" ? name : "",
 	};
 }
@@ -99,15 +99,15 @@ export default function SlurpeeBuilder({
 	variant,
 	onFinish,
 }: SlurpeeBuilderProps) {
-	const isMentor = variant === "mentor";
-	const steps: StepKey[] = isMentor
-		? ["size", "flavor", "toppings", "name"]
-		: ["size", "flavor", "toppings", "straws", "name"];
+	const isHacker = variant === "hacker";
+	const steps: StepKey[] = isHacker
+		? ["size", "flavor", "toppings", "straws", "name"]
+		: ["size", "flavor", "toppings", "name"];
 
 	const draftContext = useDraftContext();
 	const [step, setStep] = useState(0);
 	const [slurpee, setSlurpee] = useState<Slurpee>(() =>
-		restoreSlurpee(draftContext?.initialValues, isMentor),
+		restoreSlurpee(draftContext?.initialValues, isHacker),
 	);
 
 	const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -317,11 +317,11 @@ export default function SlurpeeBuilder({
 								{renderStep(key)}
 							</motion.div>
 						))}
-						{isMentor && (
+						{!isHacker && (
 							<input
 								type="hidden"
 								name="slurpee_straws"
-								value={MENTOR_STRAWS}
+								value={DEFAULT_STRAWS}
 							/>
 						)}
 
@@ -346,7 +346,7 @@ export default function SlurpeeBuilder({
 					</div>
 				</div>
 
-				{!isMentor && (
+				{isHacker && (
 					<Textfield
 						name="frq_slurpee"
 						labelText={`${FRQ_PROMPT} (75 words max)`}

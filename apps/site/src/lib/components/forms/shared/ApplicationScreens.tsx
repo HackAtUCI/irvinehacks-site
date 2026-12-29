@@ -10,6 +10,8 @@ import {
 } from "react";
 import clsx from "clsx";
 
+import styles from "./ApplicationScreens.module.scss";
+
 interface ScreenContextValue {
 	isCurrent: boolean;
 	isLast: boolean;
@@ -36,6 +38,7 @@ export default function ApplicationScreens({
 	screens: ReactNode[];
 }) {
 	const [current, setCurrent] = useState(0);
+	const [showErrors, setShowErrors] = useState(false);
 	const currentRef = useRef<HTMLDivElement>(null);
 	const shouldFocus = useRef(false);
 
@@ -54,8 +57,15 @@ export default function ApplicationScreens({
 				"input, select, textarea",
 			) ?? [];
 		for (const field of Array.from(fields)) {
-			if (!field.reportValidity()) return;
+			if (!field.checkValidity()) {
+				setShowErrors(true);
+				field.scrollIntoView({ block: "center", behavior: "instant" });
+				field.reportValidity();
+				return;
+			}
 		}
+
+		setShowErrors(false);
 
 		shouldFocus.current = true;
 		setCurrent(current + 1);
@@ -75,12 +85,25 @@ export default function ApplicationScreens({
 					<div
 						ref={i === current ? currentRef : undefined}
 						tabIndex={-1}
+						data-errors={i === current && showErrors}
 						className={clsx(
-							"w-full flex-col items-center gap-[inherit] outline-none",
+							styles.screen,
+							"group/screen w-full flex-col items-center gap-[inherit] outline-none",
 							i === current ? "flex" : "hidden",
 						)}
 					>
 						{screen}
+						{i === current && showErrors && (
+							<p
+								role="alert"
+								className={clsx(
+									styles.errors,
+									"font-nunito sticky bottom-4 z-30 m-0 rounded-[10px] border-2 border-form-error bg-white px-6 py-3 text-center text-[20px] font-bold text-form-error shadow-lg max-sm:text-[17px]",
+								)}
+							>
+								Please answer the required questions marked in red.
+							</p>
+						)}
 					</div>
 				</ScreenContext.Provider>
 			))}

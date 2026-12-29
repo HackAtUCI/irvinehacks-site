@@ -43,9 +43,9 @@ export default async function ApplicationFlow({
 		) : (
 			<ApplyConfirm applicationURL={applicationURL} role={applicationType} />
 		);
-	// The mentor commitments use the 2027 layout as well
+	// The mentor and volunteer commitments use the 2027 layout as well
 	const usesCardLayout =
-		hasAcceptedQueryParam || preview || applicationType === "Mentor";
+		hasAcceptedQueryParam || preview || applicationType !== "Hacker";
 	const showClosed = !preview && (!applicationsOpened || deadlinePassed);
 
 	return (

@@ -3,13 +3,14 @@ import Header from "@cloudscape-design/components/header";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 import ColumnLayout from "@cloudscape-design/components/column-layout";
 
+import { shiftDays } from "@/app/(main)/volunteer/options";
 import {
 	VolunteerApplicationQuestion,
 	VolunteerApplicationData,
 } from "@/lib/admin/useApplicant";
 import VolunteerApplicationSection from "@/app/admin/applicants/volunteers/components/VolunteerApplicationSection";
 import DayShift from "../../components/DayShift";
-import CharacterDisplay from "../../components/CharacterDisplay";
+import SlurpeeDisplay from "../../components/SlurpeeDisplay";
 
 interface VolunteerApplicationSections {
 	[key: string]: VolunteerApplicationQuestion[];
@@ -18,13 +19,16 @@ interface VolunteerApplicationSections {
 const VOLUNTEER_APPLICATION_SECTIONS: VolunteerApplicationSections = {
 	"Personal Information": [
 		"pronouns",
+		"ethnicity",
 		"is_18_older",
 		"t_shirt_size",
 		"dietary_restrictions",
 		"allergies",
 		"ih_reference",
+		"hack_uci_events",
 	],
-	Education: ["school", "education_level", "major"],
+	Education: ["school", "education_level", "major", "is_first_hackathon"],
+	"Shift Preferences": ["volunteer_hours", "volunteer_tasks"],
 };
 
 function SAQSection({
@@ -64,47 +68,40 @@ function VolunteerApplication({
 			</Container>
 
 			<SAQSection
-				question="Why are you interested in volunteering, and what do you expect to gain from this experience? (max word count 150)"
+				question="Why are you interested in being a volunteer for IrvineHacks, and what do you expect to gain from this experience? (max word count 150)"
 				response={application_data.frq_volunteer}
 			/>
 			<SAQSection
-				question="If memories could be edited like a video, which memory would you never want to change and why? (max word count 100)"
-				response={application_data.frq_memory}
-			/>
-			<SAQSection
-				question="If you are tasked to serve food, do you have any allergies we should be aware of? If so, please explain the severity of each allergy."
-				response={application_data.frq_volunteer_allergy ?? "N/A"}
+				question="If you purchased a One Wish Willow, a fictional object from the 2025 film “Obsession,” what would you wish for? (max word count 150)"
+				response={application_data.frq_wish ?? "Not provided"}
 			/>
 
 			<Container header={<Header variant="h2">Shift Availability</Header>}>
 				<ColumnLayout columns={3}>
-					<DayShift
-						shiftText="Friday"
-						startHour={7}
-						endHour={24}
-						hoursArray={application_data.friday_availability}
-					/>
-					<DayShift
-						shiftText="Saturday"
-						startHour={7}
-						endHour={24}
-						hoursArray={application_data.saturday_availability}
-					/>
-					<DayShift
-						shiftText="Sunday"
-						startHour={7}
-						endHour={19}
-						hoursArray={application_data.sunday_availability}
-					/>
+					{shiftDays.map(({ name, day, startHour, endHour }) => {
+						const hours = application_data[name];
+						return (
+							<DayShift
+								key={name}
+								shiftText={day}
+								startHour={Math.min(startHour, ...hours)}
+								endHour={Math.max(endHour, ...hours.map((hour) => hour + 1))}
+								hoursArray={hours}
+							/>
+						);
+					})}
 				</ColumnLayout>
 			</Container>
 
-			<CharacterDisplay
-				headIndex={application_data.character_head_index}
-				bodyIndex={application_data.character_body_index}
-				feetIndex={application_data.character_feet_index}
-				companionIndex={application_data.character_companion_index}
-			/>
+			{application_data.slurpee_cup_size && (
+				<SlurpeeDisplay
+					cupSize={application_data.slurpee_cup_size}
+					flavor={application_data.slurpee_flavor}
+					toppings={application_data.slurpee_toppings}
+					straws={application_data.slurpee_straws}
+					name={application_data.slurpee_name}
+				/>
+			)}
 		</SpaceBetween>
 	);
 }

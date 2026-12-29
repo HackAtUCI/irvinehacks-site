@@ -75,6 +75,11 @@
 	--color-form-fill: #deeaf6;
 	--color-form-field: #d9d9d9;
 	--color-form-link: #4a6e94;
+	--color-form-error: #c02626;
+	--color-form-slot: #f6f9fd;
+	--color-form-slot-line: #a0c1ea;
+	--color-form-slot-off-line: #e3e1de;
+	--color-form-track: #758fb2;
 	--color-form-note: #315c89;
 
 	/* Slurpee builder */

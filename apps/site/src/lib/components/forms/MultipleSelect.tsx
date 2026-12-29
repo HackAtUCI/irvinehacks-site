@@ -1,19 +1,24 @@
 "use client";
 
 import { ReactNode, useState, useEffect, useId, useRef } from "react";
+import Image from "next/image";
 import clsx from "clsx";
+
+import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
 
 import RequiredAsterisk from "./RequiredAsterisk";
 import RequiredBlocker from "./RequiredBlocker";
+import RequiredMessage from "./RequiredMessage";
 import styles from "./inputs.module.scss";
 import { useMultipleSelectSet } from "./MultipleSelectSet/MultipleSelectSetContext";
 import { useDraftContext, DraftFieldValue } from "./shared/DraftContext";
 
-interface SelectOption {
+export interface SelectOption {
 	value: string;
 	text: string;
 	/** Horizontal lists only: which row the option is on */
 	row?: number;
+	details?: ReactNode;
 }
 
 interface MultipleSelectProps {
@@ -101,8 +106,17 @@ export default function MultipleSelect({
 	const renderOption = (item: SelectOption) => {
 		const inputId = `${name}-${values.indexOf(item)}`;
 		const isOther = item.value === "other";
-		return (
-			<div key={item.value} className="flex items-center gap-[5px]">
+		const isExpanded =
+			Boolean(item.details) && checkedValues.includes(item.value);
+		const option = (
+			<div
+				key={item.value}
+				className={clsx(
+					"flex items-center gap-[5px]",
+					isExpanded &&
+						"min-h-[79px] rounded-t-[10px] border border-action-blue bg-form-fill px-[21px] max-sm:min-h-[56px] max-sm:px-3",
+				)}
+			>
 				<input
 					id={inputId}
 					type={inputType}
@@ -121,6 +135,16 @@ export default function MultipleSelect({
 					htmlFor={inputId}
 				>
 					{item.text}
+					{item.details && (
+						<Image
+							src={dropdownChevron}
+							alt=""
+							className={clsx(
+								"ml-[17px] inline-block",
+								isExpanded && "-scale-y-100",
+							)}
+						/>
+					)}
 				</label>
 				{isOther && (
 					<input
@@ -148,6 +172,20 @@ export default function MultipleSelect({
 				)}
 			</div>
 		);
+		if (!item.details) return option;
+		return (
+			<div key={item.value} className={clsx(isExpanded && "sm:-ml-[11px]")}>
+				{option}
+				{isExpanded && (
+					<>
+						<div className="px-[21px] py-[37px] max-sm:px-3 max-sm:py-5">
+							{item.details}
+						</div>
+						<div className="h-[30px] rounded-b-[10px] bg-form-fill" />
+					</>
+				)}
+			</div>
+		);
 	};
 
 	const label = labelText && (
@@ -172,6 +210,9 @@ export default function MultipleSelect({
 			{!inlineLabel && label}
 			{isRequired && inputType === "checkbox" && !anyChecked && (
 				<RequiredBlocker />
+			)}
+			{isRequired && inputType === "radio" && !anyChecked && (
+				<RequiredMessage />
 			)}
 			{horizontal ? (
 				<div className="flex flex-col gap-[18px] max-sm:gap-3">

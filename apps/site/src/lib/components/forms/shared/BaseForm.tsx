@@ -41,12 +41,14 @@ interface BaseFormProps {
 	applicationType: "Hacker" | "Mentor" | "Volunteer";
 	applyPath: string;
 	previewOnly?: boolean;
+	submittedPath?: string;
 }
 
 export default function BaseForm({
 	applicationType,
 	applyPath,
 	previewOnly = false,
+	submittedPath = "/portal",
 	children,
 }: PropsWithChildren<BaseFormProps>) {
 	const [submitting, setSubmitting] = useState(false);
@@ -148,7 +150,7 @@ export default function BaseForm({
 				// Use window.location instead of router.push in order
 				// to force reload the page to allow user identity to
 				// update with the new status
-				window.location.href = "/portal";
+				window.location.href = submittedPath;
 				return;
 			}
 		} catch (err) {

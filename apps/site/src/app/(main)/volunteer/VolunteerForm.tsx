@@ -1,45 +1,58 @@
-import BasicInformation from "./components/VolunteerBasicInformation";
-import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
-import SchoolInformation from "@/lib/components/forms/shared/SchoolInformation";
+import { Fragment } from "react";
+
+import MultipleSelect from "@/lib/components/forms/MultipleSelect";
+import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
-import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
-import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
-import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
-
-import ShiftAvailability from "./components/ShiftAvailability";
-import VolunteerFRQ from "./components/VolunteerFRQ";
 import ExtraQuestions from "@/lib/components/forms/shared/ExtraQuestions";
-import Textfield from "@/lib/components/forms/Textfield";
+import SlurpeeScreen from "@/lib/components/forms/shared/SlurpeeBuilder/SlurpeeScreen";
 
-export default function VolunteerForm() {
+import ShiftSchedule from "./components/ShiftSchedule";
+import VolunteerBasicInformation from "./components/VolunteerBasicInformation";
+import VolunteerFRQ from "./components/VolunteerFRQ";
+import { hackEvents } from "./options";
+
+const hackEventReference = {
+	value: "hack_uci_event",
+	text: "Hack @ UCI Event",
+	details: (
+		<MultipleSelect
+			name="hack_uci_events"
+			labelText=""
+			values={hackEvents}
+			inputType="checkbox"
+			horizontal
+			containerClass="sm:[&>div]:gap-[45px]"
+		/>
+	),
+};
+
+export default function VolunteerForm({
+	previewOnly = false,
+}: {
+	previewOnly?: boolean;
+}) {
 	return (
-		<BaseForm applicationType="Volunteer" applyPath="/api/user/volunteer">
-			<ApplicationCard className="gap-[29px]">
-				<ApplicationTitle>Volunteer Application</ApplicationTitle>
-				<SectionHeader>Personal Information</SectionHeader>
-				<p className="m-0 text-[20px] max-sm:text-[17px]">
-					[Note] If you have any questions about IrvineHacks or being a
-					volunteer, please email{" "}
-					<b>
-						<span>irvinehacks2026</span>
-						<span>@gmail.com</span>
-					</b>
-					.
-				</p>
-				<AgeInformation />
-				<BasicInformation />
-				<SchoolInformation />
-				<Textfield
-					name="frq_volunteer_allergy"
-					labelText="If you are tasked to serve food, do you have any allergies we should be aware of? If so, please explain the severity of each allergy."
-					containerClass="w-full"
-					textAreaClass="h-48"
-					isRequired={false}
-				/>
-			</ApplicationCard>
-			<ExtraQuestions />
-			<ShiftAvailability />
-			<VolunteerFRQ />
+		<BaseForm
+			applicationType="Volunteer"
+			applyPath="/api/user/volunteer"
+			previewOnly={previewOnly}
+			submittedPath="/volunteer/submitted"
+		>
+			<ApplicationScreens
+				screens={[
+					<Fragment key="information">
+						<VolunteerBasicInformation />
+						<ExtraQuestions extraReferences={[hackEventReference]} />
+						<ShiftSchedule />
+					</Fragment>,
+					<VolunteerFRQ key="free-response" />,
+					<SlurpeeScreen
+						key="slurpee"
+						title="Volunteer Application"
+						variant="volunteer"
+					/>,
+				]}
+			/>
 		</BaseForm>
 	);
 }

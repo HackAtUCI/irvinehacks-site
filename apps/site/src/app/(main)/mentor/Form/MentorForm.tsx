@@ -1,4 +1,4 @@
-import { Fragment } from"react";
+import { Fragment } from "react";
 
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
 import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
@@ -17,7 +17,7 @@ const LEGACY_FIELDS = {
 
 export default function MentorForm({
 	previewOnly = false,
-} : {
+}: {
 	previewOnly?: boolean;
 }) {
 	return (
@@ -27,7 +27,7 @@ export default function MentorForm({
 			previewOnly={previewOnly}
 		>
 			{Object.entries(LEGACY_FIELDS).map(([name, value]) => (
-				<input key={name} type="hidden" name={name} value={value}/>
+				<input key={name} type="hidden" name={name} value={value} />
 			))}
 			<ApplicationScreens
 				screens={[
@@ -37,7 +37,7 @@ export default function MentorForm({
 						<ExperienceInformation />
 					</Fragment>,
 					<ShortAnswers key="free-response" />,
-					<CharacterScreen key="character" />,  // the slurpee builder
+					<CharacterScreen key="character" />, // the slurpee builder
 				]}
 			/>
 		</BaseForm>

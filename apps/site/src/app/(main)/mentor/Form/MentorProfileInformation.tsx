@@ -9,7 +9,7 @@ const links = [
 export default function MentorProfileInformation() {
 	return (
 		<div className="flex flex-col gap-9">
-			{links.map(({name, label}) => (
+			{links.map(({ name, label }) => (
 				<TextInput
 					key={name}
 					name={name}

@@ -8,6 +8,7 @@ import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
 
 import RequiredAsterisk from "./RequiredAsterisk";
 import RequiredBlocker from "./RequiredBlocker";
+import RequiredMessage from "./RequiredMessage";
 import styles from "./inputs.module.scss";
 import { useMultipleSelectSet } from "./MultipleSelectSet/MultipleSelectSetContext";
 import { useDraftContext, DraftFieldValue } from "./shared/DraftContext";
@@ -209,6 +210,9 @@ export default function MultipleSelect({
 			{!inlineLabel && label}
 			{isRequired && inputType === "checkbox" && !anyChecked && (
 				<RequiredBlocker />
+			)}
+			{isRequired && inputType === "radio" && !anyChecked && (
+				<RequiredMessage />
 			)}
 			{horizontal ? (
 				<div className="flex flex-col gap-[18px] max-sm:gap-3">

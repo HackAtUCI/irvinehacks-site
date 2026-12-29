@@ -25,6 +25,16 @@ export default function ShiftSchedule() {
 	const [availability, setAvailability] = useState(() =>
 		restoreAvailability(draft?.initialValues),
 	);
+	const [hours, setHours] = useState(
+		() => Number(draft?.initialValues.volunteer_hours) || MIN_HOURS,
+	);
+	const availableHours = countHours(availability);
+	const hoursError =
+		availableHours >= MIN_HOURS && hours > availableHours
+			? `You selected ${availableHours} hours of availability. Edit your availability to add at least ${
+					hours - availableHours
+			  } more, or choose fewer hours.`
+			: "";
 	const savedTasks = draft?.initialValues.volunteer_tasks;
 	const [tasks, setTasks] = useState<string[]>(
 		Array.isArray(savedTasks) ? savedTasks : [],
@@ -66,6 +76,7 @@ export default function ShiftSchedule() {
 					<AvailabilityPicker
 						confirmed={availability}
 						onConfirm={setAvailability}
+						requestedHours={hours}
 					/>
 					<p className={noteClass}>
 						Please confirm transportation and housing in advance. Lodging is not
@@ -84,8 +95,16 @@ export default function ShiftSchedule() {
 					</h3>
 					<HoursSlider
 						labelledBy="volunteer_hours_heading"
-						availableHours={countHours(availability)}
+						hours={hours}
+						onChange={setHours}
+						error={hoursError}
 					/>
+					<p
+						role="status"
+						className="m-0 text-[18px] font-semibold text-form-error empty:hidden"
+					>
+						{hoursError}
+					</p>
 				</div>
 
 				<div>

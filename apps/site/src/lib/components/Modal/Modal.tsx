@@ -101,7 +101,7 @@ export default function Modal({
 			}}
 			onClose={() => {
 				// Avoid triggering onClose again if closed programmatically during exit
-				if (isOpen) onClose();
+				if (isOpen && !dialogRef.current?.open) onClose();
 			}}
 			onAnimationEnd={(e) => {
 				if (e.target === e.currentTarget && isClosing) {

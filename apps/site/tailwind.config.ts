@@ -86,6 +86,7 @@ const config: Config = {
 				"form-fill": "var(--color-form-fill)",
 				"form-field": "var(--color-form-field)",
 				"form-link": "var(--color-form-link)",
+				"form-error": "var(--color-form-error)",
 				"form-slot": "var(--color-form-slot)",
 				"form-slot-line": "var(--color-form-slot-line)",
 				"form-slot-off-line": "var(--color-form-slot-off-line)",

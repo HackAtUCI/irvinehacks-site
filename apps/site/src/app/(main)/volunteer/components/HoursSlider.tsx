@@ -1,6 +1,6 @@
 "use client";
 
-import { CSSProperties, useEffect, useRef, useState } from "react";
+import { CSSProperties, useEffect, useRef } from "react";
 
 import { useDraftContext } from "@/lib/components/forms/shared/DraftContext";
 
@@ -9,24 +9,21 @@ import styles from "./HoursSlider.module.scss";
 
 export default function HoursSlider({
 	labelledBy,
-	availableHours,
+	hours,
+	onChange,
+	error,
 }: {
 	labelledBy: string;
-	availableHours: number;
+	hours: number;
+	onChange: (hours: number) => void;
+	error: string;
 }) {
 	const draft = useDraftContext();
-	const [hours, setHours] = useState(
-		() => Number(draft?.initialValues.volunteer_hours) || MIN_HOURS,
-	);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
-		inputRef.current?.setCustomValidity(
-			hours > availableHours
-				? `You selected ${availableHours} available hours. Choose ${availableHours} or fewer, or add more availability.`
-				: "",
-		);
-	}, [hours, availableHours]);
+		inputRef.current?.setCustomValidity(error);
+	}, [error]);
 
 	const fill = ((hours - MIN_HOURS) / (MAX_HOURS - MIN_HOURS)) * 100;
 
@@ -43,7 +40,7 @@ export default function HoursSlider({
 					max={MAX_HOURS}
 					value={hours}
 					onChange={(e) => {
-						setHours(Number(e.target.value));
+						onChange(Number(e.target.value));
 						draft?.setValue("volunteer_hours", e.target.value);
 					}}
 					className={styles.slider}

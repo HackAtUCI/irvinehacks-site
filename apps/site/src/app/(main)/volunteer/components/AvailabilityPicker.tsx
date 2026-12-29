@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 
@@ -51,13 +51,20 @@ export function countHours(availability: Availability) {
 export default function AvailabilityPicker({
 	confirmed,
 	onConfirm,
+	requestedHours,
 }: {
 	confirmed: Availability;
 	onConfirm: (availability: Availability) => void;
+	requestedHours: number;
 }) {
 	const draft = useDraftContext();
 	const [selected, setSelected] = useState(confirmed);
 	const [isOpen, setIsOpen] = useState(false);
+	const drag = useRef<{
+		day: string;
+		hour: number;
+		isAdding: boolean;
+	} | null>(null);
 
 	const confirmedHours = countHours(confirmed);
 	const selectedHours = countHours(selected);
@@ -68,13 +75,29 @@ export default function AvailabilityPicker({
 		setIsOpen(true);
 	};
 
-	const toggleHour = (day: string, hour: number) =>
-		setSelected((prev) => ({
-			...prev,
-			[day]: prev[day].includes(hour)
-				? prev[day].filter((item) => item !== hour)
-				: [...prev[day], hour].sort((a, b) => a - b),
-		}));
+	const setHours = (day: string, from: number, to: number, isAdding: boolean) =>
+		setSelected((prev) => {
+			const isInRange = (hour: number) =>
+				hour >= Math.min(from, to) && hour <= Math.max(from, to);
+			return {
+				...prev,
+				[day]: hours.filter((hour) =>
+					isInRange(hour) ? isAdding : prev[day].includes(hour),
+				),
+			};
+		});
+
+	const startDrag = (day: string, hour: number, isAdding: boolean) => {
+		drag.current = { day, hour, isAdding };
+		setHours(day, hour, hour, isAdding);
+	};
+
+	const continueDrag = (day: string, hour: number) => {
+		if (!drag.current) return;
+		const { day: lastDay, hour: lastHour, isAdding } = drag.current;
+		setHours(day, day === lastDay ? lastHour : hour, hour, isAdding);
+		drag.current = { day, hour, isAdding };
+	};
 
 	const confirm = () => {
 		onConfirm(selected);
@@ -139,7 +162,12 @@ export default function AvailabilityPicker({
 						Select all the times you are available to volunteer.
 					</p>
 
-					<div className="grid select-none grid-cols-[96px_repeat(3,minmax(0,1fr))] gap-x-2 gap-y-[9px] max-sm:grid-cols-[52px_repeat(3,minmax(0,1fr))] max-sm:text-[14px]">
+					<div
+						onMouseMove={(e) => {
+							if (e.buttons !== 1) drag.current = null;
+						}}
+						className="grid select-none grid-cols-[96px_repeat(3,minmax(0,1fr))] gap-x-2 gap-y-[9px] max-sm:grid-cols-[52px_repeat(3,minmax(0,1fr))] max-sm:text-[14px]"
+					>
 						<span className="flex h-[38px] items-center font-semibold text-muted-ink">
 							Time
 						</span>
@@ -173,7 +201,17 @@ export default function AvailabilityPicker({
 										type="button"
 										aria-pressed={isSelected}
 										aria-label={`${heading}, ${formatHour(hour)}`}
-										onClick={() => toggleHour(name, hour)}
+										onMouseDown={(e) => {
+											if (e.button === 0) startDrag(name, hour, !isSelected);
+										}}
+										onMouseEnter={(e) => {
+											if (e.buttons === 1) continueDrag(name, hour);
+											else drag.current = null;
+										}}
+										onClick={(e) => {
+											const isKeyboard = e.detail === 0;
+											if (isKeyboard) setHours(name, hour, hour, !isSelected);
+										}}
 										className={clsx(
 											"h-[28px] rounded-[5px] border outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-form-ink",
 											isSelected
@@ -214,12 +252,12 @@ export default function AvailabilityPicker({
 								selected
 							</span>
 							<span className="text-muted-ink">
-								{MIN_HOURS} hours minimum across 3 days
+								{requestedHours} hours minimum across 3 days
 							</span>
 						</div>
 						<button
 							type="button"
-							disabled={selectedHours < MIN_HOURS}
+							disabled={selectedHours < requestedHours}
 							onClick={confirm}
 							className="h-[52px] w-full rounded-[10px] bg-action-blue text-[20px] font-bold text-white disabled:cursor-not-allowed disabled:bg-form-fill disabled:text-ih-blue"
 						>

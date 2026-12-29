@@ -52,10 +52,11 @@ SAMPLE_APPLICATION = {
     "mentor_tech_saq3": "",
     "mentor_design_saq4": "",
     "mentor_interest_saq5": "",
-    "character_head_index": "0",
-    "character_body_index": "0",
-    "character_feet_index": "0",
-    "character_companion_index": "0",
+    "slurpee_cup_size": "medium",
+    "slurpee_flavor": "creativity",
+    "slurpee_toppings": ["software", "fun"],
+    "slurpee_straws": "1",
+    "slurpee_name": "Mentor Melt",
     "friday_availability": ["12", "13"],
     "saturday_availability": ["14", "18"],
     "sunday_availability": ["9", "10"],
@@ -377,7 +378,7 @@ def test_mentor_application_data_is_bson_encodable() -> None:
     data = EXPECTED_APPLICATION_DATA.model_copy()
     data.linkedin = HttpUrl("https://linkedin.com")
     encoded = bson.encode(EXPECTED_APPLICATION_DATA.model_dump())
-    assert len(encoded) == 1023
+    assert len(encoded) == 1074
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
@@ -402,3 +403,35 @@ def test_mentor_past_deadline_causes_403(
 
     mock_mongodb_handler_retrieve_one.assert_not_called()
     assert res.status_code == 403
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_application_data_is_empty_for_slurpee_mentor(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.return_value = {
+        "application_data": {"slurpee_cup_size": "medium", "slurpee_straws": 1}
+    }
+
+    res = client.get("/application")
+
+    assert res.status_code == 200
+    assert res.json() == {"application_data": None}
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_application_data_returns_character_indexes(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    indexes = {
+        "character_head_index": 1,
+        "character_body_index": 2,
+        "character_feet_index": 3,
+        "character_companion_index": 0,
+    }
+    mock_mongodb_handler_retrieve_one.return_value = {"application_data": indexes}
+
+    res = client.get("/application")
+
+    assert res.status_code == 200
+    assert res.json() == {"application_data": indexes}

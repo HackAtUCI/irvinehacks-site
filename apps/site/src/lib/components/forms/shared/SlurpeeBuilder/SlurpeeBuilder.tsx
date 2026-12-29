@@ -5,6 +5,10 @@ import clsx from "clsx";
 import { MotionConfig, motion } from "framer-motion";
 
 import Textfield from "@/lib/components/forms/Textfield";
+import {
+	DraftFieldValue,
+	useDraftContext,
+} from "@/lib/components/forms/shared/DraftContext";
 import SlurpeeOption from "./SlurpeeOption";
 import SlurpeePreview from "./SlurpeePreview";
 import {
@@ -50,6 +54,42 @@ const FRQ_PROMPT =
 
 type FormField = HTMLInputElement | HTMLTextAreaElement;
 
+const FIELD_NAMES: Record<keyof Slurpee, string> = {
+	size: "slurpee_cup_size",
+	flavor: "slurpee_flavor",
+	toppings: "slurpee_toppings",
+	straws: "slurpee_straws",
+	name: "slurpee_name",
+};
+
+function findOption<T extends string | number>(
+	options: { value: T }[],
+	saved: DraftFieldValue | undefined,
+): T | null {
+	return (
+		options.find(({ value }) => String(value) === String(saved))?.value ?? null
+	);
+}
+
+function restoreSlurpee(
+	saved: Record<string, DraftFieldValue> | undefined,
+	isMentor: boolean,
+): Slurpee {
+	const toppings = saved?.[FIELD_NAMES.toppings];
+	const name = saved?.[FIELD_NAMES.name];
+	return {
+		size: findOption(CUP_SIZES, saved?.[FIELD_NAMES.size]),
+		flavor: findOption(FLAVORS, saved?.[FIELD_NAMES.flavor]),
+		toppings: TOPPINGS.map(({ value }) => value).filter(
+			(value) => Array.isArray(toppings) && toppings.includes(value),
+		),
+		straws: isMentor
+			? MENTOR_STRAWS
+			: findOption(STRAW_COUNTS, saved?.[FIELD_NAMES.straws]),
+		name: typeof name === "string" ? name : "",
+	};
+}
+
 interface SlurpeeBuilderProps {
 	variant: Variant;
 	onFinish?: () => void;
@@ -64,14 +104,11 @@ export default function SlurpeeBuilder({
 		? ["size", "flavor", "toppings", "name"]
 		: ["size", "flavor", "toppings", "straws", "name"];
 
+	const draftContext = useDraftContext();
 	const [step, setStep] = useState(0);
-	const [slurpee, setSlurpee] = useState<Slurpee>({
-		size: null,
-		flavor: null,
-		toppings: [],
-		straws: isMentor ? MENTOR_STRAWS : null,
-		name: "",
-	});
+	const [slurpee, setSlurpee] = useState<Slurpee>(() =>
+		restoreSlurpee(draftContext?.initialValues, isMentor),
+	);
 
 	const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
 	const firstToppingRef = useRef<HTMLInputElement>(null);
@@ -90,16 +127,21 @@ export default function SlurpeeBuilder({
 		field.reportValidity();
 	}, [step]);
 
-	const update = (changes: Partial<Slurpee>) =>
+	const update = (changes: Partial<Slurpee>) => {
 		setSlurpee((prev) => ({ ...prev, ...changes }));
+		for (const [key, value] of Object.entries(changes)) {
+			if (value !== null) {
+				draftContext?.setValue(FIELD_NAMES[key as keyof Slurpee], value);
+			}
+		}
+	};
 
 	const toggleTopping = (topping: Topping) =>
-		setSlurpee((prev) => ({
-			...prev,
-			toppings: prev.toppings.includes(topping)
-				? prev.toppings.filter((t) => t !== topping)
-				: [...prev.toppings, topping],
-		}));
+		update({
+			toppings: slurpee.toppings.includes(topping)
+				? slurpee.toppings.filter((t) => t !== topping)
+				: [...slurpee.toppings, topping],
+		});
 
 	const isCurrentStepValid = () => {
 		const fields =

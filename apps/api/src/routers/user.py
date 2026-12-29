@@ -265,7 +265,7 @@ async def application(
         return ApplicationData()
 
     # TODO: remove once every application type stores slurpees and the portal shows them
-    # Currently only mentors app has it implemented, while others have CharacterCustomizer
+    # Only the mentor app has slurpees so far; the others still use CharacterCustomizer
     stored = user_record.get("application_data") or {}
     if not all(field in stored for field in CharacterIndexes.model_fields):
         return ApplicationData()

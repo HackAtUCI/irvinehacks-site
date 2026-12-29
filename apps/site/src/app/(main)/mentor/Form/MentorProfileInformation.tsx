@@ -1,15 +1,15 @@
 import TextInput from "@/lib/components/forms/TextInput";
 
 const links = [
-	{name: "linkedin", label: "LinkedIn (optional):"},
-	{name: "github", label: "GitHub profiile / portfolio (optional):"},
-	{name: "portfolio", label: "Personal website (optional):"},
+	{ name: "linkedin", label: "LinkedIn (optional):" },
+	{ name: "github", label: "GitHub profiile / portfolio (optional):" },
+	{ name: "portfolio", label: "Personal website (optional):" },
 ];
 
 export default function MentorProfileInformation() {
 	return (
 		<div className="flex flex-col gap-9">
-			{links.map(({name, label}) => (
+			{links.map(({ name, label }) => (
 				<TextInput
 					key={name}
 					name={name}

@@ -66,7 +66,7 @@ export default function FreeResponse() {
 				maxWordCount={MAX_WORDS}
 			/>
 
-			<ContinueButton text="Continue" className="max-w-[768px] self-center" />
+			<ContinueButton />
 		</ApplicationCard>
 	);
 }

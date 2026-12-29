@@ -14,7 +14,6 @@ interface SelectProps {
 	labelText: string;
 	values: Array<{ value: string; text: string }>;
 	containerClass?: string;
-	showAsterisk?: boolean;
 }
 
 export default function DropdownSelect({
@@ -22,7 +21,6 @@ export default function DropdownSelect({
 	labelText,
 	values,
 	containerClass,
-	showAsterisk = true,
 }: SelectProps) {
 	const draftContext = useDraftContext();
 	const initial = draftContext?.initialValues[name];
@@ -36,7 +34,7 @@ export default function DropdownSelect({
 	return (
 		<div className={clsx("flex min-w-0 flex-col gap-[18px]", containerClass)}>
 			<label className={styles.label} htmlFor={name}>
-				{labelText} {showAsterisk && <RequiredAsterisk />}
+				{labelText} <RequiredAsterisk />
 			</label>
 			<div className="relative max-w-[360px]">
 				<select

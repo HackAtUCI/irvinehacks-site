@@ -14,7 +14,6 @@ interface SelectOption {
 	text: string;
 	/** Horizontal lists only: which row the option is on */
 	row?: number;
-	className?: string;
 }
 
 interface MultipleSelectProps {
@@ -30,12 +29,11 @@ interface MultipleSelectProps {
 	/** Draws checkboxes as circles */
 	round?: boolean;
 	horizontal?: boolean;
-	/** Vertical lists only: more space, with the "Other" line underneath */
+	/** Vertical lists only: more space between options */
 	spaced?: boolean;
 	/** Size and spacing of the "Other" line in a horizontal list */
 	otherClass?: string;
 	isRequired?: boolean;
-	showAsterisk?: boolean;
 	hidden?: boolean;
 }
 
@@ -70,7 +68,6 @@ export default function MultipleSelect({
 	spaced,
 	otherClass = "ml-[5px] w-[96px] sm:-translate-y-1",
 	isRequired,
-	showAsterisk = true,
 	hidden,
 }: MultipleSelectProps) {
 	const draftContext = useDraftContext();
@@ -105,14 +102,7 @@ export default function MultipleSelect({
 		const inputId = `${name}-${values.indexOf(item)}`;
 		const isOther = item.value === "other";
 		return (
-			<div
-				key={item.value}
-				className={clsx(
-					"flex items-center gap-[5px]",
-					isOther && spaced && "sm:flex-wrap",
-					item.className,
-				)}
-			>
+			<div key={item.value} className="flex items-center gap-[5px]">
 				<input
 					id={inputId}
 					type={inputType}
@@ -145,8 +135,6 @@ export default function MultipleSelect({
 							horizontal
 								? ["h-[25px] text-[18px] max-sm:h-[34px]", otherClass]
 								: "ml-1 h-[26px] w-[146px] self-start text-[20px] max-sm:max-w-[220px] max-sm:flex-1",
-							spaced &&
-								"sm:-ml-[11px] sm:-mt-[3px] sm:mr-[calc(100%-146px)] sm:basis-[146px]",
 						)}
 						required={isOtherChecked}
 						defaultValue={typeof initialOther === "string" ? initialOther : ""}
@@ -171,7 +159,7 @@ export default function MultipleSelect({
 				labelClass,
 			)}
 		>
-			{labelText} {isRequired && showAsterisk && <RequiredAsterisk />}
+			{labelText} {isRequired && <RequiredAsterisk />}
 		</p>
 	);
 

@@ -43,7 +43,7 @@ export default function SimpleRadio({
 
 	return (
 		<div className={containerClassTotal}>
-			<p className={titleClass}>
+			<div className={titleClass}>
 				{`${title} `}
 				{isRequired && showAsterisk && <RequiredAsterisk />}
 				{subtitle && (
@@ -52,7 +52,7 @@ export default function SimpleRadio({
 						{subtitle}
 					</>
 				)}
-			</p>
+			</div>
 			<div className={containerClassValues}>
 				{values.map((value, i) => {
 					return (

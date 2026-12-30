@@ -46,7 +46,7 @@ export default function HiringPoster() {
 
 	return (
 		<Link
-			href="/applications"
+			href="/apply"
 			aria-label="We're Hiring! Apply to IrvineHacks 2027 as a hacker, volunteer, or judge"
 			onMouseMove={handleMouseMove}
 			onMouseLeave={handleMouseLeave}

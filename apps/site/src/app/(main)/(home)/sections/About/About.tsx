@@ -108,7 +108,7 @@ export default function About() {
 				<div className="flex flex-col items-center gap-16 xl:flex-row xl:items-start xl:gap-[116px]">
 					<div className="flex w-full max-w-[425px] shrink-0 flex-col items-center gap-6 sm:gap-[27px]">
 						<Link
-							href="/applications"
+							href="/apply"
 							aria-label="Apply Now!"
 							className="group relative inline-flex w-[260px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:w-[342px]"
 						>

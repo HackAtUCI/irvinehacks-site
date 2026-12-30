@@ -35,7 +35,7 @@ def test_autosave_draft(
         "/application/draft",
         json={
             "application_type": "Hacker",
-            "fields": {"frq_change": "test"},
+            "fields": {"frq_curiosity": "test"},
         },
     )
 
@@ -88,7 +88,7 @@ def test_get_draft_returns_requested_type_only(
     and ignore drafts saved under a different type."""
     mock_retrieve_one.return_value = {
         "draft_application_data": {
-            "Hacker": {"fields": {"frq_change": "hacker-value"}},
+            "Hacker": {"fields": {"frq_curiosity": "hacker-value"}},
             "Volunteer": {"fields": {"frq_volunteer": "volunteer-value"}},
         }
     }
@@ -99,7 +99,7 @@ def test_get_draft_returns_requested_type_only(
     assert res.json() == {
         "draft_application_data": {
             "application_type": "Hacker",
-            "fields": {"frq_change": "hacker-value"},
+            "fields": {"frq_curiosity": "hacker-value"},
         }
     }
 
@@ -110,7 +110,7 @@ def test_get_draft_returns_none_when_type_missing(
 ) -> None:
     mock_retrieve_one.return_value = {
         "draft_application_data": {
-            "Hacker": {"fields": {"frq_change": "hacker-value"}},
+            "Hacker": {"fields": {"frq_curiosity": "hacker-value"}},
         }
     }
 

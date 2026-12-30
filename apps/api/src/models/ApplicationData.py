@@ -59,6 +59,12 @@ def count_words(value: str) -> int:
     return len(value.split())
 
 
+def validate_75_words(value: str) -> str:
+    if count_words(value) > 75:
+        raise ValueError("Response must be 75 words or fewer.")
+    return value
+
+
 def validate_100_words(value: str) -> str:
     if count_words(value) > 100:
         raise ValueError("Response must be 100 words or fewer.")
@@ -118,10 +124,10 @@ class BaseApplicationData(BaseModel):
     frq_curiosity: str = Field(max_length=2048)
     frq_teamwork: str = Field(max_length=2048)
 
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
+    character_head_index: Optional[int] = None
+    character_body_index: Optional[int] = None
+    character_feet_index: Optional[int] = None
+    character_companion_index: Optional[int] = None
 
     is_18_older: bool
 
@@ -306,6 +312,15 @@ class RawHackerApplicationData(BaseApplicationData):
     resume: Union[UploadFile, None] = None
     application_type: Literal["Hacker"]
 
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=0, le=3)
+    slurpee_name: str = Field(max_length=50)
+    frq_slurpee: str = Field(max_length=2048)
+
+    _validate_slurpee_words = field_validator("frq_slurpee")(validate_75_words)
+
 
 class RawMentorApplicationData(BaseMentorApplicationData):
     """Expected to be sent by the form on the site."""
@@ -382,6 +397,13 @@ class ProcessedHackerApplicationData(BaseApplicationData):
     email: EmailStr
     resume_url: Union[HttpUrl, None] = None
     submission_time: datetime
+    # Applications from before 2027 have a character instead of a slurpee
+    slurpee_cup_size: Optional[SlurpeeCupSize] = None
+    slurpee_flavor: Optional[SlurpeeFlavor] = None
+    slurpee_toppings: list[SlurpeeTopping] = []
+    slurpee_straws: Optional[int] = None
+    slurpee_name: Optional[str] = None
+    frq_slurpee: Optional[str] = None
     reviews: list[Review] = []
     review_breakdown: dict[str, dict[str, float]] = {}
     # TODO: Create aliases for review_breakdown

@@ -45,8 +45,8 @@ log = getLogger(__name__)
 
 router = APIRouter()
 
-DEADLINE = datetime(2026, 10, 6, 10, 0, tzinfo=timezone.utc)
-WAITLIST_OPEN_TIME = datetime(2026, 10, 9, 19, 0, tzinfo=timezone.utc)
+DEADLINE = datetime(2027, 2, 1, 8, 0, tzinfo=timezone.utc)
+WAITLIST_OPEN_TIME = datetime(2027, 2, 5, 20, 0, tzinfo=timezone.utc)
 WAITLIST_SETTINGS_ID = "waitlist_claims"
 
 
@@ -473,8 +473,8 @@ async def _apply_flow(
 
     log.info("%s submitted an application", user.uid)
     return (
-        "Thank you for submitting an application to ZotHacks 2026! Please "
-        + "visit https://zothacks.com/portal to see your application status."
+        "Thank you for submitting an application to IrvineHacks 2027! Please "
+        + "visit https://irvinehacks.com/portal to see your application status."
     )
 
 

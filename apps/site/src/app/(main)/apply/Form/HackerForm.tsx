@@ -3,11 +3,11 @@ import { Fragment } from "react";
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
 import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
 import ResumeInformation from "@/lib/components/forms/shared/ResumeInformation";
+import SlurpeeScreen from "@/lib/components/forms/shared/SlurpeeBuilder/SlurpeeScreen";
 
 import ProfileInformation from "./ProfileInformation";
 import ExtraQuestions from "@/lib/components/forms/shared/ExtraQuestions";
 import BasicInformation from "./HackerBasicInformation";
-import CharacterScreen from "./CharacterScreen";
 import FreeResponse from "./FreeResponse";
 
 export default function HackerForm() {
@@ -21,7 +21,11 @@ export default function HackerForm() {
 						<ProfileInformation resume={<ResumeInformation isRequired />} />
 					</Fragment>,
 					<FreeResponse key="free-response" />,
-					<CharacterScreen key="character" />,
+					<SlurpeeScreen
+						key="slurpee"
+						title="Hacker Application"
+						variant="hacker"
+					/>,
 				]}
 			/>
 		</BaseForm>

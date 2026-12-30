@@ -54,9 +54,9 @@ export interface IrvineHacksHackerApplicationData extends BaseApplicationData {
 	is_first_hackathon: boolean;
 	portfolio: string | null;
 	linkedin: string | null;
-	frq_change: string;
-	frq_ambition: string;
-	frq_character: string;
+	frq_curiosity: string;
+	frq_teamwork: string;
+	frq_slurpee: string | null;
 	resume_url: string | null;
 	dietary_restrictions: string[];
 	allergies: string | null;
@@ -69,9 +69,9 @@ export interface IrvineHacksHackerApplicationData extends BaseApplicationData {
 		[reviewer_uid: string]: {
 			// Corresponds to general score combining resume, socials content, previous experience saq
 			previous_experience?: number;
-			frq_change?: number;
-			frq_ambition?: number;
-			frq_character?: number;
+			frq_curiosity?: number;
+			frq_teamwork?: number;
+			frq_slurpee?: number;
 			has_socials?: number;
 		};
 	};
@@ -82,10 +82,15 @@ export interface IrvineHacksHackerApplicationData extends BaseApplicationData {
 		has_socials?: number;
 	} | null;
 	global_field_scores?: { resume?: number };
-	character_head_index: number;
-	character_body_index: number;
-	character_feet_index: number;
-	character_companion_index: number;
+	slurpee_cup_size: CupSize | null;
+	slurpee_flavor: Flavor | null;
+	slurpee_toppings: Topping[];
+	slurpee_straws: number | null;
+	slurpee_name: string | null;
+	character_head_index: number | null;
+	character_body_index: number | null;
+	character_feet_index: number | null;
+	character_companion_index: number | null;
 }
 
 export interface IrvineHacksMentorApplicationData extends BaseApplicationData {

@@ -50,10 +50,12 @@ SAMPLE_APPLICATION = {
     "areas_interested": ["magic"],
     "frq_curiosity": "I am pkfire",
     "frq_teamwork": "I am pkfire",
-    "character_head_index": "0",
-    "character_body_index": "0",
-    "character_feet_index": "0",
-    "character_companion_index": "0",
+    "slurpee_cup_size": "medium",
+    "slurpee_flavor": "creativity",
+    "slurpee_toppings": ["software", "fun"],
+    "slurpee_straws": "2",
+    "slurpee_name": "PK Slurpee",
+    "frq_slurpee": "Because it fires up my creativity.",
     "application_type": "Hacker",
     "email": "pkfire@uci.edu",
     "is_18_older": "true",
@@ -511,7 +513,7 @@ def test_application_data_is_bson_encodable() -> None:
     data = EXPECTED_APPLICATION_DATA.model_copy()
     data.linkedin = HttpUrl("https://linkedin.com")
     encoded = bson.encode(EXPECTED_APPLICATION_DATA.model_dump())
-    assert len(encoded) == 708
+    assert len(encoded) == 903
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)

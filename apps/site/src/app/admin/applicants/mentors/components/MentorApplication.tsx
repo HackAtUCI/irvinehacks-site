@@ -229,7 +229,7 @@ function MentorApplication({
 			/>
 
 			<ResponseSection
-				title="Why are you interested in being a mentor for IrvineHacks 2026? (100+ words recommended)"
+				title="Why are you interested in being a mentor for IrvineHacks 2027? (100+ words recommended)"
 				leftColumn={
 					guidelines?.guidelines?.mentor_interest_saq2 && (
 						<PortableText value={guidelines.guidelines.mentor_interest_saq2} />

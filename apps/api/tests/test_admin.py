@@ -744,16 +744,16 @@ def test_hacker_applicants_returns_correct_applicants(
                 ],
                 "review_breakdown": {
                     "alicia": {
-                        "frq_change": 16,
-                        "frq_ambition": 14,
-                        "frq_character": 12,
+                        "frq_curiosity": 16,
+                        "frq_teamwork": 14,
+                        "frq_slurpee": 12,
                         "previous_experience": 1,
                         "has_socials": 1,
                     },
                     "alicia2": {
-                        "frq_change": 15,
-                        "frq_ambition": 16,
-                        "frq_character": 15,
+                        "frq_curiosity": 15,
+                        "frq_teamwork": 16,
+                        "frq_slurpee": 15,
                         "previous_experience": 1,
                         "has_socials": 1,
                     },
@@ -773,7 +773,7 @@ def test_hacker_applicants_returns_correct_applicants(
             "status": "REVIEWED",
             "decision": "ACCEPTED",
             "auto_decision_reason": None,
-            "avg_score": 73.462,
+            "avg_score": 73.654,
             "is_overqualified": False,
             "reviewers": ["edu.uci.alicia", "edu.uci.alicia2"],
             "application_data": {
@@ -984,14 +984,14 @@ def test_hacker_applicants_redacts_identity_for_reviewers(
                 ],
                 "review_breakdown": {
                     "alicia": {
-                        "frq_change": 16,
-                        "frq_ambition": 14,
-                        "frq_character": 12,
+                        "frq_curiosity": 16,
+                        "frq_teamwork": 14,
+                        "frq_slurpee": 12,
                     },
                     "alicia2": {
-                        "frq_change": 15,
-                        "frq_ambition": 16,
-                        "frq_character": 15,
+                        "frq_curiosity": 15,
+                        "frq_teamwork": 16,
+                        "frq_slurpee": 15,
                     },
                 },
             },
@@ -1039,9 +1039,9 @@ def test_hacker_applicant_redacts_identity_for_reviewers(
             "email": "sydnee@uci.edu",
             "resume_url": "https://example.com/sydnee.pdf",
             "linkedin": "https://linkedin.com/in/sydnee",
-            "frq_change": "project answer",
-            "frq_ambition": "ambition answer",
-            "frq_character": "character answer",
+            "frq_curiosity": "project answer",
+            "frq_teamwork": "ambition answer",
+            "frq_slurpee": "character answer",
             "reviews": [],
             "review_breakdown": {},
         },
@@ -1061,9 +1061,9 @@ def test_hacker_applicant_redacts_identity_for_reviewers(
     data = res.json()
     assert data["first_name"] == ""
     assert data["last_name"] == ""
-    assert data["application_data"]["frq_change"] == "project answer"
-    assert data["application_data"]["frq_ambition"] == "ambition answer"
-    assert data["application_data"]["frq_character"] == "character answer"
+    assert data["application_data"]["frq_curiosity"] == "project answer"
+    assert data["application_data"]["frq_teamwork"] == "ambition answer"
+    assert data["application_data"]["frq_slurpee"] == "character answer"
     assert data["application_data"]["submission_time"] == "2023-01-12T09:00:00"
     assert data["application_data"]["reviews"] == []
     assert data["application_data"]["review_breakdown"] == {}
@@ -1720,9 +1720,9 @@ async def test_handle_irvinehacks_detailed_scores_review_accepts_frq_only_scores
     """Test that anonymized reviewers can submit only FRQ scores."""
     applicant = "edu.uci.test"
     scores = IrvineHacksHackerDetailedScores(
-        frq_change=20,
-        frq_ambition=20,
-        frq_character=20,
+        frq_curiosity=20,
+        frq_teamwork=20,
+        frq_slurpee=20,
     )
     reviewer = USER_REVIEWER
     applicant_record = {
@@ -1745,9 +1745,9 @@ async def test_handle_irvinehacks_detailed_scores_review_accepts_frq_only_scores
     assert pushed_review[2] == 100
     second_update = mock_mongodb_handler_raw_update_one.await_args_list[1].args[2]
     assert second_update["$set"]["application_data.review_breakdown.alicia"] == {
-        "frq_change": 20,
-        "frq_ambition": 20,
-        "frq_character": 20,
+        "frq_curiosity": 20,
+        "frq_teamwork": 20,
+        "frq_slurpee": 20,
     }
 
 
@@ -1760,9 +1760,9 @@ async def test_handle_irvinehacks_director_previous_experience_does_not_score(
     """Test director previous-experience fields are stored separately from scores."""
     applicant = "edu.uci.test"
     scores = IrvineHacksHackerDetailedScores(
-        frq_change=20,
-        frq_ambition=20,
-        frq_character=20,
+        frq_curiosity=20,
+        frq_teamwork=20,
+        frq_slurpee=20,
         previous_experience=0,
         has_socials=0,
     )
@@ -1791,9 +1791,9 @@ async def test_handle_irvinehacks_director_previous_experience_does_not_score(
 
     breakdown_update = mock_mongodb_handler_raw_update_one.await_args_list[1].args[2]
     assert breakdown_update["$set"]["application_data.review_breakdown.dir"] == {
-        "frq_change": 20,
-        "frq_ambition": 20,
-        "frq_character": 20,
+        "frq_curiosity": 20,
+        "frq_teamwork": 20,
+        "frq_slurpee": 20,
     }
 
     director_update = mock_mongodb_handler_raw_update_one.await_args_list[2].args[2]

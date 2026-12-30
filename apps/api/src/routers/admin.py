@@ -163,9 +163,9 @@ class RedactedHackerApplicantSummary(BaseRecord):
 
 
 class RedactedHackerApplicationData(BaseModel):
-    frq_change: str = ""
-    frq_ambition: str = ""
-    frq_character: str = ""
+    frq_curiosity: str = ""
+    frq_teamwork: str = ""
+    frq_slurpee: str = ""
     collaboration_saq: str = ""
     tech_inspiration_saq: str = ""
     uci_gift_saq: str = ""
@@ -305,9 +305,9 @@ class ZotHacksHackerDetailedScores(BaseModel):
 
 
 class IrvineHacksHackerDetailedScores(BaseModel):
-    frq_change: Optional[float] = None
-    frq_ambition: Optional[float] = None
-    frq_character: Optional[float] = None
+    frq_curiosity: Optional[float] = None
+    frq_teamwork: Optional[float] = None
+    frq_slurpee: Optional[float] = None
     previous_experience: Optional[float] = None
     has_socials: Optional[float] = None
 
@@ -737,9 +737,9 @@ def _redact_hacker_applicant(
             "status": record["status"],
             "decision": record.get("decision"),
             "application_data": {
-                "frq_change": application_data.get("frq_change", ""),
-                "frq_ambition": application_data.get("frq_ambition", ""),
-                "frq_character": application_data.get("frq_character", ""),
+                "frq_curiosity": application_data.get("frq_curiosity", ""),
+                "frq_teamwork": application_data.get("frq_teamwork", ""),
+                "frq_slurpee": application_data.get("frq_slurpee", ""),
                 "collaboration_saq": application_data.get("collaboration_saq", ""),
                 "tech_inspiration_saq": application_data.get(
                     "tech_inspiration_saq", ""

@@ -13,9 +13,9 @@ function VolunteerApplicant({ params }: ApplicantProps) {
 		_type: "irvinehacksHackerScoringGuidelines",
 		guidelines: {
 			prev_experience: [""],
-			frq_change: [""],
-			frq_ambition: [""],
-			frq_character: [""],
+			frq_curiosity: [""],
+			frq_teamwork: [""],
+			frq_slurpee: [""],
 		},
 	} as IrvineHacksHackerScoringGuidelinesType;
 

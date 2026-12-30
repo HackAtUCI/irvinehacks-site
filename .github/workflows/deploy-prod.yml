@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   Site:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +28,7 @@ jobs:
           vercel-org-id: ${{ vars.VERCEL_ORG_ID}}
           vercel-project-id: ${{ vars.VERCEL_PROJECT_ID_SITE}}
   Studio:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

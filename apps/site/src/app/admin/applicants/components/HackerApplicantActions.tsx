@@ -86,9 +86,9 @@ function HackerApplicantActions({
 
 	const handleClick = () => {
 		const hasIrvineHacksScoring = [
-			"frq_change",
-			"frq_ambition",
-			"frq_character",
+			"frq_curiosity",
+			"frq_teamwork",
+			"frq_slurpee",
 		].some((field) => field in scores);
 		const hasZotHacksScoring = [
 			"collaboration_saq",
@@ -104,7 +104,7 @@ function HackerApplicantActions({
 		];
 		const hasMissingFields =
 			(hasIrvineHacksScoring &&
-				["frq_change", "frq_ambition", "frq_character"].some(
+				["frq_curiosity", "frq_teamwork", "frq_slurpee"].some(
 					(field) => !(field in scores),
 				)) ||
 			(hasZotHacksScoring &&
@@ -135,7 +135,7 @@ function HackerApplicantActions({
 		scores: IrvineHacksHackerScoredFields | ZotHacksHackerScoredFields,
 	) => {
 		// Detect if we are using IrvineHacks scoring by the presence of its specific fields
-		const isIrvineHacks = "has_socials" in scores || "frq_change" in scores;
+		const isIrvineHacks = "has_socials" in scores || "frq_curiosity" in scores;
 
 		if (isIrvineHacks) {
 			let weightedSum = 0;

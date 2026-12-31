@@ -77,7 +77,7 @@ export default function SlurpeeLoginShell({
 
 					{/* Form content positioned inside the dispenser's red panel (between Vector 214 & 215) */}
 					<div
-						className="absolute flex flex-col justify-center px-5"
+						className="absolute flex flex-col justify-center px-0"
 						style={{
 							top: "9.2%",
 							height: "30.2%",
@@ -85,7 +85,7 @@ export default function SlurpeeLoginShell({
 							right: "2.6%",
 						}}
 					>
-						<h1 className="m-0 mb-2 text-center font-geo text-[50px] font-normal leading-none tracking-wide text-white">
+						<h1 className="m-0 mb-1.5 text-center font-geo text-[44px] font-normal leading-none tracking-wide text-white sm:text-[64px]">
 							{title}
 						</h1>
 						{children}

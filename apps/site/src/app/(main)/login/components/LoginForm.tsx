@@ -4,7 +4,6 @@ import clsx from "clsx";
 import { useState } from "react";
 
 import ValidatingForm from "@/lib/components/ValidatingForm/ValidatingForm";
-import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 
 import styles from "@/lib/components/ValidatingForm/ValidatingForm.module.scss";
 
@@ -29,9 +28,9 @@ function LoginForm({ return_to }: { return_to?: string }) {
 				<div className="mb-2 flex w-full flex-col gap-1 sm:mb-3 sm:gap-1.5">
 					<label
 						htmlFor="email"
-						className="font-geo text-[16px] font-normal leading-none text-white sm:text-[22px]"
+						className="font-geo text-[18px] font-normal leading-none text-white sm:text-[24px]"
 					>
-						Email <RequiredAsterisk />
+						Email<span className="text-white">*</span>
 					</label>
 					<input
 						id="email"

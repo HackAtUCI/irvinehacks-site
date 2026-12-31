@@ -1,7 +1,6 @@
 import clsx from "clsx";
 
 import ValidatingForm from "@/lib/components/ValidatingForm/ValidatingForm";
-import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 
 import styles from "@/lib/components/ValidatingForm/ValidatingForm.module.scss";
 
@@ -34,9 +33,9 @@ export default function GuestLoginVerificationForm({
 					<input type="email" name="email" value={email} readOnly hidden />
 					<label
 						htmlFor="passphrase"
-						className="font-geo text-[16px] font-normal leading-none text-white sm:text-[20px]"
+						className="font-geo text-[18px] font-normal leading-none text-white sm:text-[22px]"
 					>
-						Passphrase <RequiredAsterisk />
+						Passphrase<span className="text-white">*</span>
 					</label>
 					<input
 						id="passphrase"

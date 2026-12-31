@@ -36,11 +36,11 @@ function ValidatingForm(props: PropsWithChildren<FormProps>) {
 			{...rest}
 		>
 			{children}
-			<div className="mb-2 flex justify-center">
+			<div className="flex justify-center">
 				<button
 					type="submit"
 					disabled={submitting}
-					className="inline-flex min-h-[44px] items-center justify-center rounded-[2px] border-0 bg-white px-9 py-2 font-geo text-[24px] font-normal leading-none text-black shadow-sm transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow"
+					className="inline-flex min-h-[34px] items-center justify-center rounded-[2px] border-0 bg-white px-7 py-1 font-geo text-[18px] font-normal leading-none text-black shadow-sm transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow sm:min-h-[40px] sm:px-9 sm:py-1.5 sm:text-[22px]"
 				>
 					Continue
 				</button>

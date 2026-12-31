@@ -26,17 +26,17 @@ function LoginForm({ return_to }: { return_to?: string }) {
 	return (
 		<div className="w-full text-white">
 			<ValidatingForm method="post" action={LOGIN_PATH + `?${searchParams}`}>
-				<div className="mb-6 flex w-full flex-col gap-2">
+				<div className="mb-2 flex w-full flex-col gap-1 sm:mb-3 sm:gap-1.5">
 					<label
 						htmlFor="email"
-						className="font-nunito text-[18px] font-bold text-white"
+						className="font-geo text-[16px] font-normal leading-none text-white sm:text-[22px]"
 					>
 						Email <RequiredAsterisk />
 					</label>
 					<input
 						id="email"
 						type="email"
-						className="h-11 w-full rounded-[4px] border-0 bg-white px-3 font-nunito text-[16px] text-black placeholder:text-black/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow sm:h-12"
+						className="h-8 w-full rounded-[2px] border-0 bg-white px-2.5 font-nunito text-[13px] text-black placeholder:text-black/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow sm:h-10 sm:px-3 sm:text-[15px]"
 						pattern={EMAIL_REGEX.source}
 						name="email"
 						placeholder="Enter email"
@@ -47,7 +47,7 @@ function LoginForm({ return_to }: { return_to?: string }) {
 					/>
 					<small
 						id="email-description"
-						className="font-nunito text-[13px] leading-snug text-white/95"
+						className="font-nunito text-[10px] leading-tight text-white/95 sm:text-[12px]"
 					>
 						UCI students will log in with UCI SSO. Please make sure to use your
 						school email address if you have one.
@@ -55,7 +55,7 @@ function LoginForm({ return_to }: { return_to?: string }) {
 					<p
 						className={clsx(
 							styles.invalidFeedback,
-							"m-0 rounded-[4px] bg-white px-3 py-1 font-nunito text-[14px] font-semibold text-coral",
+							"m-0 rounded-[2px] bg-white px-2 py-0.5 font-nunito text-[11px] font-semibold text-coral sm:text-[13px]",
 						)}
 					>
 						Sorry, that email address is invalid.

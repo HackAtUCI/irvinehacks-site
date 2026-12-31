@@ -3,27 +3,18 @@ import { PropsWithChildren } from "react";
 
 import backgroundShelves from "@/assets/sponsors/background-shelves.png";
 import floor from "@/assets/sponsors/floor.png";
+import loginDispenser from "@/assets/login/login-dispenser.svg";
 
 interface SlurpeeLoginShellProps extends PropsWithChildren {
 	title: string;
 }
-
-const NOZZLES = [
-	{ key: "green", buttonClass: "bg-ih-green" },
-	{ key: "black", buttonClass: "bg-[#232323]" },
-	{ key: "red", buttonClass: "bg-coral" },
-	{ key: "spout", buttonClass: null },
-	{ key: "blue", buttonClass: "bg-ih-blue" },
-	{ key: "yellow", buttonClass: "bg-ih-yellow" },
-	{ key: "pink", buttonClass: "bg-judge-pink" },
-];
 
 export default function SlurpeeLoginShell({
 	title,
 	children,
 }: SlurpeeLoginShellProps) {
 	return (
-		<main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cream pt-24 sm:pt-32">
+		<main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cream pt-24 sm:pt-28">
 			{/* Top blue + green wall stripe */}
 			<div aria-hidden="true" className="w-full shrink-0">
 				<div className="h-[16px] w-full bg-stripe-blue sm:h-[22px]" />
@@ -31,11 +22,11 @@ export default function SlurpeeLoginShell({
 			</div>
 
 			{/* Convenience store shelves + floor scene (reusing exact SponsorsShelf assets) */}
-			<div className="relative flex flex-1 items-center justify-center px-4 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-12">
+			<div className="relative flex flex-1 items-center justify-center px-4 pb-8 pt-8 sm:items-end sm:px-8 sm:pb-6 sm:pt-8">
 				{/* Full-width faded background shelves */}
 				<div
 					aria-hidden="true"
-					className="pointer-events-none absolute inset-x-0 top-0 bottom-[14%] overflow-hidden"
+					className="pointer-events-none absolute inset-x-0 bottom-[14%] top-0 overflow-hidden"
 				>
 					<Image
 						src={backgroundShelves}
@@ -61,47 +52,43 @@ export default function SlurpeeLoginShell({
 					/>
 				</div>
 
-				{/* Slurpee / Soda Fountain Machine */}
-				<div className="relative z-10 flex w-full max-w-[600px] flex-col items-center">
-					<div className="w-full overflow-hidden rounded-t-[10px] bg-[#8e8e8e] pt-5 shadow-[0_14px_30px_rgba(0,0,0,0.22)]">
-						{/* Red dispenser header/form panel */}
-						<div className="border-y-[6px] border-white bg-coral px-5 pb-5 pt-6 text-white sm:px-8 sm:pb-6 sm:pt-8">
-							<h1 className="m-0 mb-4 text-center font-geo text-[42px] font-normal leading-none tracking-wide text-white sm:mb-5 sm:text-[56px]">
-								{title}
-							</h1>
-							{children}
-						</div>
-
-						{/* Nozzles & flavor buttons */}
-						<div className="grid grid-cols-7 items-start justify-items-center gap-2 px-4 pb-8 pt-4 sm:gap-3 sm:px-7 sm:pb-10">
-							{NOZZLES.map(({ key, buttonClass }) =>
-								buttonClass ? (
-									<div key={key} className="flex flex-col items-center">
-										<div
-											className={`h-[40px] w-full min-w-[26px] max-w-[56px] rounded-[7px] border-2 border-black/15 ${buttonClass} shadow-sm sm:h-[54px]`}
-										/>
-										<div className="h-[15px] w-[12px] rounded-b-full bg-[#4a4a4a] sm:h-[18px] sm:w-[16px]" />
-										<div className="h-[58px] w-[5px] bg-[#4a4a4a] sm:h-[78px] sm:w-[7px]" />
-										<div className="h-[9px] w-[13px] rounded-full bg-[#4a4a4a] sm:h-[11px] sm:w-[16px]" />
-									</div>
-								) : (
-									<div key={key} className="flex flex-col items-center">
-										<div className="h-[48px] w-[26px] rounded-b-[11px] bg-[#4a4a4a] sm:h-[66px] sm:w-[40px]" />
-										<div className="h-[56px] w-[5px] bg-[#4a4a4a] sm:h-[74px] sm:w-[7px]" />
-										<div className="h-[9px] w-[13px] rounded-full bg-[#4a4a4a] sm:h-[11px] sm:w-[16px]" />
-									</div>
-								),
-							)}
-						</div>
+				{/* Mobile (< sm): clean coral dispenser panel matching Figma colors without cramping inputs */}
+				<div className="relative z-10 w-full max-w-[420px] overflow-hidden rounded-t-[10px] bg-[#8e8e8e] pt-4 shadow-[0_14px_30px_rgba(0,0,0,0.22)] sm:hidden">
+					<div className="border-y-[6px] border-white bg-coral px-5 py-6 text-white">
+						<h1 className="m-0 mb-3 text-center font-geo text-[40px] font-normal leading-none tracking-wide text-white">
+							{title}
+						</h1>
+						{children}
 					</div>
+					<div className="h-[24px] w-full" />
+				</div>
 
-					{/* Machine feet */}
-					<div
+				{/* Tablet/Desktop (sm+): Exact Figma Login Dispenser SVG (905:3737, 649.964 × 789) */}
+				<div className="relative z-10 hidden aspect-[650/789] w-full max-w-[590px] sm:block">
+					<Image
+						src={loginDispenser}
+						alt=""
 						aria-hidden="true"
-						className="flex w-[92%] justify-between px-4"
+						fill
+						priority
+						draggable={false}
+						className="pointer-events-none select-none object-contain"
+					/>
+
+					{/* Form content positioned inside the dispenser's red panel (between Vector 214 & 215) */}
+					<div
+						className="absolute flex flex-col justify-center px-5"
+						style={{
+							top: "9.2%",
+							height: "30.2%",
+							left: "2.6%",
+							right: "2.6%",
+						}}
 					>
-						<div className="h-[14px] w-[22px] rounded-b-[6px] bg-black" />
-						<div className="h-[14px] w-[22px] rounded-b-[6px] bg-black" />
+						<h1 className="m-0 mb-2 text-center font-geo text-[50px] font-normal leading-none tracking-wide text-white">
+							{title}
+						</h1>
+						{children}
 					</div>
 				</div>
 			</div>

@@ -105,7 +105,7 @@ export default function About() {
 		>
 			<StripeDivider position="top" />
 
-			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-16 px-5 py-14 sm:px-10 sm:py-20 xl:gap-[76px] xl:px-0 xl:pb-[56px] xl:pt-[45px]">
+			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-16 px-5 pb-20 pt-14 sm:px-10 sm:pb-24 sm:pt-20 lg:pb-28 xl:gap-[76px] xl:px-0 xl:pt-[45px]">
 				{/* Top Row: Apply Now + Hiring poster (left) | What is IrvineHacks? + Stat coupons (right) */}
 				<div className="flex flex-col items-center gap-16 xl:flex-row xl:items-start xl:gap-[116px]">
 					<div className="flex w-full max-w-[425px] shrink-0 flex-col items-center gap-6 sm:gap-[27px]">
@@ -179,7 +179,7 @@ export default function About() {
 				<div className="mt-1.5 h-[11px] w-full bg-stripe-green lg:mt-[9px] lg:h-[18px]" />
 			</div>
 
-			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-20 px-5 pb-16 pt-20 sm:px-10 sm:pb-24 sm:pt-28 xl:gap-[104px] xl:px-0">
+			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-20 px-5 pb-16 pt-20 sm:px-10 sm:pb-24 sm:pt-24 lg:pt-28 xl:gap-[104px] xl:px-0">
 				{/* Triple Role Selector: Hacker / Mentor / Volunteer */}
 				<RoleSelector />
 

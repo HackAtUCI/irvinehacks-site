@@ -2,7 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Heart, Lightbulb, Monitor } from "lucide-react";
 
-import ih27RoundSticker from "@/assets/about/ih27-round-sticker.png";
+import starburst from "@/assets/role-selector/starburst.svg";
+import tapeTl from "@/assets/role-selector/tape-tl.svg";
+import tapeTr from "@/assets/role-selector/tape-tr.svg";
+import tapeBl from "@/assets/role-selector/tape-bl.svg";
+import IH27OvalSticker from "./IH27OvalSticker";
 
 export interface RoleOption {
 	title: "Hacker" | "Mentor" | "Volunteer";
@@ -33,7 +37,7 @@ const ROLE_OPTIONS: RoleOption[] = [
 ];
 
 const EVENT_DETAILS = [
-	{ label: "Shift", value: "February 12 – 14, 2027" },
+	{ label: "Shift", value: "February 12 - 14, 2027" },
 	{ label: "Location", value: "UC Irvine" },
 	{ label: "Perks", value: "Free food, workshops, socials & swag" },
 ];
@@ -46,33 +50,49 @@ export interface RoleSelectorProps {
 
 export default function RoleSelector({
 	heading = "Apply Now!",
-	subtitle = "IrvineHacks 2027 – Choose Your Role",
+	subtitle = "IrvineHacks 2027 - Staff Wanted",
 	className = "",
 }: RoleSelectorProps) {
 	return (
 		<div
 			className={`relative mx-auto w-full max-w-[1000px] ${className}`.trim()}
 		>
-			{/* Tape corners — [TBD Image]: swap with custom Figma tape SVGs if desired */}
-			<div
+			{/* Tape corners (exact Figma SVGs) */}
+			<Image
+				src={tapeTl}
+				alt=""
 				aria-hidden="true"
-				className="pointer-events-none absolute -left-8 -top-3 z-20 h-[42px] w-[140px] -rotate-[22deg] bg-ih-yellow/80 shadow-sm sm:-left-10 sm:h-[48px] sm:w-[168px]"
+				draggable={false}
+				className="pointer-events-none absolute -left-8 -top-4 z-20 h-auto w-[112px] -rotate-[22deg] select-none sm:-left-10 sm:-top-5 sm:w-[148px]"
 			/>
-			<div
+			<Image
+				src={tapeTr}
+				alt=""
 				aria-hidden="true"
-				className="pointer-events-none absolute -right-8 -top-3 z-20 h-[42px] w-[140px] rotate-[24deg] bg-ih-yellow/80 shadow-sm sm:-right-10 sm:h-[48px] sm:w-[168px]"
+				draggable={false}
+				className="pointer-events-none absolute -right-8 -top-4 z-20 h-auto w-[112px] rotate-[24deg] select-none sm:-right-10 sm:-top-5 sm:w-[148px]"
 			/>
-			<div
+			<Image
+				src={tapeBl}
+				alt=""
 				aria-hidden="true"
-				className="pointer-events-none absolute -bottom-3 -left-8 z-20 h-[42px] w-[140px] rotate-[30deg] bg-ih-yellow/80 shadow-sm sm:-left-10 sm:h-[48px] sm:w-[168px]"
+				draggable={false}
+				className="pointer-events-none absolute -bottom-4 -left-8 z-20 h-auto w-[112px] rotate-[30deg] select-none sm:-bottom-5 sm:-left-10 sm:w-[148px]"
 			/>
 
-			{/* Starburst badge — [TBD Image]: swap with custom Figma starburst SVG if desired */}
+			{/* Starburst badge (exact Figma SVG) */}
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute -right-4 top-20 z-20 flex h-[112px] w-[112px] rotate-[8deg] items-center justify-center rounded-full border-4 border-dashed border-ih-yellow bg-ih-yellow text-center font-nunito text-[13px] font-extrabold leading-tight text-black shadow-md sm:-right-10 sm:top-24 sm:h-[136px] sm:w-[136px] sm:text-[15px]"
+				className="pointer-events-none absolute -right-4 top-20 z-20 flex h-[128px] w-[134px] items-center justify-center sm:-right-10 sm:top-24 sm:h-[178px] sm:w-[186px]"
 			>
-				<span>
+				<Image
+					src={starburst}
+					alt=""
+					fill
+					draggable={false}
+					className="-rotate-[12.5deg] select-none object-contain"
+				/>
+				<span className="relative rotate-[7deg] text-center font-handwritten text-[17px] leading-[18px] text-black sm:text-[23px] sm:leading-[24px]">
 					no experience
 					<br />
 					needed!
@@ -89,7 +109,7 @@ export default function RoleSelector({
 
 				{/* Poster body */}
 				<div className="flex flex-col items-center px-6 pb-12 pt-10 sm:px-12 sm:pb-14 sm:pt-12">
-					<p className="m-0 text-center font-geo text-[20px] tracking-wide text-ih-blue sm:text-[26px]">
+					<p className="m-0 text-center font-handwritten text-[22px] leading-normal text-ih-blue sm:text-[32px]">
 						{subtitle}
 					</p>
 					<h2 className="m-0 mt-1 text-center font-londrina text-[54px] font-normal leading-none tracking-wide text-[#2b2b2b] sm:text-[78px]">
@@ -125,14 +145,14 @@ export default function RoleSelector({
 						{EVENT_DETAILS.map(({ label, value }, index) => (
 							<div
 								key={label}
-								className={`grid grid-cols-[110px_1fr] sm:grid-cols-[220px_1fr] ${
+								className={`grid grid-cols-[120px_1fr] sm:grid-cols-[220px_1fr] ${
 									index > 0 ? "border-t-[2px] border-black" : ""
 								}`}
 							>
-								<div className="flex items-center justify-center border-r-[2px] border-black bg-[#f7e2a0] px-3 py-3 font-geo text-[18px] font-bold text-black sm:py-4 sm:text-[24px]">
+								<div className="flex items-center justify-center border-r-[2px] border-black bg-[#f7e2a0] px-3 py-3 font-handwritten text-[24px] leading-none text-black sm:py-4 sm:text-[32px]">
 									{label}
 								</div>
-								<div className="flex items-center bg-white px-4 py-3 font-nunito text-[15px] font-medium text-black sm:px-6 sm:py-4 sm:text-[20px]">
+								<div className="flex items-center bg-white px-4 py-3 font-nunito text-[16px] font-normal text-black sm:px-6 sm:py-4 sm:text-[24px]">
 									{value}
 								</div>
 							</div>
@@ -147,13 +167,8 @@ export default function RoleSelector({
 				</div>
 			</div>
 
-			{/* 2027 IrvineHacks sticker */}
-			<Image
-				src={ih27RoundSticker}
-				alt="IrvineHacks 2027 sticker"
-				aria-hidden="true"
-				className="pointer-events-none absolute -bottom-10 -right-4 z-20 h-auto w-[140px] -rotate-[8deg] select-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.28)] sm:-bottom-12 sm:-right-10 sm:w-[210px]"
-			/>
+			{/* 2027 IrvineHacks oval sticker (transparent vector SVG — no white border!) */}
+			<IH27OvalSticker className="pointer-events-none absolute -bottom-12 -right-4 z-20 sm:-bottom-16 sm:-right-12" />
 		</div>
 	);
 }

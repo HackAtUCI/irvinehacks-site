@@ -49,7 +49,7 @@ export default function GuestLoginVerificationForm({
 					/>
 					<small
 						id="passphrase-description"
-						className="font-nunito text-[10px] leading-tight text-white/95 sm:text-[11px]"
+						className="font-geo text-[12px] leading-tight text-white/95 sm:text-[14px]"
 					>
 						A login passphrase was sent to your email. Check spam if missing, or
 						email{" "}

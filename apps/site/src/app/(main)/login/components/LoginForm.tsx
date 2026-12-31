@@ -46,7 +46,7 @@ function LoginForm({ return_to }: { return_to?: string }) {
 					/>
 					<small
 						id="email-description"
-						className="font-nunito text-[10px] leading-tight text-white/95 sm:text-[12px]"
+						className="font-geo text-[12px] leading-tight text-white/95 sm:text-[14px]"
 					>
 						UCI students will log in with UCI SSO. Please make sure to use your
 						school email address if you have one.

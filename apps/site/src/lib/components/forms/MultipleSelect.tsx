@@ -129,6 +129,32 @@ export default function MultipleSelect({
 						handleCheckChange(item.value, e.target.checked);
 						if (isOther && e.target.checked) otherRef.current?.focus();
 					}}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							const nextChecked =
+								inputType === "radio"
+									? true
+									: !checkedValues.includes(item.value);
+							handleCheckChange(item.value, nextChecked);
+							if (isOther && nextChecked) otherRef.current?.focus();
+							return;
+						}
+						if (
+							e.key === "ArrowDown" ||
+							e.key === "ArrowRight" ||
+							e.key === "ArrowUp" ||
+							e.key === "ArrowLeft"
+						) {
+							e.preventDefault();
+							const currentIndex = values.indexOf(item);
+							const step =
+								e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+							const nextIndex =
+								(currentIndex + step + values.length) % values.length;
+							document.getElementById(`${name}-${nextIndex}`)?.focus();
+						}
+					}}
 				/>
 				<label
 					className={clsx("cursor-pointer", styles.choiceText)}

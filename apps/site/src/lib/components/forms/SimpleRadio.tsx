@@ -70,6 +70,29 @@ export default function SimpleRadio({
 										draftContext?.setValue(name, value.inputValue);
 									}
 								}}
+								onKeyDown={(e) => {
+									if (e.key === "Enter") {
+										e.preventDefault();
+										e.currentTarget.checked = true;
+										draftContext?.setValue(name, value.inputValue);
+										return;
+									}
+									if (
+										e.key === "ArrowDown" ||
+										e.key === "ArrowRight" ||
+										e.key === "ArrowUp" ||
+										e.key === "ArrowLeft"
+									) {
+										e.preventDefault();
+										const step =
+											e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+										const nextIndex = (i + step + values.length) % values.length;
+										const nextValue = values[nextIndex].inputValue;
+										document
+											.getElementById(`option_${name}_${nextValue}`)
+											?.focus();
+									}
+								}}
 							/>
 							<label
 								htmlFor={`option_${name}_${value.inputValue}`}

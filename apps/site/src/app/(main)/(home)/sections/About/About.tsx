@@ -44,7 +44,7 @@ const STAT_COUPONS: StatCoupon[] = [
 			"-right-[3px] top-[5px] h-[135px] w-[76px] rotate-[7deg] sm:h-[150.75px] sm:w-[84.1px]",
 		barcode: barcodeHackers,
 		wrapperClass:
-			"max-[379px]:scale-90 rotate-[5deg] md:absolute md:left-[130px] md:top-[533px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:rotate-[9.46deg]",
+			"max-[379px]:scale-90 origin-left -rotate-[3deg] z-30 md:origin-center md:absolute md:left-[130px] md:top-[533px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:rotate-[9.46deg]",
 	},
 	{
 		...COUPON_COLORS,
@@ -55,7 +55,7 @@ const STAT_COUPONS: StatCoupon[] = [
 			"-right-[3px] top-[11px] h-[99px] w-[71px] rotate-[36.78deg] skew-x-[4deg] sm:h-[110px] sm:w-[79.3px]",
 		barcode: barcodePrizes,
 		wrapperClass:
-			"max-[379px]:scale-90 -rotate-[2.73deg] md:absolute md:left-[303px] md:top-[448px] md:scale-90 md:z-10 md:-translate-x-1/2 md:-translate-y-1/2",
+			"max-[379px]:scale-90 origin-left rotate-0 z-20 md:origin-center md:absolute md:left-[303px] md:top-[448px] md:scale-90 md:z-10 md:-translate-x-1/2 md:-translate-y-1/2",
 	},
 	{
 		...COUPON_COLORS,
@@ -66,7 +66,7 @@ const STAT_COUPONS: StatCoupon[] = [
 			"-right-[11px] -top-[3px] h-[100px] w-[79px] rotate-3 skew-x-[4deg] sm:h-[110.9px] sm:w-[88.16px]",
 		barcode: barcodeProjects,
 		wrapperClass:
-			"max-[379px]:scale-90 -rotate-[5deg] md:absolute md:left-[504px] md:top-[517px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:-rotate-[9.16deg]",
+			"max-[379px]:scale-90 origin-left rotate-[3deg] z-10 md:origin-center md:absolute md:left-[504px] md:top-[517px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:-rotate-[9.16deg]",
 	},
 ];
 
@@ -161,7 +161,7 @@ export default function About() {
 						</div>
 
 						{/* Stat coupons: stacked under the card on mobile, overlapping its bottom on md+ */}
-						<div className="relative z-10 -mt-4 flex flex-col items-center gap-8 md:static md:mt-0">
+						<div className="relative z-10 mt-8 flex flex-col items-center -space-y-2 md:static md:mt-0 md:space-y-0">
 							{STAT_COUPONS.map(({ wrapperClass, ...coupon }) => (
 								<div key={coupon.subtitle} className={wrapperClass}>
 									<CouponButton {...coupon} />

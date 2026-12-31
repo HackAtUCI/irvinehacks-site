@@ -2,14 +2,10 @@
 
 import clsx from "clsx";
 import { useState } from "react";
-import Image from "next/image";
 
 import ValidatingForm from "@/lib/components/ValidatingForm/ValidatingForm";
 import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 
-import Graphic from "@/assets/images/login-page-graphic.png";
-
-import loginFormStyles from "./LoginForm.module.scss";
 import styles from "@/lib/components/ValidatingForm/ValidatingForm.module.scss";
 
 // eslint-disable-next-line no-useless-escape
@@ -28,21 +24,19 @@ function LoginForm({ return_to }: { return_to?: string }) {
 	const normalizedEmail = email.trim().toLowerCase();
 
 	return (
-		<div className="relative mx-8 md:m-0 p-6 md:px-10 md:py-8 border-[5px] border-[var(--color-yellow)] text-[var(--color-yellow)] bg-[#000] lg:w-[75%] w-[90%]">
-			<Image
-				src={Graphic}
-				alt="login page graphic"
-				className={loginFormStyles.loginFormGraphic}
-			/>
+		<div className="w-full text-white">
 			<ValidatingForm method="post" action={LOGIN_PATH + `?${searchParams}`}>
-				<div className="flex flex-col mb-12 gap-2 w-full mt-8">
-					<label htmlFor="email">
+				<div className="mb-6 flex w-full flex-col gap-2">
+					<label
+						htmlFor="email"
+						className="font-nunito text-[18px] font-bold text-white"
+					>
 						Email <RequiredAsterisk />
 					</label>
 					<input
 						id="email"
 						type="email"
-						className="bg-[#FFF] text-[var(--color-black)] p-1 rounded-2 lg:h-12 md:h-10 "
+						className="h-11 w-full rounded-[4px] border-0 bg-white px-3 font-nunito text-[16px] text-black placeholder:text-black/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow sm:h-12"
 						pattern={EMAIL_REGEX.source}
 						name="email"
 						placeholder="Enter email"
@@ -51,11 +45,19 @@ function LoginForm({ return_to }: { return_to?: string }) {
 						value={normalizedEmail}
 						onChange={(e) => setEmail(e.target.value)}
 					/>
-					<small id="email-description">
+					<small
+						id="email-description"
+						className="font-nunito text-[13px] leading-snug text-white/95"
+					>
 						UCI students will log in with UCI SSO. Please make sure to use your
 						school email address if you have one.
 					</small>
-					<p className={clsx(styles.invalidFeedback, "text-red-500")}>
+					<p
+						className={clsx(
+							styles.invalidFeedback,
+							"m-0 rounded-[4px] bg-white px-3 py-1 font-nunito text-[14px] font-semibold text-coral",
+						)}
+					>
 						Sorry, that email address is invalid.
 					</p>
 				</div>

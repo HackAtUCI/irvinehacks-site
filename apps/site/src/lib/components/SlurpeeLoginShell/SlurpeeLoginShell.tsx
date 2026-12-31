@@ -85,7 +85,7 @@ export default function SlurpeeLoginShell({
 							right: "2.6%",
 						}}
 					>
-						<h1 className="m-0 text-center font-geo text-[42px] font-normal leading-none tracking-wide text-white sm:text-[52px]">
+						<h1 className="m-0 text-center font-geo text-[44px] font-normal leading-none tracking-wide text-white sm:text-[68px]">
 							{title}
 						</h1>
 						{children}

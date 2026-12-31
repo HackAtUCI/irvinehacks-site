@@ -38,7 +38,6 @@ function LoginForm({ return_to }: { return_to?: string }) {
 						className="h-8 w-full rounded-[2px] border-0 bg-white px-2.5 font-nunito text-[13px] text-black placeholder:text-black/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow sm:h-[38px] sm:px-3 sm:text-[15px]"
 						pattern={EMAIL_REGEX.source}
 						name="email"
-						placeholder="Enter email"
 						aria-describedby="email-description"
 						required
 						value={normalizedEmail}

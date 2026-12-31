@@ -6,7 +6,7 @@ import starburst from "@/assets/role-selector/starburst.svg";
 import tapeTl from "@/assets/role-selector/tape-tl.svg";
 import tapeTr from "@/assets/role-selector/tape-tr.svg";
 import tapeBl from "@/assets/role-selector/tape-bl.svg";
-import IH27OvalSticker from "./IH27OvalSticker";
+import roundLogo from "@/assets/team/round-logo.svg";
 
 export interface RoleOption {
 	title: "Hacker" | "Mentor" | "Volunteer";
@@ -129,10 +129,10 @@ export default function RoleSelector({
 									className="h-14 w-14 text-white sm:h-16 sm:w-16"
 									strokeWidth={2}
 								/>
-								<span className="mt-3 font-londrina text-[34px] font-normal leading-none tracking-wide sm:text-[40px]">
+								<span className="mt-3 font-storefront text-[38px] font-normal leading-none tracking-wide sm:text-[46px]">
 									{title}
 								</span>
-								<span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-1.5 font-nunito text-[15px] font-bold text-black transition-transform duration-200 group-hover:scale-105 sm:text-[16px]">
+								<span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-6 py-1 font-handwritten text-[22px] font-normal leading-normal text-black transition-transform duration-200 group-hover:scale-105 sm:text-[24px]">
 									apply
 									<ArrowRight aria-hidden="true" className="h-4 w-4" />
 								</span>
@@ -167,8 +167,14 @@ export default function RoleSelector({
 				</div>
 			</div>
 
-			{/* 2027 IrvineHacks oval sticker (transparent vector SVG — no white border!) */}
-			<IH27OvalSticker className="pointer-events-none absolute -bottom-12 -right-4 z-20 sm:-bottom-16 sm:-right-12" />
+			{/* 2027 IrvineHacks oval sticker (single transparent vector SVG from repo) */}
+			<Image
+				src={roundLogo}
+				alt="IrvineHacks 2027"
+				aria-hidden="true"
+				draggable={false}
+				className="pointer-events-none absolute -bottom-14 -right-4 z-20 h-auto w-[210px] -rotate-[22deg] select-none sm:-bottom-20 sm:-right-12 sm:w-[300px]"
+			/>
 		</div>
 	);
 }

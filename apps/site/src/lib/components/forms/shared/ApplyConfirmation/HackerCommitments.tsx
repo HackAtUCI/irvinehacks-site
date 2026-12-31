@@ -35,14 +35,14 @@ export default function HackerCommitments({
 						<span className="font-semibold">What:</span> Hackers team up in
 						groups of 1 to 4 to design, build, and pitch a project from scratch
 						over a weekend at Orange County’s largest collegiate hackathon.
-						No prior coding or hackathon experience is required — we provide
+						No prior coding or hackathon experience is required, we provide
 						beginner-friendly workshops, starter packs, and mentors to help you
 						along the way.
 					</p>
 					<p className="m-0">
 						<span className="font-semibold">When:</span> Friday, February 12,
 						2027 to Sunday, February 14, 2027. IrvineHacks is a 3-day weekend
-						event but it is not overnight – transit and housing must be arranged
+						event but it is not overnight, transit and housing must be arranged
 						personally before attending. To be eligible to win prizes, at least
 						one member of your team must check in during designated times on all
 						three event days.
@@ -74,7 +74,7 @@ export default function HackerCommitments({
 						</li>
 						<li>
 							Opportunities to network with fellow students, industry mentors,
-							and sponsors — plus a chance to compete for prizes
+							and sponsors, plus a chance to compete for prizes
 						</li>
 					</ul>
 				</div>

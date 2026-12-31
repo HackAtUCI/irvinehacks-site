@@ -64,7 +64,7 @@ export default function SlurpeeLoginShell({
 				</div>
 
 				{/* Tablet/Desktop (sm+): Exact Figma Login Dispenser SVG (905:3737, 649.964 × 789) */}
-				<div className="relative z-10 hidden aspect-[650/789] w-full max-w-[590px] sm:block">
+				<div className="relative z-10 hidden aspect-[650/789] w-full max-w-[650px] sm:block">
 					<Image
 						src={loginDispenser}
 						alt=""
@@ -75,17 +75,17 @@ export default function SlurpeeLoginShell({
 						className="pointer-events-none select-none object-contain"
 					/>
 
-					{/* Form content positioned inside the dispenser's red panel (between Vector 214 & 215) */}
+					{/* Form content centered strictly inside the dispenser's red panel (between Vector 214 & 215) */}
 					<div
-						className="absolute flex flex-col justify-between px-0 py-3 sm:py-4"
+						className="absolute flex flex-col justify-center gap-1.5 px-0"
 						style={{
 							top: "9.2%",
-							height: "30.2%",
+							height: "30.0%",
 							left: "2.6%",
 							right: "2.6%",
 						}}
 					>
-						<h1 className="m-0 text-center font-geo text-[42px] font-normal leading-none tracking-wide text-white sm:text-[60px]">
+						<h1 className="m-0 text-center font-geo text-[42px] font-normal leading-none tracking-wide text-white sm:text-[52px]">
 							{title}
 						</h1>
 						{children}

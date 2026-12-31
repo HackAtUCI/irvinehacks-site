@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, PropsWithChildren, useState } from "react";
-import Button from "@/lib/components/Button/Button";
 
 import styles from "./ValidatingForm.module.scss";
 
@@ -37,13 +36,14 @@ function ValidatingForm(props: PropsWithChildren<FormProps>) {
 			{...rest}
 		>
 			{children}
-			<div className="w-1/3 mb-8 flex justify-center">
-				<Button
-					text="Continue"
+			<div className="mb-2 flex justify-center">
+				<button
+					type="submit"
 					disabled={submitting}
-					isPinkVersion
-					className="font-display"
-				/>
+					className="inline-flex min-h-[44px] items-center justify-center rounded-[2px] border-0 bg-white px-9 py-2 font-geo text-[24px] font-normal leading-none text-black shadow-sm transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ih-yellow"
+				>
+					Continue
+				</button>
 			</div>
 		</form>
 	);

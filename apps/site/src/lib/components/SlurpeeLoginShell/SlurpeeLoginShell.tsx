@@ -1,10 +1,8 @@
 import Image from "next/image";
 import { PropsWithChildren } from "react";
 
-import ramune from "@/assets/coming-soon/ramune.svg";
-import sodaCan from "@/assets/coming-soon/soda-can.svg";
-import chipsGreen from "@/app/(main)/(home)/sections/FAQ/assets/chips-green.svg";
-import chipsYellow from "@/app/(main)/(home)/sections/FAQ/assets/chips-yellow.svg";
+import backgroundShelves from "@/assets/sponsors/background-shelves.png";
+import floor from "@/assets/sponsors/floor.png";
 
 interface SlurpeeLoginShellProps extends PropsWithChildren {
 	title: string;
@@ -25,112 +23,72 @@ export default function SlurpeeLoginShell({
 	children,
 }: SlurpeeLoginShellProps) {
 	return (
-		<main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cream pt-28 sm:pt-36">
+		<main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-cream pt-24 sm:pt-32">
 			{/* Top blue + green wall stripe */}
 			<div aria-hidden="true" className="w-full shrink-0">
-				<div className="h-[18px] w-full bg-stripe-blue sm:h-[24px]" />
-				<div className="mt-1.5 h-[12px] w-full bg-stripe-green sm:mt-2 sm:h-[16px]" />
+				<div className="h-[16px] w-full bg-stripe-blue sm:h-[22px]" />
+				<div className="mt-1.5 h-[11px] w-full bg-stripe-green sm:mt-2 sm:h-[15px]" />
 			</div>
 
-			{/* Main shelf scene */}
-			<div className="relative flex flex-1 items-center justify-center px-4 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16">
-				{/* Background convenience store shelves */}
+			{/* Convenience store shelves + floor scene (reusing exact SponsorsShelf assets) */}
+			<div className="relative flex flex-1 items-center justify-center px-4 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-12">
+				{/* Full-width faded background shelves */}
 				<div
 					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 overflow-hidden opacity-45"
+					className="pointer-events-none absolute inset-x-0 top-0 bottom-[14%] overflow-hidden"
 				>
-					<div className="flex h-full flex-col justify-between py-6">
-						{/* Row 1: sodas + ramune */}
-						<div className="border-b-[14px] border-[#9e9488] pb-1">
-							<div className="flex items-end justify-around gap-4 px-4">
-								{Array.from({ length: 12 }).map((_, i) => (
-									<Image
-										key={`r1-${i}`}
-										src={i % 3 === 0 ? ramune : sodaCan}
-										alt=""
-										className={
-											i % 3 === 0
-												? "h-[84px] w-auto object-contain sm:h-[108px]"
-												: "h-[60px] w-auto object-contain sm:h-[76px]"
-										}
-									/>
-								))}
-							</div>
-						</div>
-						{/* Row 2: green chips */}
-						<div className="border-b-[14px] border-[#9e9488] pb-1">
-							<div className="flex items-end justify-around gap-4 px-4">
-								{Array.from({ length: 10 }).map((_, i) => (
-									<Image
-										key={`r2-${i}`}
-										src={chipsGreen}
-										alt=""
-										className="h-[78px] w-auto object-contain sm:h-[104px]"
-									/>
-								))}
-							</div>
-						</div>
-						{/* Row 3: yellow chips */}
-						<div className="border-b-[14px] border-[#9e9488] pb-1">
-							<div className="flex items-end justify-around gap-4 px-4">
-								{Array.from({ length: 10 }).map((_, i) => (
-									<Image
-										key={`r3-${i}`}
-										src={chipsYellow}
-										alt=""
-										className="h-[78px] w-auto object-contain sm:h-[104px]"
-									/>
-								))}
-							</div>
-						</div>
-						{/* Row 4: ramune + sodas */}
-						<div className="border-b-[14px] border-[#9e9488] pb-1">
-							<div className="flex items-end justify-around gap-4 px-4">
-								{Array.from({ length: 12 }).map((_, i) => (
-									<Image
-										key={`r4-${i}`}
-										src={i % 2 === 0 ? ramune : sodaCan}
-										alt=""
-										className={
-											i % 2 === 0
-												? "h-[84px] w-auto object-contain sm:h-[108px]"
-												: "h-[60px] w-auto object-contain sm:h-[76px]"
-										}
-									/>
-								))}
-							</div>
-						</div>
-					</div>
+					<Image
+						src={backgroundShelves}
+						alt=""
+						fill
+						sizes="100vw"
+						className="object-cover object-top"
+						priority
+					/>
+				</div>
+
+				{/* Convenience store floor */}
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-x-0 bottom-0 h-[16%] overflow-hidden"
+				>
+					<Image
+						src={floor}
+						alt=""
+						fill
+						sizes="100vw"
+						className="object-cover object-top"
+					/>
 				</div>
 
 				{/* Slurpee / Soda Fountain Machine */}
-				<div className="relative z-10 flex w-full max-w-[660px] flex-col items-center">
-					<div className="w-full overflow-hidden rounded-t-[16px] bg-[#8e8e8e] pt-6 shadow-[0_18px_36px_rgba(0,0,0,0.22)]">
+				<div className="relative z-10 flex w-full max-w-[600px] flex-col items-center">
+					<div className="w-full overflow-hidden rounded-t-[10px] bg-[#8e8e8e] pt-5 shadow-[0_14px_30px_rgba(0,0,0,0.22)]">
 						{/* Red dispenser header/form panel */}
-						<div className="border-y-[7px] border-white bg-coral px-5 py-8 text-white sm:px-10 sm:py-10">
-							<h1 className="m-0 mb-5 text-center font-geo text-[44px] font-normal leading-none tracking-wide text-white sm:mb-6 sm:text-[62px]">
+						<div className="border-y-[6px] border-white bg-coral px-5 pb-5 pt-6 text-white sm:px-8 sm:pb-6 sm:pt-8">
+							<h1 className="m-0 mb-4 text-center font-geo text-[42px] font-normal leading-none tracking-wide text-white sm:mb-5 sm:text-[56px]">
 								{title}
 							</h1>
 							{children}
 						</div>
 
 						{/* Nozzles & flavor buttons */}
-						<div className="grid grid-cols-7 items-start justify-items-center gap-2 px-4 pb-10 pt-5 sm:gap-4 sm:px-8 sm:pb-14">
+						<div className="grid grid-cols-7 items-start justify-items-center gap-2 px-4 pb-8 pt-4 sm:gap-3 sm:px-7 sm:pb-10">
 							{NOZZLES.map(({ key, buttonClass }) =>
 								buttonClass ? (
 									<div key={key} className="flex flex-col items-center">
 										<div
-											className={`h-[44px] w-full min-w-[28px] max-w-[62px] rounded-[8px] border-2 border-black/20 ${buttonClass} shadow-sm sm:h-[62px]`}
+											className={`h-[40px] w-full min-w-[26px] max-w-[56px] rounded-[7px] border-2 border-black/15 ${buttonClass} shadow-sm sm:h-[54px]`}
 										/>
-										<div className="h-[18px] w-[14px] rounded-b-full bg-[#4a4a4a] sm:h-[22px] sm:w-[18px]" />
-										<div className="h-[72px] w-[6px] bg-[#4a4a4a] sm:h-[96px] sm:w-[8px]" />
-										<div className="h-[10px] w-[14px] rounded-full bg-[#4a4a4a] sm:h-[12px] sm:w-[18px]" />
+										<div className="h-[15px] w-[12px] rounded-b-full bg-[#4a4a4a] sm:h-[18px] sm:w-[16px]" />
+										<div className="h-[58px] w-[5px] bg-[#4a4a4a] sm:h-[78px] sm:w-[7px]" />
+										<div className="h-[9px] w-[13px] rounded-full bg-[#4a4a4a] sm:h-[11px] sm:w-[16px]" />
 									</div>
 								) : (
 									<div key={key} className="flex flex-col items-center">
-										<div className="h-[54px] w-[28px] rounded-b-[12px] bg-[#4a4a4a] sm:h-[76px] sm:w-[44px]" />
-										<div className="h-[68px] w-[6px] bg-[#4a4a4a] sm:h-[88px] sm:w-[8px]" />
-										<div className="h-[10px] w-[14px] rounded-full bg-[#4a4a4a] sm:h-[12px] sm:w-[18px]" />
+										<div className="h-[48px] w-[26px] rounded-b-[11px] bg-[#4a4a4a] sm:h-[66px] sm:w-[40px]" />
+										<div className="h-[56px] w-[5px] bg-[#4a4a4a] sm:h-[74px] sm:w-[7px]" />
+										<div className="h-[9px] w-[13px] rounded-full bg-[#4a4a4a] sm:h-[11px] sm:w-[16px]" />
 									</div>
 								),
 							)}
@@ -142,8 +100,8 @@ export default function SlurpeeLoginShell({
 						aria-hidden="true"
 						className="flex w-[92%] justify-between px-4"
 					>
-						<div className="h-[16px] w-[24px] rounded-b-[6px] bg-black" />
-						<div className="h-[16px] w-[24px] rounded-b-[6px] bg-black" />
+						<div className="h-[14px] w-[22px] rounded-b-[6px] bg-black" />
+						<div className="h-[14px] w-[22px] rounded-b-[6px] bg-black" />
 					</div>
 				</div>
 			</div>

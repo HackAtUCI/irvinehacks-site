@@ -148,7 +148,7 @@ export default function BaseNavbar({
 		</Link>
 	) : (
 		<Link
-			href="/apply"
+			href="/applications"
 			onClick={closeMenu}
 			aria-label="Apply Now!"
 			className={`inline-flex w-[144px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 sm:w-[164px] ${ticketFocusClass}`}

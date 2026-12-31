@@ -5,6 +5,7 @@ import CouponButton, {
 	CouponButtonProps,
 } from "@/lib/components/CouponButton/CouponButton";
 import TapedPaper from "@/lib/components/TapedPaper/TapedPaper";
+import RoleSelector from "@/lib/components/RoleSelector/RoleSelector";
 
 import HiringPoster from "./HiringPoster";
 
@@ -109,7 +110,7 @@ export default function About() {
 				<div className="flex flex-col items-center gap-16 xl:flex-row xl:items-start xl:gap-[116px]">
 					<div className="flex w-full max-w-[425px] shrink-0 flex-col items-center gap-6 sm:gap-[27px]">
 						<Link
-							href="/apply"
+							href="/applications"
 							aria-label="Apply Now!"
 							className="group relative inline-flex w-[260px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:w-[342px]"
 						>
@@ -169,6 +170,18 @@ export default function About() {
 						</div>
 					</div>
 				</div>
+			</div>
+
+			{/* Green / Blue / Green divider separating event overview from all 4 application roles */}
+			<div aria-hidden="true" className="w-full">
+				<div className="h-[11px] w-full bg-stripe-green lg:h-[18px]" />
+				<div className="mt-1.5 h-[16px] w-full bg-stripe-blue lg:mt-[9px] lg:h-[26px]" />
+				<div className="mt-1.5 h-[11px] w-full bg-stripe-green lg:mt-[9px] lg:h-[18px]" />
+			</div>
+
+			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-20 px-5 pb-16 pt-20 sm:px-10 sm:pb-24 sm:pt-28 xl:gap-[104px] xl:px-0">
+				{/* Triple Role Selector: Hacker / Mentor / Volunteer */}
+				<RoleSelector />
 
 				{/* Bottom Row: Cashier mascot (left) | Interested in Judging? card (right) */}
 				<div className="flex flex-col-reverse items-center gap-12 xl:flex-row xl:items-center xl:justify-between xl:gap-[116px]">

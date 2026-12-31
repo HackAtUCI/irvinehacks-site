@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from unittest.mock import AsyncMock, Mock, patch
 
 import bson
+import pytest
 from aiogoogle import HTTPError
 from fastapi import FastAPI
 from pydantic import HttpUrl
@@ -260,6 +261,27 @@ def test_mentor_apply_with_invalid_data_causes_422(
 
     mock_mongodb_handler_retrieve_one.assert_not_called()
     assert res.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "field,limit",
+    [
+        ("mentor_interest_saq2", 100),
+        ("mentor_tech_saq3", 150),
+        ("mentor_interest_saq5", 100),
+    ],
+)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_mentor_apply_with_too_many_words_causes_422(
+    mock_mongodb_handler_retrieve_one: AsyncMock, field: str, limit: int
+) -> None:
+    """Test that free responses over their word limit are rejected."""
+    application = {**SAMPLE_APPLICATION, field: "word " * (limit + 1)}
+    res = client.post("/mentor", data=application, files=SAMPLE_FILES)
+
+    mock_mongodb_handler_retrieve_one.assert_not_called()
+    assert res.status_code == 422
+    assert f"{limit} words" in res.text
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)

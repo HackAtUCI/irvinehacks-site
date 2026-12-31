@@ -8,15 +8,17 @@ const questions = [
 	{
 		name: "mentor_interest_saq2",
 		text: "Why are you interested in being a mentor for IrvineHacks 2027?",
-		hint: "[100+ words recommended]",
+		maxWords: 100,
 	},
 	{
 		name: "mentor_tech_saq3",
 		text: "You’re mentoring a team where one participant is taking the lead on most decisions while the other team members aren’t contributing much. How would you handle the situation?",
+		maxWords: 150,
 	},
 	{
 		name: "mentor_interest_saq5",
 		text: "A team has a strong idea but is struggling to decide what to prioritize with the time they have left. How would you help them make that decision?",
+		maxWords: 100,
 	},
 ];
 
@@ -26,7 +28,7 @@ export default function MentorShortAnswers() {
 			<ApplicationTitle>Mentor Application</ApplicationTitle>
 			<SectionHeader>Free-Response Questions</SectionHeader>
 
-			{questions.map(({ name, text, hint }, i) => (
+			{questions.map(({ name, text, maxWords }, i) => (
 				<Textfield
 					key={name}
 					name={name}
@@ -38,13 +40,15 @@ export default function MentorShortAnswers() {
 								{i + 1}.
 							</span>
 							{text}
-							{hint && (
-								<span className="text-[20px] max-sm:text-[16px]"> {hint}</span>
-							)}
+							<br />
+							<span className="ml-[30px] text-[20px] font-semibold max-sm:ml-0 max-sm:text-[16px]">
+								[Maximum {maxWords} words]
+							</span>
 						</>
 					}
 					containerClass="w-full"
 					isRequired
+					maxWordCount={maxWords}
 				/>
 			))}
 

@@ -46,7 +46,7 @@ const ethnicityOptions: SelectProps.Options = [
 	{ label: "American Indian or Alaskan", value: "American" },
 	{ label: "Asian or Pacific Islander", value: "Asian" },
 	{ label: "Black or African American", value: "Black" },
-	{ label: "Hispanic", value: "Hispanic" },
+	{ label: "Hispanic/Latino", value: "Hispanic" },
 	{ label: "White or Caucasian", value: "White" },
 	{ label: "Two or more races", value: "Two-or-more" },
 	{ label: "Prefer not to answer", value: "Prefer not to answer" },

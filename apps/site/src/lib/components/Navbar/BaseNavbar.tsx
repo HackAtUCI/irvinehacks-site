@@ -8,9 +8,10 @@ import { Menu, X } from "lucide-react";
 import ih27Logo from "@/assets/coming-soon/ih27-logo.svg";
 import barcodeNav from "@/assets/coming-soon/barcode-nav.svg";
 import navHome from "@/assets/navbar/nav-home.svg";
-import navSchedule from "@/assets/navbar/nav-schedule.svg";
-import navResources from "@/assets/navbar/nav-resources.svg";
-import navReportIncidents from "@/assets/navbar/nav-report-incidents.svg";
+// TODO: Re-enable Schedule, Resources, and Report Incidents icons when their links are restored.
+// import navSchedule from "@/assets/navbar/nav-schedule.svg";
+// import navResources from "@/assets/navbar/nav-resources.svg";
+// import navReportIncidents from "@/assets/navbar/nav-report-incidents.svg";
 import navLogin from "@/assets/navbar/nav-login.svg";
 import navApplyNow from "@/assets/navbar/nav-apply-now.svg";
 import navStarburst from "@/assets/navbar/nav-starburst.svg";
@@ -57,8 +58,9 @@ export default function BaseNavbar({
 				/>
 			</Link>
 
+			{/* TODO: Re-enable Schedule in navbar once schedule is released. */}
 			{/* 2. Schedule green/white oval */}
-			<Link
+			{/* <Link
 				href="/schedule"
 				onClick={closeMenu}
 				aria-label="Schedule"
@@ -69,10 +71,11 @@ export default function BaseNavbar({
 					alt="schedule"
 					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-			</Link>
+			</Link> */}
 
+			{/* TODO: Re-enable Resources in navbar once the resources page is ready. */}
 			{/* 3. Resources white notched receipt */}
-			<Link
+			{/* <Link
 				href="/resources"
 				onClick={closeMenu}
 				aria-label="Resources"
@@ -83,10 +86,11 @@ export default function BaseNavbar({
 					alt="resources"
 					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-			</Link>
+			</Link> */}
 
+			{/* TODO: Keep Report Incidents hidden until the hackathon starts. */}
 			{/* 4. Report incidents serrated cream ticket */}
-			<a
+			{/* <a
 				href="/incident"
 				onClick={closeMenu}
 				aria-label="Report incidents"
@@ -97,7 +101,7 @@ export default function BaseNavbar({
 					alt="report incidents"
 					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-			</a>
+			</a> */}
 
 			{/* 5. Login / Logout blue starburst */}
 			{isLoggedIn ? (

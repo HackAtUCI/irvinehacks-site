@@ -558,11 +558,12 @@ export default function TeamSection() {
 		<section className="relative w-full overflow-hidden bg-cream">
 			<h2 className="sr-only">Meet the Team</h2>
 
-			<div aria-hidden="true" className="w-full">
+			{/* TODO: Re-enable top stripe divider when SponsorTracks is restored. */}
+			{/* <div aria-hidden="true" className="w-full">
 				<div className="h-[48px] w-full bg-wall-line sm:h-[68px] lg:h-[86px]" />
 				<div className="mt-3.5 h-[16px] w-full bg-stripe-blue sm:mt-5 lg:mt-[28px] lg:h-[26px]" />
 				<div className="mt-1.5 h-[11px] w-full bg-stripe-green lg:mt-[9px] lg:h-[18px]" />
-			</div>
+			</div> */}
 
 			<div className="mx-auto flex w-full max-w-[972px] flex-col items-center px-4 pb-12 pt-10 sm:px-8 sm:pb-[55.9px] sm:pt-[70px]">
 				<div className="mb-16 rounded-[9.212px] bg-[#2b2b2b] px-5 py-3 sm:mb-[41.9px] sm:px-8 sm:py-[18px]">
@@ -728,7 +729,8 @@ export default function TeamSection() {
 			<div aria-hidden="true" className="w-full">
 				<div className="h-[16px] w-full bg-stripe-blue lg:h-[26px]" />
 				<div className="mt-1.5 h-[11px] w-full bg-stripe-green lg:mt-[9px] lg:h-[18px]" />
-				<div className="h-[48px] w-full bg-wall-line sm:h-[68px] lg:h-[86px]" />
+				{/* TODO: Re-enable wall-line bar if needed once home layout is finalized. */}
+				{/* <div className="h-[48px] w-full bg-wall-line sm:h-[68px] lg:h-[86px]" /> */}
 			</div>
 		</section>
 	);

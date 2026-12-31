@@ -87,7 +87,8 @@ function StripeDivider({ position }: { position: "top" | "bottom" }) {
 			) : (
 				<>
 					{stripes}
-					<div className="mt-3.5 h-[48px] w-full bg-wall-line sm:mt-5 sm:h-[68px] lg:mt-[32px] lg:h-[86px]" />
+					{/* TODO: Re-enable wall-line bar when SponsorsShelf is restored. */}
+					{/* <div className="mt-3.5 h-[48px] w-full bg-wall-line sm:mt-5 sm:h-[68px] lg:mt-[32px] lg:h-[86px]" /> */}
 				</>
 			)}
 		</div>

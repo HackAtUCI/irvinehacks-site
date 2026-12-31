@@ -7,6 +7,7 @@ import prizePallet from "@/assets/prize-tracks/pallet.svg";
 import PrizeBox from "./PrizeBox";
 import cautionStripe from "@/assets/prize-tracks/Caution.svg";
 
+// TODO: Confirm prizes have been ordered before adding prize pictures here.
 const topRowPrizes = [
 	{ title: "Best Overall", description: "iPad (128 GB)" },
 	{ title: "Runner Up", description: "Metaquest (VR Headset)" },

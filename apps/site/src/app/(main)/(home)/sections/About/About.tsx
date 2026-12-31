@@ -5,6 +5,7 @@ import CouponButton, {
 	CouponButtonProps,
 } from "@/lib/components/CouponButton/CouponButton";
 import TapedPaper from "@/lib/components/TapedPaper/TapedPaper";
+import RoleSelector from "@/lib/components/RoleSelector/RoleSelector";
 
 import HiringPoster from "./HiringPoster";
 
@@ -43,7 +44,7 @@ const STAT_COUPONS: StatCoupon[] = [
 			"-right-[3px] top-[5px] h-[135px] w-[76px] rotate-[7deg] sm:h-[150.75px] sm:w-[84.1px]",
 		barcode: barcodeHackers,
 		wrapperClass:
-			"max-[379px]:scale-90 rotate-[5deg] md:absolute md:left-[130px] md:top-[533px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:rotate-[9.46deg]",
+			"max-[379px]:scale-90 origin-left -rotate-[3deg] z-30 md:origin-center md:absolute md:left-[130px] md:top-[533px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:rotate-[9.46deg]",
 	},
 	{
 		...COUPON_COLORS,
@@ -54,7 +55,7 @@ const STAT_COUPONS: StatCoupon[] = [
 			"-right-[3px] top-[11px] h-[99px] w-[71px] rotate-[36.78deg] skew-x-[4deg] sm:h-[110px] sm:w-[79.3px]",
 		barcode: barcodePrizes,
 		wrapperClass:
-			"max-[379px]:scale-90 -rotate-[2.73deg] md:absolute md:left-[303px] md:top-[448px] md:scale-90 md:z-10 md:-translate-x-1/2 md:-translate-y-1/2",
+			"max-[379px]:scale-90 origin-left rotate-0 z-20 md:origin-center md:absolute md:left-[303px] md:top-[448px] md:scale-90 md:z-10 md:-translate-x-1/2 md:-translate-y-1/2",
 	},
 	{
 		...COUPON_COLORS,
@@ -65,7 +66,7 @@ const STAT_COUPONS: StatCoupon[] = [
 			"-right-[11px] -top-[3px] h-[100px] w-[79px] rotate-3 skew-x-[4deg] sm:h-[110.9px] sm:w-[88.16px]",
 		barcode: barcodeProjects,
 		wrapperClass:
-			"max-[379px]:scale-90 -rotate-[5deg] md:absolute md:left-[504px] md:top-[517px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:-rotate-[9.16deg]",
+			"max-[379px]:scale-90 origin-left rotate-[3deg] z-10 md:origin-center md:absolute md:left-[504px] md:top-[517px] md:scale-90 md:-translate-x-1/2 md:-translate-y-1/2 md:-rotate-[9.16deg]",
 	},
 ];
 
@@ -87,7 +88,8 @@ function StripeDivider({ position }: { position: "top" | "bottom" }) {
 			) : (
 				<>
 					{stripes}
-					<div className="mt-3.5 h-[48px] w-full bg-wall-line sm:mt-5 sm:h-[68px] lg:mt-[32px] lg:h-[86px]" />
+					{/* TODO: Re-enable wall-line bar when SponsorsShelf is restored. */}
+					{/* <div className="mt-3.5 h-[48px] w-full bg-wall-line sm:mt-5 sm:h-[68px] lg:mt-[32px] lg:h-[86px]" /> */}
 				</>
 			)}
 		</div>
@@ -103,12 +105,12 @@ export default function About() {
 		>
 			<StripeDivider position="top" />
 
-			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-16 px-5 py-14 sm:px-10 sm:py-20 xl:gap-[76px] xl:px-0 xl:pb-[56px] xl:pt-[45px]">
+			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-16 px-5 pb-20 pt-14 sm:px-10 sm:pb-24 sm:pt-20 lg:pb-28 xl:gap-[76px] xl:px-0 xl:pt-[45px]">
 				{/* Top Row: Apply Now + Hiring poster (left) | What is IrvineHacks? + Stat coupons (right) */}
 				<div className="flex flex-col items-center gap-16 xl:flex-row xl:items-start xl:gap-[116px]">
 					<div className="flex w-full max-w-[425px] shrink-0 flex-col items-center gap-6 sm:gap-[27px]">
 						<Link
-							href="/apply"
+							href="/applications"
 							aria-label="Apply Now!"
 							className="group relative inline-flex w-[260px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ih-blue sm:w-[342px]"
 						>
@@ -159,7 +161,7 @@ export default function About() {
 						</div>
 
 						{/* Stat coupons: stacked under the card on mobile, overlapping its bottom on md+ */}
-						<div className="relative z-10 -mt-4 flex flex-col items-center gap-8 md:static md:mt-0">
+						<div className="relative z-10 mt-8 flex flex-col items-center -space-y-2 md:static md:mt-0 md:space-y-0">
 							{STAT_COUPONS.map(({ wrapperClass, ...coupon }) => (
 								<div key={coupon.subtitle} className={wrapperClass}>
 									<CouponButton {...coupon} />
@@ -168,6 +170,18 @@ export default function About() {
 						</div>
 					</div>
 				</div>
+			</div>
+
+			{/* Green / Blue / Green divider separating event overview from all 4 application roles */}
+			<div aria-hidden="true" className="w-full">
+				<div className="h-[11px] w-full bg-stripe-green lg:h-[18px]" />
+				<div className="mt-1.5 h-[16px] w-full bg-stripe-blue lg:mt-[9px] lg:h-[26px]" />
+				<div className="mt-1.5 h-[11px] w-full bg-stripe-green lg:mt-[9px] lg:h-[18px]" />
+			</div>
+
+			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-20 px-5 pb-16 pt-20 sm:px-10 sm:pb-24 sm:pt-24 lg:pt-28 xl:gap-[104px] xl:px-0">
+				{/* Triple Role Selector: Hacker / Mentor / Volunteer */}
+				<RoleSelector />
 
 				{/* Bottom Row: Cashier mascot (left) | Interested in Judging? card (right) */}
 				<div className="flex flex-col-reverse items-center gap-12 xl:flex-row xl:items-center xl:justify-between xl:gap-[116px]">

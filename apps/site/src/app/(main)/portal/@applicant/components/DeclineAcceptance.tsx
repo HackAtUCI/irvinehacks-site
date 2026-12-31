@@ -1,7 +1,7 @@
 "use client";
 
 const confirmationMessage =
-	"Are you sure? This will void your application and you will no longer be considered for IrvineHacks 2026.";
+	"Are you sure? This will void your application and you will no longer be considered for IrvineHacks 2027.";
 
 export default function DeclineAcceptance() {
 	return (

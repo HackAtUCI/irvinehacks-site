@@ -8,9 +8,10 @@ import { Menu, X } from "lucide-react";
 import ih27Logo from "@/assets/coming-soon/ih27-logo.svg";
 import barcodeNav from "@/assets/coming-soon/barcode-nav.svg";
 import navHome from "@/assets/navbar/nav-home.svg";
-import navSchedule from "@/assets/navbar/nav-schedule.svg";
-import navResources from "@/assets/navbar/nav-resources.svg";
-import navReportIncidents from "@/assets/navbar/nav-report-incidents.svg";
+// TODO: Re-enable Schedule, Resources, and Report Incidents icons when their links are restored.
+// import navSchedule from "@/assets/navbar/nav-schedule.svg";
+// import navResources from "@/assets/navbar/nav-resources.svg";
+// import navReportIncidents from "@/assets/navbar/nav-report-incidents.svg";
 import navLogin from "@/assets/navbar/nav-login.svg";
 import navApplyNow from "@/assets/navbar/nav-apply-now.svg";
 import navStarburst from "@/assets/navbar/nav-starburst.svg";
@@ -57,8 +58,9 @@ export default function BaseNavbar({
 				/>
 			</Link>
 
+			{/* TODO: Re-enable Schedule in navbar once schedule is released. */}
 			{/* 2. Schedule green/white oval */}
-			<Link
+			{/* <Link
 				href="/schedule"
 				onClick={closeMenu}
 				aria-label="Schedule"
@@ -69,10 +71,11 @@ export default function BaseNavbar({
 					alt="schedule"
 					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-			</Link>
+			</Link> */}
 
+			{/* TODO: Re-enable Resources in navbar once the resources page is ready. */}
 			{/* 3. Resources white notched receipt */}
-			<Link
+			{/* <Link
 				href="/resources"
 				onClick={closeMenu}
 				aria-label="Resources"
@@ -83,10 +86,11 @@ export default function BaseNavbar({
 					alt="resources"
 					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-			</Link>
+			</Link> */}
 
+			{/* TODO: Keep Report Incidents hidden until the hackathon starts. */}
 			{/* 4. Report incidents serrated cream ticket */}
-			<a
+			{/* <a
 				href="/incident"
 				onClick={closeMenu}
 				aria-label="Report incidents"
@@ -97,7 +101,7 @@ export default function BaseNavbar({
 					alt="report incidents"
 					className="pointer-events-none h-auto w-full select-none object-contain"
 				/>
-			</a>
+			</a> */}
 
 			{/* 5. Login / Logout blue starburst */}
 			{isLoggedIn ? (
@@ -144,7 +148,7 @@ export default function BaseNavbar({
 		</Link>
 	) : (
 		<Link
-			href="/apply"
+			href="/applications"
 			onClick={closeMenu}
 			aria-label="Apply Now!"
 			className={`inline-flex w-[144px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 sm:w-[164px] ${ticketFocusClass}`}
@@ -199,35 +203,53 @@ export default function BaseNavbar({
 				</div>
 			</nav>
 
-			{/* Compact mobile/tablet navbar (< xl) */}
-			<div className="pointer-events-auto relative flex flex-col items-end gap-2 xl:hidden">
-				<nav
-					aria-label="Primary navigation"
-					className="flex h-[68px] items-center gap-3 rounded-[12px] border-[4px] border-white bg-coral px-3 drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] sm:h-[78px] sm:gap-4 sm:border-[5px] sm:px-4"
+			{/* Compact mobile/tablet navbar (< xl): hamburger button + right slide-in drawer */}
+			<div className="pointer-events-auto xl:hidden">
+				<button
+					type="button"
+					aria-expanded={menuOpen}
+					aria-controls="mobile-nav-menu"
+					aria-label={
+						menuOpen ? "Close navigation menu" : "Open navigation menu"
+					}
+					onClick={() => setMenuOpen((prev) => !prev)}
+					className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-[12px] border-[4px] border-white bg-coral text-white drop-shadow-[0px_6px_6px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 				>
-					{ctaBadge}
-					<button
-						type="button"
-						aria-expanded={menuOpen}
-						aria-controls="mobile-nav-menu"
-						aria-label={
-							menuOpen ? "Close navigation menu" : "Open navigation menu"
-						}
-						onClick={() => setMenuOpen((prev) => !prev)}
-						className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[8px] bg-white/20 text-white transition-colors hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-					>
-						{menuOpen ? <X size={24} /> : <Menu size={24} />}
-					</button>
-					<div className="hidden sm:block">{barcodeMark}</div>
-				</nav>
+					{menuOpen ? <X size={26} /> : <Menu size={26} />}
+				</button>
 
 				{menuOpen && (
-					<div
-						id="mobile-nav-menu"
-						className="flex w-[260px] flex-col items-center gap-4 rounded-[12px] border-[4px] border-white bg-coral p-5 drop-shadow-[0px_10px_8px_rgba(0,0,0,0.28)] sm:w-[300px]"
-					>
-						{tickets}
-					</div>
+					<>
+						{/* Backdrop */}
+						<div
+							aria-hidden="true"
+							onClick={closeMenu}
+							className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+						/>
+
+						{/* Slide-in right drawer */}
+						<aside
+							id="mobile-nav-menu"
+							aria-label="Mobile navigation"
+							className="fixed inset-y-0 right-0 z-50 flex w-[210px] max-w-[75vw] flex-col items-center gap-6 overflow-y-auto border-l-[5px] border-white bg-coral px-4 py-6 drop-shadow-[-8px_0_18px_rgba(0,0,0,0.3)] sm:w-[230px]"
+						>
+							<div className="flex w-full items-center justify-end">
+								<button
+									type="button"
+									aria-label="Close navigation menu"
+									onClick={closeMenu}
+									className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-[8px] bg-white/20 text-white transition-colors hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+								>
+									<X size={24} />
+								</button>
+							</div>
+
+							<div className="flex w-full flex-col items-center gap-5 pt-2">
+								{tickets}
+								{ctaBadge}
+							</div>
+						</aside>
+					</>
 				)}
 			</div>
 		</header>

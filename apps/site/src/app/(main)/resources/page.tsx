@@ -13,9 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Resources() {
-	if (process.env.MAINTENANCE_MODE_RESOURCES) {
-		redirect("/");
-	}
+	// TODO: Re-enable Resources page (restore MAINTENANCE_MODE_RESOURCES check) once ready.
+	redirect("/");
 
 	const data = await getResources();
 

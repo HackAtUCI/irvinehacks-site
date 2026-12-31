@@ -128,7 +128,11 @@ export const AvatarDisplay = () => {
 							/>
 						</div>
 
-						{data?.application_data?.character_feet_index !== undefined && (
+						{typeof data?.application_data?.character_feet_index === "number" &&
+							typeof data.application_data.character_body_index === "number" &&
+							typeof data.application_data.character_head_index === "number" &&
+							typeof data.application_data.character_companion_index ===
+								"number" && (
 							<>
 								<div className="absolute inset-0 flex items-center justify-center">
 									<Image

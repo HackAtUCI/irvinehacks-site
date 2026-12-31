@@ -32,93 +32,186 @@ export interface FAQ {
 	answer: ReactNode;
 }
 
-// TODO: placeholder questions, replace with the real IrvineHacks 2027 FAQs
+const CONTACT_EMAIL = "hack@uci.edu";
+
 const FAQS: FAQ[] = [
+	// General (About the Event)
 	{
 		id: "what-is-a-hackathon",
 		category: "general",
 		question: "What is a hackathon?",
 		answer:
-			"A hackathon is an event where students team up to build a project from scratch in a short amount of time. We don’t expect hackers to have any prior experience. We will be providing starter packs and workshops to help new hackers get started on projects and learn new technologies.",
+			"A hackathon is a weekend-long invention sprint where like-minded individuals with different backgrounds and skills team up to build something from scratch. The only limit is your creativity — we’ll provide the rest.",
 	},
 	{
-		id: "who-can-participate",
+		id: "who-can-attend",
 		category: "general",
-		question: "Who can participate in IrvineHacks?",
-		answer: "Placeholder answer for who can participate in IrvineHacks.",
+		question: "Who can attend?",
+		answer: (
+			<>
+				<p className="m-0">
+					Any college, university, or high school student who is 18 or older by
+					Friday, February 12, 2027, and lives in the United States.
+				</p>
+				<p className="mt-3 mb-0">
+					All attendees are responsible for arranging their own transportation
+					to UC Irvine and their own overnight accommodations for the duration
+					of the event. The hacking venue will not be open overnight. In
+					addition, we are unable to provide visa sponsorship or invitation
+					letters (e.g., for O-1 visas) for judges, mentors, volunteers, or
+					hackers.
+				</p>
+			</>
+		),
 	},
 	{
-		id: "prior-experience",
+		id: "how-much-does-it-cost",
 		category: "general",
-		question: "Do I need prior coding experience to attend?",
-		answer: "Placeholder answer about prior coding experience.",
+		question: "How much does it cost?",
+		answer:
+			"Nothing. IrvineHacks is free for all accepted hackers, including meals during the event.",
 	},
 	{
-		id: "cost",
+		id: "in-person-and-schedule",
 		category: "general",
-		question: "How much does it cost to attend?",
-		answer: "Placeholder answer about the cost of attending.",
+		question: "Is IrvineHacks in person? What’s the schedule?",
+		answer:
+			"IrvineHacks 2027 is an in-person event held at the UC Irvine Student Center, running Friday evening, February 12, through Sunday afternoon, February 14, 2027. The venue closes overnight, so plan accordingly. To be eligible for prizes, one team member must check in on all three days.",
+	},
+
+	// Registration (Applications and Teams — 8 questions, auto-paginates 6 + 2)
+	{
+		id: "when-applications-close",
+		category: "registration",
+		question: "When do applications close?",
+		answer:
+			"Applications close at 11:59 PM Pacific Time on January 29, 2027.",
 	},
 	{
-		id: "location",
-		category: "logistics",
-		question: "Where is IrvineHacks held?",
-		answer: "Placeholder answer about where the event is held.",
+		id: "when-decisions-released",
+		category: "registration",
+		question: "When will application decisions be released?",
+		answer:
+			"Acceptances will be released at the beginning of February, so keep an eye on your email inbox and check your spam folder regularly!",
 	},
 	{
-		id: "food",
-		category: "logistics",
-		question: "Will food be provided during the event?",
-		answer: "Placeholder answer about food during the event.",
+		id: "accepted-but-cant-attend",
+		category: "registration",
+		question: "What if I’m accepted but can’t attend?",
+		answer:
+			"Please cancel your RSVP on the portal as soon as possible, so we can offer your spot to someone on the waitlist.",
 	},
 	{
-		id: "overnight",
-		category: "logistics",
-		question:
-			"Will overnight accommodations be provided given that IrvineHacks is a multi-day event?",
-		answer: "Placeholder answer about overnight accommodations.",
+		id: "apply-team-or-individual",
+		category: "registration",
+		question: "Do I apply as a team or as an individual?",
+		answer:
+			"You will apply as an individual. We review every application personally and accept people on an individual basis. Being on a team doesn’t affect your decision.",
 	},
+	{
+		id: "how-teams-work",
+		category: "registration",
+		question: "How do teams work?",
+		answer:
+			"Teams can have 1 to 4 hackers. If you don’t have a team, we’ll help you find one before the event through a team formation session during the week of IrvineHacks. We’ll also host a second team formation event on Friday evening, right before the opening ceremony. It’s optional to attend, but we encourage you to come if you’d like to find a team!",
+	},
+	{
+		id: "finalize-teams",
+		category: "registration",
+		question: "How do we finalize our teams?",
+		answer: "Create a Devpost submission together with your team.",
+	},
+	{
+		id: "never-coded",
+		category: "registration",
+		question: "What if I’ve never coded or been to a hackathon?",
+		answer:
+			"You’re welcome here! We don’t expect any prior experience. We’ll provide beginner workshops and mentors throughout the weekend to help new hackers get started on projects and learn new technologies.",
+	},
+	{
+		id: "hardware-track",
+		category: "registration",
+		question: "Is there a hardware track?",
+		answer: "Yes, more details will be released soon!",
+	},
+
+	// Logistics
 	{
 		id: "what-to-bring",
 		category: "logistics",
-		question: "What should I bring with me?",
-		answer: "Placeholder answer about what to bring.",
+		question: "What should I bring?",
+		answer: (
+			<ul className="m-0 list-disc pl-5">
+				<li>A laptop or other device, plus its charger</li>
+				<li>A refillable water bottle</li>
+				<li>Earphones and any peripherals you like</li>
+				<li>Scratch paper for whiteboarding</li>
+				<li>A positive attitude and a willingness to try something new</li>
+			</ul>
+		),
 	},
 	{
-		id: "applications-open",
-		category: "registration",
-		question: "When do applications open?",
-		answer: "Placeholder answer about when applications open.",
+		id: "transportation-or-lodging",
+		category: "logistics",
+		question: "Do you provide transportation or lodging?",
+		answer:
+			"No. All attendees, including UCI students, arrange their own transportation to UC Irvine and their own place to stay between event days. The venue closes overnight.",
 	},
 	{
-		id: "teams",
-		category: "registration",
-		question: "Can I apply with a team, or do I need to find one at the event?",
-		answer: "Placeholder answer about applying with a team.",
+		id: "where-to-park",
+		category: "logistics",
+		question: "Where do I park?",
+		// TODO: Link "this" to the SCPS parking permit info URL from the FAQ doc.
+		answer:
+			"The closest parking is available at the Student Center Parking Structure (SCPS). Note: you will need a parking permit; check UCI Transportation for more information.",
 	},
 	{
-		id: "acceptance",
-		category: "registration",
-		question: "How will I know if I’ve been accepted?",
-		answer: "Placeholder answer about acceptance notifications.",
+		id: "will-food-be-provided",
+		category: "logistics",
+		question: "Will food be provided?",
+		answer: (
+			<>
+				<p className="m-0">
+					Yes! We’ll serve these meals, plus snacks and drinks throughout, at no
+					cost, for hackers, judges, mentors, and volunteers:
+				</p>
+				<ul className="mt-2 mb-3 list-disc pl-5">
+					<li>Friday: dinner</li>
+					<li>Saturday: breakfast, lunch, and dinner</li>
+					<li>Sunday: breakfast</li>
+				</ul>
+				<p className="m-0">
+					Be sure to list any dietary restrictions on your application so we can
+					accommodate.
+				</p>
+			</>
+		),
 	},
+
+	// Other (Judging, Conduct, and Support)
 	{
-		id: "volunteer-mentor",
+		id: "visa-or-invitation-letters",
 		category: "other",
-		question: "Can I volunteer or mentor instead of hacking?",
-		answer: "Placeholder answer about volunteering and mentoring.",
+		question: "Are you able to provide visa or invitation letters?",
+		answer:
+			"We aren’t able to provide visa sponsorship or invitation letters for hackers, judges, mentors, or volunteers.",
 	},
 	{
-		id: "swag",
+		id: "another-question",
 		category: "other",
-		question: "Will there be swag?",
-		answer: "Placeholder answer about swag.",
-	},
-	{
-		id: "contact",
-		category: "other",
-		question: "Who can I contact with other questions?",
-		answer: "Placeholder answer about who to contact.",
+		question: "I have another question!",
+		answer: (
+			<>
+				Email us at{" "}
+				<a
+					href={`mailto:${CONTACT_EMAIL}`}
+					className="underline hover:text-ih-blue"
+				>
+					{CONTACT_EMAIL}
+				</a>
+				. We look forward to hearing from you!
+			</>
+		),
 	},
 ];
 
@@ -262,8 +355,6 @@ function FAQHeader({ header, u, headingId }: FAQHeaderProps) {
 		</>
 	);
 }
-
-const CONTACT_EMAIL = "hack@uci.edu";
 
 interface EmailTagProps {
 	placement: FAQLayout["header"]["tag"];

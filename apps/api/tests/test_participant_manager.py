@@ -10,6 +10,7 @@ from admin.participant_manager import (
     add_participant_to_queue,
     check_in_participant,
     confirm_attendance_outside_participants,
+    get_attending_and_late_hackers,
     get_participants,
     PARTICIPANT_FIELDS,
     subevent_checkin,
@@ -308,8 +309,49 @@ async def test_add_participant_to_queue_success(
     mock_raw_update_one.assert_any_await(
         Collection.SETTINGS,
         {"_id": "queue"},
-        {"$push": {"users_queue": uid}},
+        {"$addToSet": {"users_queue": uid}},
         upsert=True,
+    )
+
+
+@patch("services.mongodb_handler.retrieve", autospec=True)
+async def test_get_attending_and_late_hackers_counts_all_confirmed_and_attending(
+    mock_retrieve: AsyncMock,
+) -> None:
+    """All ATTENDING and CONFIRMED hackers are counted regardless of arrival_time."""
+    mock_retrieve.return_value = [
+        {
+            "_id": "user1",
+            "first_name": "First1",
+            "last_name": "Last1",
+            "roles": [Role.HACKER],
+            "status": Status.CONFIRMED,
+            "decision": Decision.WAITLISTED,
+            "checkins": [],
+            "badge_number": None,
+        },
+        {
+            "_id": "user2",
+            "first_name": "First2",
+            "last_name": "Last2",
+            "roles": [Role.HACKER],
+            "status": Status.ATTENDING,
+            "decision": Decision.ACCEPTED,
+            "checkins": [],
+            "badge_number": None,
+        },
+    ]
+
+    result = await get_attending_and_late_hackers()
+
+    assert len(result) == 2
+    mock_retrieve.assert_awaited_once_with(
+        Collection.USERS,
+        {
+            "roles": Role.HACKER,
+            "status": {"$in": [Status.ATTENDING, Status.CONFIRMED]},
+        },
+        PARTICIPANT_FIELDS,
     )
 
 

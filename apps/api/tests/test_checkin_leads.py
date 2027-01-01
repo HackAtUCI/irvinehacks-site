@@ -1,6 +1,7 @@
 import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 
+from fastapi import HTTPException
 from routers.checkin_leads import (
     queue_removal,
     queue_participants,
@@ -88,7 +89,11 @@ async def test_queue_participants_success(
         {"_id": "queue"},
         {"$pull": {"users_queue": {"$in": ["user1", "user2", "user3"]}}},
     )
-    mock_process_status.assert_awaited_once_with(("user1", "user2"), Status.CONFIRMED)
+    mock_process_status.assert_awaited_once_with(
+        ("user1", "user2"),
+        Status.CONFIRMED,
+        extra_fields={"arrival_time": DEFAULT_CHECKIN_TIME},
+    )
     mock_send_waitlist_queued_emails.assert_awaited_once()
 
 
@@ -129,7 +134,34 @@ async def test_queue_participants_with_small_max(
         {"_id": "queue"},
         {"$pull": {"users_queue": {"$in": ["user1", "user2"]}}},
     )
-    mock_process_status.assert_awaited_once_with(("user1", "user2"), Status.CONFIRMED)
+    mock_process_status.assert_awaited_once_with(
+        ("user1", "user2"),
+        Status.CONFIRMED,
+        extra_fields={"arrival_time": DEFAULT_CHECKIN_TIME},
+    )
+
+
+@pytest.mark.asyncio
+@patch("routers.checkin_leads.queue_removal", autospec=True)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+@patch("admin.participant_manager.get_attending_and_late_hackers", autospec=True)
+@patch("routers.checkin_leads.HACKER_WAITLIST_MAX", 5)
+@patch("services.mongodb_handler.raw_update_one", autospec=True)
+async def test_queue_participants_rejects_when_venue_full(
+    mock_update_settings: AsyncMock,
+    mock_get_attending_and_late_hackers: AsyncMock,
+    mock_retrieve_settings: AsyncMock,
+    mock_queue_removal: AsyncMock,
+) -> None:
+    mock_retrieve_settings.return_value = {"users_queue": ["user1"]}
+    mock_get_attending_and_late_hackers.return_value = [object()] * 5
+
+    with pytest.raises(HTTPException) as exc_info:
+        await queue_participants()
+
+    assert exc_info.value.status_code == 400
+    assert exc_info.value.detail == "VENUE FULL"
+    mock_update_settings.assert_not_awaited()
 
 
 @pytest.mark.asyncio

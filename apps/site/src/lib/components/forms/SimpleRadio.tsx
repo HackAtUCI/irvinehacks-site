@@ -86,7 +86,8 @@ export default function SimpleRadio({
 										e.preventDefault();
 										const step =
 											e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
-										const nextIndex = (i + step + values.length) % values.length;
+										const nextIndex =
+											(i + step + values.length) % values.length;
 										const nextValue = values[nextIndex].inputValue;
 										document
 											.getElementById(`option_${name}_${nextValue}`)

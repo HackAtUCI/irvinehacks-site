@@ -34,8 +34,8 @@ export default function HackerCommitments({
 					<p className="m-0">
 						<span className="font-semibold">What:</span> Hackers team up in
 						groups of 1 to 4 to design, build, and pitch a project from scratch
-						over a weekend at Orange County’s largest collegiate hackathon.
-						No prior coding or hackathon experience is required, we provide
+						over a weekend at Orange County’s largest collegiate hackathon. No
+						prior coding or hackathon experience is required, we provide
 						beginner-friendly workshops, starter packs, and mentors to help you
 						along the way.
 					</p>

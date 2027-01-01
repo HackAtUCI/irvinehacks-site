@@ -84,8 +84,7 @@ const FAQS: FAQ[] = [
 		id: "when-applications-close",
 		category: "registration",
 		question: "When do applications close?",
-		answer:
-			"Applications close at 11:59 PM Pacific Time on January 29, 2027.",
+		answer: "Applications close at 11:59 PM Pacific Time on January 29, 2027.",
 	},
 	{
 		id: "when-decisions-released",

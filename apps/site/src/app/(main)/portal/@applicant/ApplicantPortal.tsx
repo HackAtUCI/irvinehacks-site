@@ -76,8 +76,8 @@ function buildSlurpee(
 		CUP_SIZES.find((o) => o.value === app.slurpee_cup_size)?.value ?? "medium";
 	const flavor =
 		FLAVORS.find((o) => o.value === app.slurpee_flavor)?.value ?? null;
-	const toppings = TOPPINGS.map((o) => o.value).filter((t) =>
-		app.slurpee_toppings?.includes(t),
+	const toppings = TOPPINGS.map((o) => o.value).filter(
+		(t) => app.slurpee_toppings?.includes(t),
 	);
 	const straws =
 		STRAW_COUNTS.find((o) => o.value === app.slurpee_straws)?.value ?? 1;
@@ -192,8 +192,7 @@ export default function ApplicantPortal({
 		status === Status.Attending;
 	const isConfirmed =
 		status === Status.Confirmed || status === Status.Attending;
-	const isWaitlisted =
-		status === Status.Waitlisted || status === Status.Queued;
+	const isWaitlisted = status === Status.Waitlisted || status === Status.Queued;
 	const isRejected = status === Status.Rejected;
 	const isVoided = status === Status.Voided;
 	const isPending = status === Status.Pending || status === Status.Reviewed;

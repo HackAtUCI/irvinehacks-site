@@ -428,7 +428,7 @@ def test_mentor_past_deadline_causes_403(
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
-def test_application_data_is_empty_for_slurpee_mentor(
+def test_application_data_returns_slurpee_for_mentor(
     mock_mongodb_handler_retrieve_one: AsyncMock,
 ) -> None:
     mock_mongodb_handler_retrieve_one.return_value = {
@@ -438,7 +438,19 @@ def test_application_data_is_empty_for_slurpee_mentor(
     res = client.get("/application")
 
     assert res.status_code == 200
-    assert res.json() == {"application_data": None}
+    assert res.json() == {
+        "application_data": {
+            "character_head_index": None,
+            "character_body_index": None,
+            "character_feet_index": None,
+            "character_companion_index": None,
+            "slurpee_cup_size": "medium",
+            "slurpee_flavor": None,
+            "slurpee_toppings": None,
+            "slurpee_straws": 1,
+            "slurpee_name": None,
+        }
+    }
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
@@ -456,4 +468,13 @@ def test_application_data_returns_character_indexes(
     res = client.get("/application")
 
     assert res.status_code == 200
-    assert res.json() == {"application_data": indexes}
+    assert res.json() == {
+        "application_data": {
+            **indexes,
+            "slurpee_cup_size": None,
+            "slurpee_flavor": None,
+            "slurpee_toppings": None,
+            "slurpee_straws": None,
+            "slurpee_name": None,
+        }
+    }

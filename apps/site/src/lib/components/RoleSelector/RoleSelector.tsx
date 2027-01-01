@@ -122,7 +122,7 @@ export default function RoleSelector({
 							<Link
 								key={title}
 								href={href}
-								className={`group flex flex-col items-center justify-center rounded-[20px] border-[3px] border-black ${bgClass} px-4 py-6 text-white shadow-[0_5px_0_rgba(0,0,0,0.22)] transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ih-yellow sm:py-8`}
+								className={`group flex flex-col items-center justify-center rounded-[20px] border-[3px] border-black ${bgClass} px-4 py-6 text-white shadow-[0_10px_12px_rgba(0,0,0,0.4)] transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] active:translate-y-0 active:scale-[0.99] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ih-yellow sm:py-8`}
 							>
 								<Icon
 									aria-hidden="true"

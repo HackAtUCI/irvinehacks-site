@@ -6,8 +6,8 @@ import Link from "next/link";
 
 import TapedPaper from "@/lib/components/TapedPaper/TapedPaper";
 
-import hiringBasket from "@/assets/about/hiring-basket.png";
-import ih27RoundSticker from "@/assets/about/ih27-round-sticker.png";
+import hiringBasket from "@/assets/about/hiring-basket.svg";
+import ih27RoundSticker from "@/assets/team/round-logo.svg";
 
 /** Max tilt (deg) applied when the cursor is at the poster's edge */
 const MAX_TILT = 6;

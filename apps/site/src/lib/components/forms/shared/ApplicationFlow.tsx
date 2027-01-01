@@ -56,7 +56,8 @@ export default async function ApplicationFlow({
 			{showClosed ? (
 				<ApplicationsClosed />
 			) : usesCardLayout ? (
-				<div className="mx-auto w-[calc(100%-2rem)] max-w-[1224px] py-32 lg:w-[calc(100%-10rem)] lg:py-[12rem]">
+				// the Figma sizes are too big at 100% zoom on laptops and desktops
+				<div className="mx-auto w-[calc(100%-2rem)] max-w-[1224px] py-32 lg:w-[calc(100%-10rem)] lg:py-[12rem] lg:[zoom:0.8]">
 					{content}
 				</div>
 			) : (

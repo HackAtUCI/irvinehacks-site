@@ -330,6 +330,11 @@ class RawMentorApplicationData(BaseMentorApplicationData):
     resume: UploadFile
     application_type: Literal["Mentor"]
 
+    _validate_100_word_answers = field_validator(
+        "mentor_interest_saq2", "mentor_interest_saq5"
+    )(validate_100_words)
+    _validate_150_word_answers = field_validator("mentor_tech_saq3")(validate_150_words)
+
 
 class RawVolunteerApplicationData(BaseVolunteerApplicationData):
     """Expected to be sent by the volunteer form on the site."""

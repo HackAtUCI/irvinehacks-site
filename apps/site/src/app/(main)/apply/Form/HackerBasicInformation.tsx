@@ -24,7 +24,7 @@ const ethnicityOptions = [
 	{ value: "Asian", text: "Asian or Pacific Islander", row: 0 },
 	{ value: "White", text: "White or Caucasian", row: 0 },
 	{ value: "Black", text: "Black or African American", row: 1 },
-	{ value: "Hispanic", text: "Hispanic", row: 1 },
+	{ value: "Hispanic", text: "Hispanic/Latino", row: 1 },
 	{ value: "Two-or-more", text: "Mixed (2 or more)", row: 1 },
 	{ value: "other", text: "Other:", row: 1 },
 	{ value: "Prefer not to answer", text: "Prefer not to answer", row: 2 },

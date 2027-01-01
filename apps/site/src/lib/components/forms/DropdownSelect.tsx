@@ -77,8 +77,9 @@ export default function DropdownSelect({
 					name={otherFieldName}
 					id={`${name}-other-input`}
 					aria-label={`Other ${name.replace(/_/g, " ")}`}
+					placeholder={`Enter your ${name.replace(/_/g, " ")}`}
 					className={clsx(
-						"font-nunito h-[25px] w-full text-[18px] max-sm:h-[34px]",
+						"font-nunito h-[25px] w-full text-[18px] placeholder:text-gray-500 max-sm:h-[34px]",
 						styles.textLine,
 					)}
 					required

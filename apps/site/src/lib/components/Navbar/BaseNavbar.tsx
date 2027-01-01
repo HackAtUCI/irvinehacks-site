@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { PropsWithChildren, useEffect, useState } from "react";
+import clsx from "clsx";
 import { Menu, X } from "lucide-react";
 
 import ih27Logo from "@/assets/coming-soon/ih27-logo.svg";
@@ -22,6 +24,9 @@ export interface BaseNavbarProps extends PropsWithChildren {
 	hasApplication?: boolean;
 }
 
+// The navbar scrolls away on these so it does not cover the questions
+const APPLICATION_PATHS = ["/apply", "/mentor", "/volunteer"];
+
 const ticketFocusClass =
 	"focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-sm";
 
@@ -30,6 +35,7 @@ export default function BaseNavbar({
 	hasApplication = false,
 }: BaseNavbarProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
+	const isApplication = APPLICATION_PATHS.includes(usePathname());
 
 	useEffect(() => {
 		if (!menuOpen) return;
@@ -177,7 +183,12 @@ export default function BaseNavbar({
 	);
 
 	return (
-		<header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-start justify-between px-4 pt-4 sm:px-10 sm:pt-8 lg:px-14 lg:pt-10">
+		<header
+			className={clsx(
+				"pointer-events-none inset-x-0 top-0 z-50 flex items-start justify-between px-4 pt-4 sm:px-10 sm:pt-8 lg:px-14 lg:pt-10",
+				isApplication ? "absolute" : "fixed",
+			)}
+		>
 			<Link
 				href="/"
 				aria-label="IrvineHacks 2027 Home"

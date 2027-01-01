@@ -1,3 +1,7 @@
+import base64
+import hashlib
+import hmac
+import json
 from copy import deepcopy
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
@@ -128,11 +132,16 @@ def test_unknown_powerform_is_rejected(mock_verify_webhook_signature: Mock) -> N
 def test_valid_webhook_payload_is_fine(mock_process_webhook_event: AsyncMock) -> None:
     """Test valid content signature can be verified."""
     docusign_handler.DOCUSIGN_HMAC_KEY = "sample-key"
+    payload = json.dumps(SAMPLE_WEBHOOK_PAYLOAD, separators=(",", ":")).encode()
+    signature = base64.b64encode(
+        hmac.new(b"sample-key", payload, hashlib.sha256).digest()
+    ).decode()
     res = client.post(
         "/waiver",
-        json=SAMPLE_WEBHOOK_PAYLOAD,
+        content=payload,
         headers={
-            "x-docusign-signature-1": "eMMrlnAK8rmJc9Avou2slkKGxMVLbN3OE3nIDQ8mh18="
+            "content-type": "application/json",
+            "x-docusign-signature-1": signature,
         },
     )
 

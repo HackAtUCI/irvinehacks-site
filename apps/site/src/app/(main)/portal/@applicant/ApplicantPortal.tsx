@@ -131,14 +131,33 @@ function PortalModal({
 	);
 }
 
-export default function ApplicantPortal() {
+const PREVIEW_STATUS_MAP: Record<string, Status> = {
+	pending: Status.Pending,
+	accepted: Status.Accepted,
+	signed: Status.Signed,
+	confirmed: Status.Confirmed,
+	waitlisted: Status.Waitlisted,
+	rejected: Status.Rejected,
+	voided: Status.Voided,
+};
+
+export default function ApplicantPortal({
+	previewStatus,
+}: {
+	previewStatus?: string;
+}) {
 	const identity = useUserIdentity();
 	const applicationData = useApplicationData();
 	const { waitlistStatus, isLoading: isWaitlistLoading } = useWaitlistOpen();
 	const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 	const [waiverHint, setWaiverHint] = useState(false);
 
-	if (!identity || isWaitlistLoading) {
+	const previewOverride =
+		previewStatus && PREVIEW_STATUS_MAP[previewStatus.toLowerCase()]
+			? PREVIEW_STATUS_MAP[previewStatus.toLowerCase()]
+			: null;
+
+	if (!previewOverride && (!identity || isWaitlistLoading)) {
 		return (
 			<div className="flex min-h-screen w-full items-center justify-center bg-[#537fcd] pt-24">
 				<p className="font-handwritten text-4xl text-white">Loading...</p>
@@ -146,15 +165,15 @@ export default function ApplicantPortal() {
 		);
 	}
 
-	const status = identity.status as Status | null;
+	const status = previewOverride ?? (identity?.status as Status | null);
 
 	if (status === null) {
 		redirect("/applications");
 	}
 
-	const roleToDisplay = identity.roles.find((role) =>
-		ROLES_ARRAY.includes(role),
-	);
+	const roleToDisplay = previewOverride
+		? "Hacker"
+		: identity?.roles.find((role) => ROLES_ARRAY.includes(role));
 	const statusStyle = getStatusStyle(status);
 
 	const showQRCode =
@@ -227,7 +246,7 @@ export default function ApplicantPortal() {
 										<div className="rounded-[16px] bg-white p-2.5 shadow-sm sm:rounded-[20px] sm:p-3.5">
 											<QRCode
 												id="qr-code-svg"
-												value={identity.uid ?? ""}
+												value={identity?.uid ?? "preview-hacker-uid"}
 												size={170}
 												className="h-[108px] w-[108px] sm:h-[168px] sm:w-[168px]"
 											/>

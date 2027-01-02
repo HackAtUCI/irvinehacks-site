@@ -3,7 +3,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
+	animate,
 	motion,
+	useMotionValue,
+	useMotionValueEvent,
 	useReducedMotion,
 	useScroll,
 	useTransform,
@@ -31,6 +34,22 @@ export default function ComingSoonHero() {
 	const stageRef = useRef<HTMLDivElement>(null);
 	const prefersReducedMotion = useReducedMotion();
 	const [panDistance, setPanDistance] = useState(0);
+	const [hasEnteredStore, setHasEnteredStore] = useState(false);
+	const isCompletingRef = useRef(false);
+	const prevAboutTopRef = useRef<number | null>(null);
+
+	useLayoutEffect(() => {
+		if (!hasEnteredStore || prevAboutTopRef.current === null) return;
+		const nextSibling = containerRef.current
+			?.nextElementSibling as HTMLElement | null;
+		const nextAboutTop =
+			nextSibling?.getBoundingClientRect().top ?? prevAboutTopRef.current;
+		const delta = nextAboutTop - prevAboutTopRef.current;
+		prevAboutTopRef.current = null;
+		if (Math.abs(delta) > 0.5) {
+			window.scrollBy({ top: delta, behavior: "instant" });
+		}
+	}, [hasEnteredStore]);
 
 	useLayoutEffect(() => {
 		const stage = stageRef.current;
@@ -75,19 +94,50 @@ export default function ComingSoonHero() {
 		[0.36, 0.58, 0.78],
 		[0, 0.85, 1],
 	);
-	// Phase 3: white flash swells (0.64 → 0.74), holds solid white (0.74 → 0.80),
-	// then clears (0.80 → 0.92) to reveal About already sitting at top: 0
-	const flashOpacity = useTransform(
+	// Phase 3: scroll-scrubbed white flash on first entry only.
+	// Once scrolled past the storefront (>= 0.82), smoothly finish fading out from
+	// current opacity at a relaxed pace and lock to static art (no replay until reload).
+	const scrubbedFlash = useTransform(
 		scrollYProgress,
 		[0.64, 0.74, 0.8, 0.92],
 		[0, 1, 1, 0],
 	);
+	const flashOpacity = useMotionValue(0);
 	const heroOpacity = useTransform(scrollYProgress, [0.76, 0.8], [1, 0]);
 
-	if (prefersReducedMotion) {
+	useMotionValueEvent(scrollYProgress, "change", (latest) => {
+		if (hasEnteredStore || isCompletingRef.current) return;
+
+		if (latest >= 0.82) {
+			isCompletingRef.current = true;
+			animate(flashOpacity, 0, {
+				duration: 0.55,
+				ease: "easeOut",
+				onComplete: () => {
+					const nextSibling = containerRef.current
+						?.nextElementSibling as HTMLElement | null;
+					prevAboutTopRef.current =
+						nextSibling?.getBoundingClientRect().top ?? null;
+					setHasEnteredStore(true);
+				},
+			});
+		} else {
+			flashOpacity.set(scrubbedFlash.get());
+		}
+	});
+
+	if (prefersReducedMotion || hasEnteredStore) {
 		return (
-			<section className="relative flex h-screen w-full items-start justify-center overflow-hidden bg-cream">
-				<div className="relative h-[max(100vh,75vw)] w-[max(100%,133.3333vh)] shrink-0">
+			<section
+				ref={containerRef}
+				aria-label="IrvineHacks 2027 storefront"
+				className={`relative flex w-full items-start justify-center bg-cream ${
+					hasEnteredStore
+						? "h-[max(100vh,75.5556vw)]"
+						: "h-screen overflow-hidden"
+				}`}
+			>
+				<div className="relative h-[max(100vh,75.5556vw)] w-[max(100%,132.3529vh)] shrink-0">
 					<Image
 						src={heroBase}
 						alt="IrvineHacks 2027 storefront"
@@ -99,20 +149,26 @@ export default function ComingSoonHero() {
 						className="pointer-events-none absolute overflow-hidden"
 						style={DOORWAY_STYLE}
 					>
-						<Image
-							src={heroLeftDoor}
-							alt=""
-							aria-hidden="true"
-							priority
-							className="absolute left-0 top-0 h-full w-1/2 object-fill"
-						/>
-						<Image
-							src={heroRightDoor}
-							alt=""
-							aria-hidden="true"
-							priority
-							className="absolute left-1/2 top-0 h-full w-1/2 object-fill"
-						/>
+						<div className="absolute -bottom-[2px] -left-[2px] -top-[2px] w-[calc(50%+4px)]">
+							<Image
+								src={heroLeftDoor}
+								alt=""
+								aria-hidden="true"
+								fill
+								priority
+								className="select-none object-fill"
+							/>
+						</div>
+						<div className="absolute -bottom-[2px] -top-[2px] left-[calc(50%-2px)] w-[calc(50%+4px)]">
+							<Image
+								src={heroRightDoor}
+								alt=""
+								aria-hidden="true"
+								fill
+								priority
+								className="select-none object-fill"
+							/>
+						</div>
 					</div>
 				</div>
 			</section>

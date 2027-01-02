@@ -208,7 +208,7 @@ export default function BaseNavbar({
 	return (
 		<header
 			className={clsx(
-				"pointer-events-none inset-x-0 top-0 z-50 flex items-start justify-between px-4 pt-4 sm:px-10 sm:pt-8 lg:px-14 lg:pt-10",
+				"pointer-events-none inset-x-0 top-0 z-50 flex items-start justify-between px-4 pt-4 sm:px-10 sm:pt-7 lg:px-12 lg:pt-6 2xl:px-14 2xl:pt-10",
 				isApplication ? "absolute" : "fixed",
 			)}
 		>
@@ -220,15 +220,15 @@ export default function BaseNavbar({
 				<Image
 					src={ih27Logo}
 					alt="IrvineHacks 2027 Logo"
-					className="h-auto w-[68px] sm:w-[88px] lg:w-[100px]"
+					className="h-auto w-[64px] sm:w-[78px] lg:w-[82px] 2xl:w-[100px]"
 					priority
 				/>
 			</Link>
 
-			{/* Desktop pill navbar (1:1 Figma layout) */}
+			{/* Desktop pill navbar (slightly scaled down on laptops, full Figma size on 2xl+) */}
 			<nav
 				aria-label="Primary navigation"
-				className="pointer-events-auto hidden h-[88px] items-center rounded-[12px] border-[5px] border-white bg-coral px-[12px] drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] xl:flex"
+				className="pointer-events-auto hidden h-[88px] items-center rounded-[12px] border-[5px] border-white bg-coral px-[12px] drop-shadow-[0px_10px_5px_rgba(0,0,0,0.25)] xl:flex xl:origin-top-right xl:scale-[0.82] 2xl:scale-100"
 			>
 				<div className="flex items-center gap-[16px]">
 					<div className="flex items-center gap-[22px]">{tickets}</div>

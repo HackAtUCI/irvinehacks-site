@@ -8,3 +8,5 @@ Disallow: /logout
 Disallow: /mentor
 Disallow: /volunteer
 Disallow: /portal
+Disallow: /schedule
+Disallow: /resources

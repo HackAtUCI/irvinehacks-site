@@ -54,7 +54,7 @@ const PEARLS = [
 	{ x: 250, y: 516 },
 ];
 
-const JELLY_CUBES = [
+const JELLY_CUPS = [
 	{ x: 124, y: 478, rotate: 14 },
 	{ x: 166, y: 482, rotate: -16 },
 	{ x: 208, y: 476, rotate: 22 },
@@ -147,7 +147,6 @@ function GummyBear() {
 				<circle cx="-4.5" cy="-19" r="2" />
 				<circle cx="5" cy="-19" r="2" />
 			</g>
-			<path d="M-9-25L-5-29" stroke="white" strokeWidth="3.4" />
 		</>
 	);
 }
@@ -166,7 +165,6 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 
 	const flavor = slurpee.flavor && FLAVOR_TOKEN[slurpee.flavor];
 	const color = `var(--color-slurpee-${flavor})`;
-	const shade = `var(--color-slurpee-${flavor}-shade)`;
 	const tint = `var(--color-slurpee-${flavor}-tint)`;
 
 	const cup = `M54 232L86 ${
@@ -227,24 +225,11 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 				<path d={DOME} fill="#c6d3e0" opacity="0.62" />
 				<g clipPath={`url(#${id}-dome)`}>
 					{flavor && !has("industry") && (
-						<>
-							<path
-								d="M66 232C58 192 96 164 128 162C142 136 216 136 232 162C264 164 302 192 294 232Z"
-								className="transition-[fill] duration-300"
-								style={{ fill: color }}
-							/>
-							<path
-								d="M232 162C264 164 302 192 294 232H250C276 210 264 180 232 162Z"
-								className="transition-[fill] duration-300"
-								style={{ fill: shade }}
-							/>
-							<path
-								d="M84 200C96 182 116 174 134 174M150 158C158 152 168 150 178 150"
-								stroke={tint}
-								strokeWidth="9"
-								strokeLinecap="round"
-							/>
-						</>
+						<path
+							d="M66 232C58 192 96 164 128 162C142 136 216 136 232 162C264 164 302 192 294 232Z"
+							className="transition-[fill] duration-300"
+							style={{ fill: color }}
+						/>
 					)}
 					<Topping show={has("industry")}>
 						<WhippedCream />
@@ -274,7 +259,6 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 									d="M2 14C14 9 18 2 16-5C24 0 24 8 21 14Z"
 									fill="#f0b79b"
 								/>
-								<path d="M-12 1L-6-4" stroke="white" strokeWidth="3.4" />
 							</g>
 						))}
 					</Topping>
@@ -289,16 +273,6 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 						))}
 					</Topping>
 				</g>
-				<path
-					d="M98 176L122 142M110 188L128 162"
-					stroke="white"
-					strokeWidth="8"
-				/>
-				<path
-					d="M298 226C298 158 260 124 218 118V110Q218 102 214 102Q212 107 200 108.6Q204 114 204 122C246 132 274 168 272 226Z"
-					fill="#7c8ca6"
-					opacity="0.26"
-				/>
 
 				<path d={cup} fill="#dce5ec" />
 				<g clipPath={`url(#${id}-inside)`}>
@@ -315,13 +289,6 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 								className="transition-[fill] duration-300"
 								style={{ fill: tint }}
 							/>
-							<path
-								d={`M310 240V${bottom}H96C190 ${bottom - 8} 262 ${
-									bottom - 98
-								} 270 240Z`}
-								className="transition-[fill] duration-300"
-								style={{ fill: shade }}
-							/>
 						</>
 					) : (
 						<rect width={VIEW_WIDTH} height={bottom} fill="#eef3f6" />
@@ -335,7 +302,7 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 										d="M5 14A15 15 0 0 0 12-9A20 20 0 0 1-4 14.5A15 15 0 0 0 5 14Z"
 										fill="#22110f"
 									/>
-									<path d="M-8-3L-3-9" stroke="white" strokeWidth="3.6" />
+									<circle cx="-5" cy="-6" r="3.2" fill="white" />
 								</g>
 							))}
 						</Topping>
@@ -348,31 +315,28 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 											d="M3 10.6A11 11 0 0 0 9-6A15 15 0 0 1-4 10Z"
 											fill="#de6233"
 										/>
-										<path d="M-6-2L-2-7" stroke="white" strokeWidth="3" />
 									</g>
 								))}
 							</Topping>
 						</Settle>
 						<Settle y={jellyY}>
 							<Topping show={has("infrastructure")}>
-								{JELLY_CUBES.map(({ x, y, rotate }) => (
+								{JELLY_CUPS.map(({ x, y, rotate }) => (
 									<g
 										key={x}
 										transform={`translate(${x} ${y}) rotate(${rotate})`}
 									>
-										<rect
-											x="-13"
-											y="-13"
-											width="26"
-											height="26"
-											rx="4"
+										<path
+											d="M-10-13H10L15 13H-15Z"
 											fill="var(--color-slurpee-jelly)"
+											stroke="var(--color-slurpee-jelly)"
+											strokeWidth="4"
+											strokeLinejoin="round"
 										/>
 										<path
-											d="M6-13H9A4 4 0 0 1 13-9V9A4 4 0 0 1 9 13H-9A4 4 0 0 1-13 9V6H2A4 4 0 0 0 6 2Z"
-											fill="#9676e0"
+											d="M-10-15H10A2 2 0 0 1 12-13L13-7Q9-2 5-6T-4-6T-13-7L-12-13A2 2 0 0 1-10-15Z"
+											fill="#52289f"
 										/>
-										<path d="M-8-2L-2-8" stroke="white" strokeWidth="3.6" />
 									</g>
 								))}
 							</Topping>
@@ -402,32 +366,8 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 					width={logoWidth}
 					height={logoHeight}
 				/>
-				<path
-					d={`M310 ${sleeveTop}V${sleeveBottom}H250C262 ${
-						sleeveBottom - 42
-					} 268 ${sleeveTop + 46} 269 ${sleeveTop}Z`}
-					fill="#3a4258"
-					opacity="0.13"
-					clipPath={`url(#${id}-cup)`}
-				/>
-				<path
-					d={`M79 260L82 ${sleeveTop - 8}M92 262L94 ${sleeveTop - 18}`}
-					stroke="white"
-					strokeWidth="7"
-				/>
 
 				<rect x="36" y="214" width="288" height="28" rx="14" fill="#26ae60" />
-				<path
-					d="M276 214H310A14 14 0 0 1 310 242H270Q276 230 276 214Z"
-					fill="#0f8742"
-				/>
-				<path
-					d="M58 224H116"
-					stroke="white"
-					strokeWidth="5"
-					strokeLinecap="round"
-					opacity="0.55"
-				/>
 			</g>
 		</svg>
 	);

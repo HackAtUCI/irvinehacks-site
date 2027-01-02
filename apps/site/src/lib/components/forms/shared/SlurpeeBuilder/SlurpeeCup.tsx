@@ -28,12 +28,12 @@ const FLAVOR_TOKEN: Record<Flavor, string> = {
 };
 
 const DOME =
-	"M62 226C62 158 100 124 142 118V112Q142 100 154 100H206Q218 100 218 112V118C260 124 298 158 298 226Z";
+	"M62 226C62 158 100 124 142 118V110Q142 102 146 102A34 8 0 0 0 214 102Q218 102 218 110V118C260 124 298 158 298 226Z";
 
 const STRAWS = [
-	{ path: "M196 214L184 52L232 22", color: "#f04b55", stripe: "#ffb9be" },
-	{ path: "M222 214L236 84L278 70", color: "#0f8742", stripe: "#8fd3a9" },
-	{ path: "M164 214L142 74L98 54", color: "#2581e6", stripe: "#a9d2ff" },
+	{ path: "M182 214L178 50L226 20", color: "#f04b55", stripe: "#ffb9be" },
+	{ path: "M191 214L202 80L244 66", color: "#0f8742", stripe: "#8fd3a9" },
+	{ path: "M169 214L157 70L113 50", color: "#2581e6", stripe: "#a9d2ff" },
 ];
 
 const BOBA = [
@@ -202,6 +202,7 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 			</defs>
 
 			<g transform={`translate(0 ${VIEW_HEIGHT - bottom})`}>
+				<ellipse cx="180" cy="102" rx="34" ry="8" fill="#8796ab" />
 				<AnimatePresence>
 					{STRAWS.slice(0, slurpee.straws ?? 0).map(
 						({ path, color, stripe }) => (
@@ -294,7 +295,7 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 					strokeWidth="8"
 				/>
 				<path
-					d="M298 226C298 158 260 124 218 118V112Q218 100 206 100H196C204 104 204 112 204 122C246 132 274 168 272 226Z"
+					d="M298 226C298 158 260 124 218 118V110Q218 102 214 102Q212 107 200 108.6Q204 114 204 122C246 132 274 168 272 226Z"
 					fill="#7c8ca6"
 					opacity="0.26"
 				/>

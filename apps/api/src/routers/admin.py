@@ -277,6 +277,10 @@ def _hacker_applicant_token(uid: str) -> str:
     return hmac.new(secret, uid.encode(), hashlib.sha256).hexdigest()[:24]
 
 
+def _is_hacker_applicant_token(value: str) -> bool:
+    return len(value) == 24 and all(c in "0123456789abcdef" for c in value)
+
+
 def _redact_reviewers(reviewers: list[str], reviewer_uid: str) -> list[str]:
     return [uid if uid == reviewer_uid else "reviewer" for uid in reviewers]
 
@@ -805,7 +809,7 @@ async def _hacker_applicant_record_for_user(
     if is_director is None:
         is_director = await _user_has_role(user.uid, Role.DIRECTOR)
 
-    if uid_or_token.startswith("edu."):
+    if not _is_hacker_applicant_token(uid_or_token):
         if not is_director:
             raise HTTPException(status.HTTP_404_NOT_FOUND)
         return await _applicant_record(uid_or_token, "Hacker")
@@ -827,7 +831,7 @@ async def _hacker_applicant_record_for_user(
 
 
 async def _resolve_hacker_applicant_uid_for_user(uid_or_token: str, user: User) -> str:
-    if uid_or_token.startswith("edu."):
+    if not _is_hacker_applicant_token(uid_or_token):
         if await _user_has_role(user.uid, Role.DIRECTOR):
             return uid_or_token
         raise HTTPException(status.HTTP_404_NOT_FOUND)
@@ -1092,7 +1096,7 @@ async def submit_review(
         await _resolve_hacker_applicant_uid_for_user(
             applicant_review.applicant, reviewer
         )
-        if not applicant_review.applicant.startswith("edu.")
+        if _is_hacker_applicant_token(applicant_review.applicant)
         else applicant_review.applicant
     )
 
@@ -1199,7 +1203,7 @@ async def delete_notes(
         await _resolve_hacker_applicant_uid_for_user(
             delete_notes_request.applicant, reviewer
         )
-        if not delete_notes_request.applicant.startswith("edu.")
+        if _is_hacker_applicant_token(delete_notes_request.applicant)
         else delete_notes_request.applicant
     )
 

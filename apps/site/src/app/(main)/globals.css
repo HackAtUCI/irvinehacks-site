@@ -83,19 +83,28 @@
 	--color-form-note: #315c89;
 
 	/* Slurpee builder */
-	--color-slurpee-empty: #d9d9d9;
 	--color-slurpee-ramune: #87d3ff;
-	--color-slurpee-yakult: #ffedbc;
+	--color-slurpee-ramune-shade: #5db6ee;
+	--color-slurpee-ramune-tint: #b9e6ff;
+	--color-slurpee-yakult: #ffe3a0;
+	--color-slurpee-yakult-shade: #f2c66d;
+	--color-slurpee-yakult-tint: #fff1cc;
 	--color-slurpee-melon: #cfeb75;
-	--color-slurpee-strawberry: #ffbed6;
-	--color-slurpee-grape: #d8b8fa;
-	--color-slurpee-boba: #26201d;
-	--color-slurpee-mochi: #ffe2c9;
-	--color-slurpee-pearls: #ffa387;
-	--color-slurpee-jelly: #dcccff;
-	--color-slurpee-cream: #fbfaef;
+	--color-slurpee-melon-shade: #a9cf45;
+	--color-slurpee-melon-tint: #e3f5a6;
+	--color-slurpee-strawberry: #ffb0cd;
+	--color-slurpee-strawberry-shade: #f588ae;
+	--color-slurpee-strawberry-tint: #ffd3e3;
+	--color-slurpee-grape: #cfa9f8;
+	--color-slurpee-grape-shade: #ac7fe4;
+	--color-slurpee-grape-tint: #e5cffd;
+	--color-slurpee-boba: #3b2420;
+	--color-slurpee-mochi: #ffd9c4;
+	--color-slurpee-pearls: #ff8a5b;
+	--color-slurpee-jelly: #b79cf4;
+	--color-slurpee-cream: #fffaee;
 	--color-slurpee-sprinkles: #aad0fc;
-	--color-slurpee-gummy: #ffbbdc;
+	--color-slurpee-gummy: #f9557f;
 	--color-slurpee-button: #deeaf6;
 	--color-slurpee-shelf: #949494;
 }

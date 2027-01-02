@@ -91,7 +91,6 @@ const config: Config = {
 				"form-slot-line": "var(--color-form-slot-line)",
 				"form-slot-off-line": "var(--color-form-slot-off-line)",
 				"form-note": "var(--color-form-note)",
-				"slurpee-empty": "var(--color-slurpee-empty)",
 				"slurpee-ramune": "var(--color-slurpee-ramune)",
 				"slurpee-yakult": "var(--color-slurpee-yakult)",
 				"slurpee-melon": "var(--color-slurpee-melon)",

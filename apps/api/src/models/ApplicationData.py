@@ -16,6 +16,7 @@ from pydantic import (
     field_validator,
     field_serializer,
     model_serializer,
+    model_validator,
 )
 
 
@@ -58,9 +59,21 @@ def count_words(value: str) -> int:
     return len(value.split())
 
 
+def validate_75_words(value: str) -> str:
+    if count_words(value) > 75:
+        raise ValueError("Response must be 75 words or fewer.")
+    return value
+
+
 def validate_100_words(value: str) -> str:
     if count_words(value) > 100:
         raise ValueError("Response must be 100 words or fewer.")
+    return value
+
+
+def validate_150_words(value: str) -> str:
+    if count_words(value) > 150:
+        raise ValueError("Response must be 150 words or fewer.")
     return value
 
 
@@ -75,6 +88,8 @@ FIELDS_SUPPORTING_OTHER = [
     "design_experienced_tools",
     "dietary_restrictions",
     "ih_reference",
+    "areas_interested",
+    "education_level",
 ]
 
 
@@ -106,19 +121,43 @@ class BaseApplicationData(BaseModel):
     linkedin: NullableHttpUrl = None
 
     areas_interested: list[str] = []
-    frq_change: str = Field(max_length=2048)
-    frq_ambition: str = Field(max_length=2048)
-    frq_character: str = Field(max_length=2048)
+    frq_curiosity: str = Field(max_length=2048)
+    frq_teamwork: str = Field(max_length=2048)
 
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
+    character_head_index: Optional[int] = None
+    character_body_index: Optional[int] = None
+    character_feet_index: Optional[int] = None
+    character_companion_index: Optional[int] = None
 
     is_18_older: bool
 
+    _validate_frq_words = field_validator("frq_curiosity", "frq_teamwork")(
+        validate_150_words
+    )
+
 
 Hour = Annotated[int, Field(ge=7, lt=24)]
+
+SlurpeeCupSize = Literal["small", "medium", "large"]
+SlurpeeFlavor = Literal[
+    "creativity", "explorer", "problem_solving", "communication", "project_management"
+]
+SlurpeeTopping = Literal[
+    "software", "hardware", "ai_data", "infrastructure", "industry", "design", "fun"
+]
+
+VolunteerTask = Literal[
+    "setup_inventory",
+    "teardown",
+    "floor_security",
+    "food_service",
+    "info_snack_table",
+    "social_events",
+    "sponsor_support",
+    "workshop_support",
+]
+MIN_VOLUNTEER_HOURS = 10
+MAX_VOLUNTEER_HOURS = 33
 
 
 class BaseMentorApplicationData(BaseModel):
@@ -154,10 +193,11 @@ class BaseMentorApplicationData(BaseModel):
     mentor_design_saq4: str = Field(max_length=2048)
     mentor_interest_saq5: str = Field(max_length=2048)
 
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=1, le=1)
+    slurpee_name: str = Field(max_length=50)
 
     friday_availability: list[Hour] = []
     saturday_availability: list[Hour] = []
@@ -172,7 +212,6 @@ class BaseVolunteerApplicationData(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, str_max_length=1024)
 
     pronouns: StringList = []
-    # ethnicity: str
     is_18_older: bool
     t_shirt_size: Literal["S", "M", "L", "XL"]
     school: str
@@ -180,20 +219,15 @@ class BaseVolunteerApplicationData(BaseModel):
     major: str
     # Field for question: "How did you hear about IrvineHacks?"
     ih_reference: list[str] = []
-    frq_volunteer: str = Field(max_length=2048)
-    frq_memory: str = Field(max_length=2048)
+    hack_uci_events: list[str] = []
     dietary_restrictions: StringList = []
     allergies: Union[str, None] = Field(None, max_length=2048)
-    frq_volunteer_allergy: Optional[str] = ""
-
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
 
     friday_availability: list[Hour] = []
     saturday_availability: list[Hour] = []
     sunday_availability: list[Hour] = []
+
+    frq_volunteer: str = Field(max_length=2048)
 
 
 class BaseZotHacksHackerApplicationData(BaseModel):
@@ -278,6 +312,15 @@ class RawHackerApplicationData(BaseApplicationData):
     resume: Union[UploadFile, None] = None
     application_type: Literal["Hacker"]
 
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=0, le=3)
+    slurpee_name: str = Field(max_length=50)
+    frq_slurpee: str = Field(max_length=2048)
+
+    _validate_slurpee_words = field_validator("frq_slurpee")(validate_75_words)
+
 
 class RawMentorApplicationData(BaseMentorApplicationData):
     """Expected to be sent by the form on the site."""
@@ -287,6 +330,11 @@ class RawMentorApplicationData(BaseMentorApplicationData):
     resume: UploadFile
     application_type: Literal["Mentor"]
 
+    _validate_100_word_answers = field_validator(
+        "mentor_interest_saq2", "mentor_interest_saq5"
+    )(validate_100_words)
+    _validate_150_word_answers = field_validator("mentor_tech_saq3")(validate_150_words)
+
 
 class RawVolunteerApplicationData(BaseVolunteerApplicationData):
     """Expected to be sent by the volunteer form on the site."""
@@ -295,6 +343,37 @@ class RawVolunteerApplicationData(BaseVolunteerApplicationData):
     last_name: str
     resume: None = None  # to simplify usage of union
     application_type: Literal["Volunteer"]
+
+    ethnicity: str
+    is_first_hackathon: bool
+    volunteer_hours: int = Field(ge=MIN_VOLUNTEER_HOURS, le=MAX_VOLUNTEER_HOURS)
+    volunteer_tasks: list[VolunteerTask] = Field(min_length=1)
+    frq_wish: str = Field(max_length=2048)
+
+    slurpee_cup_size: SlurpeeCupSize
+    slurpee_flavor: SlurpeeFlavor
+    slurpee_toppings: list[SlurpeeTopping] = Field(min_length=1)
+    slurpee_straws: int = Field(ge=1, le=1)
+    slurpee_name: str = Field(max_length=50)
+
+    _validate_frq_words = field_validator("frq_volunteer", "frq_wish")(
+        validate_150_words
+    )
+
+    @model_validator(mode="after")
+    def check_availability(self) -> "RawVolunteerApplicationData":
+        available_hours = (
+            len(set(self.friday_availability))
+            + len(set(self.saturday_availability))
+            + len(set(self.sunday_availability))
+        )
+        if available_hours < MIN_VOLUNTEER_HOURS:
+            raise ValueError(
+                f"Availability must be at least {MIN_VOLUNTEER_HOURS} hours."
+            )
+        if self.volunteer_hours > available_hours:
+            raise ValueError("Requested hours cannot exceed available hours.")
+        return self
 
 
 class RawZotHacksHackerApplicationData(BaseZotHacksHackerApplicationData):
@@ -323,6 +402,13 @@ class ProcessedHackerApplicationData(BaseApplicationData):
     email: EmailStr
     resume_url: Union[HttpUrl, None] = None
     submission_time: datetime
+    # Applications from before 2027 have a character instead of a slurpee
+    slurpee_cup_size: Optional[SlurpeeCupSize] = None
+    slurpee_flavor: Optional[SlurpeeFlavor] = None
+    slurpee_toppings: list[SlurpeeTopping] = []
+    slurpee_straws: Optional[int] = None
+    slurpee_name: Optional[str] = None
+    frq_slurpee: Optional[str] = None
     reviews: list[Review] = []
     review_breakdown: dict[str, dict[str, float]] = {}
     # TODO: Create aliases for review_breakdown
@@ -364,6 +450,18 @@ class ProcessedMentorApplicationData(BaseMentorApplicationData):
 
 
 class ProcessedVolunteerApplication(BaseVolunteerApplicationData):
+    # Applications from before 2027 don't have these answers
+    ethnicity: Optional[str] = None
+    is_first_hackathon: Optional[bool] = None
+    volunteer_hours: Optional[int] = None
+    volunteer_tasks: list[VolunteerTask] = []
+    frq_wish: Optional[str] = None
+    slurpee_cup_size: Optional[SlurpeeCupSize] = None
+    slurpee_flavor: Optional[SlurpeeFlavor] = None
+    slurpee_toppings: list[SlurpeeTopping] = []
+    slurpee_straws: Optional[int] = None
+    slurpee_name: Optional[str] = None
+
     # TODO: specify common attributes in mixin
     email: EmailStr
     submission_time: datetime
@@ -406,7 +504,7 @@ class ProcessedZotHacksMentorApplication(BaseZotHacksMentorApplicationData):
 # that doesn't appear in any other form
 def get_discriminator_value(v: Any) -> str:
     if isinstance(v, dict):
-        if "frq_ambition" in v:
+        if "frq_curiosity" in v:
             return "hacker"
         if "mentor_prev_experience_saq1" in v:
             return "mentor"
@@ -417,7 +515,7 @@ def get_discriminator_value(v: Any) -> str:
         if "tech_stack_frq" in v:
             return "zothacks_mentor"
 
-    if "frq_ambition" in dir(v):
+    if "frq_curiosity" in dir(v):
         return "hacker"
     if "mentor_prev_experience_saq1" in dir(v):
         return "mentor"
@@ -445,13 +543,13 @@ ProcessedApplicationDataUnion = Annotated[
 def get_raw_hacker_discriminator_value(v: Any) -> str:
     """Discriminator function for raw hacker application data."""
     if isinstance(v, dict):
-        if "frq_ambition" in v:
+        if "frq_curiosity" in v:
             return "hacker"
         if "tech_inspiration_saq" in v:
             return "zothacks_hacker"
 
     # For object instances, check attributes
-    if hasattr(v, "frq_ambition"):
+    if hasattr(v, "frq_curiosity"):
         return "hacker"
     if hasattr(v, "tech_inspiration_saq"):
         return "zothacks_hacker"

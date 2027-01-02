@@ -1,0 +1,74 @@
+.form {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	border: 0;
+	gap: 83px;
+}
+
+// One white sheet of the application; each section of the form sits on its own
+.card {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 74px 145px 112.5px 144px;
+	background: var(--color-white);
+	color: var(--color-form-ink);
+}
+
+.fullHeight {
+	min-height: 1449px;
+}
+
+.sectionBar {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 41px;
+	border: 2px solid var(--color-form-ink);
+	background: var(--color-form-fill);
+	color: var(--color-form-ink);
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 37px;
+	text-align: center;
+}
+
+.continueBar {
+	composes: sectionBar;
+	line-height: 39px;
+	cursor: pointer;
+
+	&:disabled {
+		cursor: default;
+		opacity: 0.5;
+	}
+}
+
+@media (max-width: 1024px) {
+	.card {
+		padding: 48px 40px;
+	}
+
+	.fullHeight {
+		min-height: 0;
+	}
+}
+
+@media (max-width: 639px) {
+	.form {
+		gap: 32px;
+	}
+
+	.card {
+		padding: 32px 20px;
+	}
+
+	.sectionBar {
+		font-size: 21px;
+		line-height: 1.3;
+		padding: 5px 8px;
+	}
+
+	.continueBar {
+		min-height: 48px;
+	}
+}

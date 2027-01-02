@@ -25,7 +25,7 @@ export function useCheckinEventLog() {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
-				"X-Hackathon-Name": process.env.NEXT_PUBLIC_HACKATHON_NAME!,
+				"X-Hackathon-Name": process.env.NEXT_PUBLIC_ACTIVE_HACKATHON!,
 			},
 			body: JSON.stringify({ text }),
 		});

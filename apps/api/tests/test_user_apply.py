@@ -48,13 +48,14 @@ SAMPLE_APPLICATION = {
     "portfolio": "https://github.com",
     "linkedin": "",
     "areas_interested": ["magic"],
-    "frq_change": "I am pkfire",
-    "frq_ambition": "I am pkfire",
-    "frq_character": "I am pkfire",
-    "character_head_index": "0",
-    "character_body_index": "0",
-    "character_feet_index": "0",
-    "character_companion_index": "0",
+    "frq_curiosity": "I am pkfire",
+    "frq_teamwork": "I am pkfire",
+    "slurpee_cup_size": "medium",
+    "slurpee_flavor": "creativity",
+    "slurpee_toppings": ["software", "fun"],
+    "slurpee_straws": "2",
+    "slurpee_name": "PK Slurpee",
+    "frq_slurpee": "Because it fires up my creativity.",
     "application_type": "Hacker",
     "email": "pkfire@uci.edu",
     "is_18_older": "true",
@@ -358,6 +359,19 @@ def test_apply_with_invalid_data_causes_422(
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_apply_with_too_many_words_causes_422(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    """Test that a free response of more than 150 words is rejected."""
+    application = {**SAMPLE_APPLICATION, "frq_curiosity": "word " * 151}
+    res = client.post("/apply", data=application, files=SAMPLE_FILES)
+
+    mock_mongodb_handler_retrieve_one.assert_not_called()
+    assert res.status_code == 422
+    assert "150 words" in res.text
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
 def test_apply_with_invalid_application_type_causes_422(
     mock_mongodb_handler_retrieve_one: AsyncMock,
 ) -> None:
@@ -499,7 +513,7 @@ def test_application_data_is_bson_encodable() -> None:
     data = EXPECTED_APPLICATION_DATA.model_copy()
     data.linkedin = HttpUrl("https://linkedin.com")
     encoded = bson.encode(EXPECTED_APPLICATION_DATA.model_dump())
-    assert len(encoded) == 736
+    assert len(encoded) == 903
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)

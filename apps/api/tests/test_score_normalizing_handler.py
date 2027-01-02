@@ -11,7 +11,7 @@ def test_get_reviewer_stats() -> None:
         {
             "application_data": {
                 "review_breakdown": {
-                    "bob": {"frq_change": 10, "frq_ambition": 10, "resume": 100}
+                    "bob": {"frq_curiosity": 10, "frq_teamwork": 10, "resume": 100}
                 }
             }
         },
@@ -19,8 +19,8 @@ def test_get_reviewer_stats() -> None:
             "application_data": {
                 "review_breakdown": {
                     "bob": {
-                        "frq_change": 10,
-                        "frq_ambition": 10,
+                        "frq_curiosity": 10,
+                        "frq_teamwork": 10,
                         "hackathon_experience": 100,
                     }
                 }
@@ -42,7 +42,7 @@ def test_get_normalized_scores_for_hacker_applicants() -> None:
             "_id": "app1",
             "application_data": {
                 "review_breakdown": {
-                    "bob": {"frq_change": 20, "resume": 99},  # exclude resume
+                    "bob": {"frq_curiosity": 20, "resume": 99},  # exclude resume
                 }
             },
         }
@@ -149,7 +149,7 @@ async def test_add_normalized_scores_to_all_hacker_applicants(
     mock_get_all.return_value = [
         {
             "_id": "app1",
-            "application_data": {"review_breakdown": {"bob": {"frq_change": 20}}},
+            "application_data": {"review_breakdown": {"bob": {"frq_curiosity": 20}}},
         }
     ]
 

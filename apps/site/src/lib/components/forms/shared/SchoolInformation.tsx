@@ -1,17 +1,4 @@
-import DropdownSelect from "@/lib/components/forms/DropdownSelect";
-
-//these values can be edited if backend needs it later on
-
-const educationLevels = [
-	{ value: "high school", text: "High School (18+)" },
-	{ value: "first-year-undergrad", text: "First Year Undergraduate" },
-	{ value: "second-year-undergrad", text: "Second Year Undergraduate" },
-	{ value: "third-year-undergrad", text: "Third Year Undergraduate" },
-	{ value: "fourth-year-undergrad", text: "Fourth Year Undergraduate" },
-	{ value: "fifth-year-undergrad", text: "Fifth+ Year Undergraduate" },
-	{ value: "graduate", text: "Graduate" },
-];
-const universityOptions = [
+export const universityOptions = [
 	{ value: "UC Irvine", text: "UC Irvine" },
 	{ value: "UC Berkeley", text: "UC Berkeley" },
 	{ value: "UCLA", text: "UCLA" },
@@ -24,7 +11,7 @@ const universityOptions = [
 	{ value: "other", text: "Other" },
 ];
 
-const majorOptions = [
+export const majorOptions = [
 	{
 		value: "Business Information Management",
 		text: "Business Information Management",
@@ -46,37 +33,3 @@ const majorOptions = [
 	{ value: "Undeclared", text: "Undeclared" },
 	{ value: "other", text: "Other" },
 ];
-
-export default function SchoolInformation({ hidden }: { hidden?: boolean }) {
-	return (
-		<div className={`${hidden && "hidden"} flex flex-col gap-5 w-11/12`}>
-			<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
-				School Information
-			</p>
-
-			<div className="flex gap-5 w-full max-[1000px]:flex-col max-[1000px]:items-center">
-				<DropdownSelect
-					name="school"
-					labelText="School"
-					values={universityOptions}
-					containerClass="flex flex-col w-full max-[1000px]:w-full"
-				/>
-			</div>
-
-			<div className="flex gap-5 items-end w-full max-[1000px]:flex-col max-[1000px]:items-center">
-				<DropdownSelect
-					name="major"
-					labelText="Major"
-					values={majorOptions}
-					containerClass="flex flex-col w-6/12 max-[1000px]:w-full"
-				/>
-				<DropdownSelect
-					name="education_level"
-					labelText="Education Level"
-					values={educationLevels}
-					containerClass="flex flex-col w-6/12 max-[1000px]:w-full"
-				/>
-			</div>
-		</div>
-	);
-}

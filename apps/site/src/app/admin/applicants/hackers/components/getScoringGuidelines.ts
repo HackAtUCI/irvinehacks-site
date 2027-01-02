@@ -6,11 +6,11 @@ export const IrvineHacksHackerScoringGuidelines = z.object({
 	_id: z.string(),
 	_type: z.literal("irvinehacksHackerScoringGuidelines"),
 	guidelines: z.object({
-		prev_experience: z.array(z.any()),
-		frq_change: z.array(z.any()),
-		frq_ambition: z.array(z.any()),
-		frq_character: z.array(z.any()),
-		frq_guideline: z.array(z.any()),
+		prev_experience: z.array(z.any()).nullish(),
+		frq_curiosity: z.array(z.any()).nullish(),
+		frq_teamwork: z.array(z.any()).nullish(),
+		frq_slurpee: z.array(z.any()).nullish(),
+		frq_guideline: z.array(z.any()).nullish(),
 	}),
 });
 
@@ -25,9 +25,9 @@ export const getIrvineHacksHackerScoringGuidelines = async () => {
       _type,
       guidelines {
         prev_experience,
-        frq_change,
-        frq_ambition,
-        frq_character,
+        frq_curiosity,
+        frq_teamwork,
+        frq_slurpee,
         frq_guideline
       }
     }`,

@@ -17,7 +17,7 @@ import MentorApplicationSection, {
 import ResponseSection from "../../components/ResponseSection";
 import DayShift from "../../components/DayShift";
 import { IrvineHacksMentorScoringGuidelinesType } from "./getScoringGuidelines";
-import CharacterDisplay from "../../components/CharacterDisplay";
+import SlurpeeDisplay from "../../components/SlurpeeDisplay";
 
 interface MentorApplicationSections {
 	[key: string]: IrvineHacksMentorApplicationQuestion[];
@@ -229,7 +229,7 @@ function MentorApplication({
 			/>
 
 			<ResponseSection
-				title="Why are you interested in being a mentor for IrvineHacks 2026? (100+ words recommended)"
+				title="Why are you interested in being a mentor for IrvineHacks 2027? (100+ words recommended)"
 				leftColumn={
 					guidelines?.guidelines?.mentor_interest_saq2 && (
 						<PortableText value={guidelines.guidelines.mentor_interest_saq2} />
@@ -261,11 +261,12 @@ function MentorApplication({
 				</ColumnLayout>
 			</Container>
 
-			<CharacterDisplay
-				headIndex={application_data.character_head_index}
-				bodyIndex={application_data.character_body_index}
-				feetIndex={application_data.character_feet_index}
-				companionIndex={application_data.character_companion_index}
+			<SlurpeeDisplay
+				cupSize={application_data.slurpee_cup_size}
+				flavor={application_data.slurpee_flavor}
+				toppings={application_data.slurpee_toppings}
+				straws={application_data.slurpee_straws}
+				name={application_data.slurpee_name}
 			/>
 		</SpaceBetween>
 	);

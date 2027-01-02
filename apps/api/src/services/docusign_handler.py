@@ -56,14 +56,14 @@ STAGING_ENV = os.getenv("DEPLOYMENT") == "STAGING"
 DOCUSIGN_HMAC_KEY = os.getenv("DOCUSIGN_HMAC_KEY", "").strip()
 
 if STAGING_ENV:
-    IRVINEHACKS_POWERFORM_ID = UUID("155a2cee-437f-4aa4-bc58-bd1cb01cde20")
+    IRVINEHACKS_POWERFORM_ID = UUID("95a08180-2513-462e-a232-d286c22219e4")
     ZOTHACKS_POWERFORM_ID = UUID("af2330a2-d3b5-4510-a83b-90e6ab15d54c")
     ACCOUNT_ID = UUID("e6262c0d-c7c1-444b-99b1-e5c6ceaa4b40")
     DOCUSIGN_ENV = "na3"
 else:
     # If the IrvineHacks public /waiver redirect still matters, also update
     # PowerFormId in next.config.js when this ID changes.
-    IRVINEHACKS_POWERFORM_ID = UUID("155a2cee-437f-4aa4-bc58-bd1cb01cde20")
+    IRVINEHACKS_POWERFORM_ID = UUID("95a08180-2513-462e-a232-d286c22219e4")
     ZOTHACKS_POWERFORM_ID = UUID("af2330a2-d3b5-4510-a83b-90e6ab15d54c")
     ACCOUNT_ID = UUID("e6262c0d-c7c1-444b-99b1-e5c6ceaa4b40")
     DOCUSIGN_ENV = "na3"

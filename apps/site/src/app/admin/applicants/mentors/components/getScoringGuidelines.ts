@@ -6,11 +6,11 @@ export const IrvineHacksMentorScoringGuidelines = z.object({
 	_id: z.string(),
 	_type: z.literal("irvinehacksMentorScoringGuidelines"),
 	guidelines: z.object({
-		mentor_prev_experience_saq1: z.array(z.any()).optional(),
-		mentor_interest_saq2: z.array(z.any()).optional(),
-		mentor_tech_saq3: z.array(z.any()).optional(),
-		mentor_design_saq4: z.array(z.any()).optional(),
-		mentor_interest_saq5: z.array(z.any()).optional(),
+		mentor_prev_experience_saq1: z.array(z.any()).nullish(),
+		mentor_interest_saq2: z.array(z.any()).nullish(),
+		mentor_tech_saq3: z.array(z.any()).nullish(),
+		mentor_design_saq4: z.array(z.any()).nullish(),
+		mentor_interest_saq5: z.array(z.any()).nullish(),
 	}),
 });
 

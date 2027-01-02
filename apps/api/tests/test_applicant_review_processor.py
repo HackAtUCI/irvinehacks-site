@@ -189,9 +189,9 @@ def test_avg_score_with_globals_and_breakdown_one_reviewer() -> None:
         "application_data": {
             "review_breakdown": {
                 "vishok": {
-                    "frq_change": 15,
-                    "frq_ambition": 16,
-                    "frq_character": 15,
+                    "frq_curiosity": 15,
+                    "frq_teamwork": 16,
+                    "frq_slurpee": 15,
                     "previous_experience": 1,
                     "has_socials": 1,
                 },
@@ -200,7 +200,7 @@ def test_avg_score_with_globals_and_breakdown_one_reviewer() -> None:
     }
 
     applicant_review_processor._include_avg_score_with_global_and_breakdown(record)
-    assert record["avg_score"] == 76.923
+    assert record["avg_score"] == 76.538
 
 
 def test_avg_score_with_globals_and_breakdown_no_reviewers() -> None:

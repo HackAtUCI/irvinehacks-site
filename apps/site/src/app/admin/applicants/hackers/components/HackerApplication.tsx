@@ -21,6 +21,7 @@ import { Uid } from "@/lib/userRecord";
 import { IrvineHacksHackerScoredFields } from "@/lib/detailedScores";
 import { IrvineHacksHackerScoringGuidelinesType } from "./getScoringGuidelines";
 import CharacterDisplay from "../../components/CharacterDisplay";
+import SlurpeeDisplay from "../../components/SlurpeeDisplay";
 
 type IHKeys = IrvineHacksHackerApplicationQuestion;
 
@@ -97,19 +98,19 @@ function IrvineHacksHackerApplication({
 					: -1),
 		);
 
-	const [frqChangeScore, setFrqChangeScore] = useState<number>(
+	const [frqCuriosityScore, setFrqCuriosityScore] = useState<number>(
 		formattedUid
-			? application_data?.review_breakdown?.[formattedUid]?.frq_change ?? -1
+			? application_data?.review_breakdown?.[formattedUid]?.frq_curiosity ?? -1
 			: -1,
 	);
-	const [frqAmbitionScore, setFrqAmbitionScore] = useState<number>(
+	const [frqTeamworkScore, setFrqTeamworkScore] = useState<number>(
 		formattedUid
-			? application_data?.review_breakdown?.[formattedUid]?.frq_ambition ?? -1
+			? application_data?.review_breakdown?.[formattedUid]?.frq_teamwork ?? -1
 			: -1,
 	);
-	const [frqCharacterScore, setFrqCharacterScore] = useState<number>(
+	const [frqSlurpeeScore, setFrqSlurpeeScore] = useState<number>(
 		formattedUid
-			? application_data?.review_breakdown?.[formattedUid]?.frq_character ?? -1
+			? application_data?.review_breakdown?.[formattedUid]?.frq_slurpee ?? -1
 			: -1,
 	);
 
@@ -131,23 +132,23 @@ function IrvineHacksHackerApplication({
 			scoresObject.has_socials = hasSocials;
 			scoresObject.previous_experience = previousExperienceScore;
 		}
-		if (frqChangeScore !== -1) {
-			scoresObject.frq_change = frqChangeScore;
+		if (frqCuriosityScore !== -1) {
+			scoresObject.frq_curiosity = frqCuriosityScore;
 		}
-		if (frqAmbitionScore !== -1) {
-			scoresObject.frq_ambition = frqAmbitionScore;
+		if (frqTeamworkScore !== -1) {
+			scoresObject.frq_teamwork = frqTeamworkScore;
 		}
-		if (frqCharacterScore !== -1) {
-			scoresObject.frq_character = frqCharacterScore;
+		if (frqSlurpeeScore !== -1) {
+			scoresObject.frq_slurpee = frqSlurpeeScore;
 		}
 
 		onScoreChange(scoresObject);
 	}, [
 		hasSocials,
 		previousExperienceScore,
-		frqChangeScore,
-		frqAmbitionScore,
-		frqCharacterScore,
+		frqCuriosityScore,
+		frqTeamworkScore,
+		frqSlurpeeScore,
 		application_data,
 		isDirector,
 		onScoreChange,
@@ -231,58 +232,76 @@ function IrvineHacksHackerApplication({
 				</Container>
 			)}
 			<ScoreSection
-				title="Describe a past or current project that you are proud of. [100 words]"
+				title="Describe something you taught yourself, learned, or explored out of curiosity. What sparked your interest, and where did it lead you? [150 words]"
 				min={0}
 				max={20}
 				leftColumn={
-					guidelines?.guidelines?.frq_change && (
-						<PortableText value={guidelines.guidelines.frq_change} />
+					guidelines?.guidelines?.frq_curiosity && (
+						<PortableText value={guidelines.guidelines.frq_curiosity} />
 					)
 				}
-				rightColumn={<p>{application_data.frq_change}</p>}
-				value={frqChangeScore}
-				onChange={setFrqChangeScore}
-				wordLimit={100}
+				rightColumn={<p>{application_data.frq_curiosity}</p>}
+				value={frqCuriosityScore}
+				onChange={setFrqCuriosityScore}
+				wordLimit={150}
 				disabled={reviewDisabled}
 			/>
 			<ScoreSection
-				title="What is something you feel like going above and beyond for? Why? [100 words]"
+				title="If someone had to describe you in a team setting, how would they describe you? Give an example to explain. [150 words]"
 				min={0}
 				max={20}
 				leftColumn={
-					guidelines?.guidelines?.frq_ambition && (
-						<PortableText value={guidelines.guidelines.frq_ambition} />
+					guidelines?.guidelines?.frq_teamwork && (
+						<PortableText value={guidelines.guidelines.frq_teamwork} />
 					)
 				}
-				rightColumn={<p>{application_data.frq_ambition}</p>}
-				value={frqAmbitionScore}
-				onChange={setFrqAmbitionScore}
-				wordLimit={100}
+				rightColumn={<p>{application_data.frq_teamwork}</p>}
+				value={frqTeamworkScore}
+				onChange={setFrqTeamworkScore}
+				wordLimit={150}
 				disabled={reviewDisabled}
 			/>
 			<ScoreSection
-				title="Build your cyberpunk character! Choose your augmentations, accessories, and companion, then explain how each choice reflects your character's identity, role, or backstory. [75 words]"
+				title="Now that you've built your Slurpee, explain your choices, what they say about you, and/or what you hope to get out of IrvineHacks. [75 words]"
 				min={0}
 				max={20}
 				leftColumn={
-					guidelines?.guidelines?.frq_character && (
-						<PortableText value={guidelines.guidelines.frq_character} />
+					guidelines?.guidelines?.frq_slurpee && (
+						<PortableText value={guidelines.guidelines.frq_slurpee} />
 					)
 				}
-				rightColumn={<p>{application_data.frq_character}</p>}
-				value={frqCharacterScore}
-				onChange={setFrqCharacterScore}
+				rightColumn={<p>{application_data.frq_slurpee ?? "Not provided"}</p>}
+				value={frqSlurpeeScore}
+				onChange={setFrqSlurpeeScore}
 				wordLimit={75}
 				disabled={reviewDisabled}
 			/>
-			{isDirector && (
-				<CharacterDisplay
-					headIndex={application_data.character_head_index}
-					bodyIndex={application_data.character_body_index}
-					feetIndex={application_data.character_feet_index}
-					companionIndex={application_data.character_companion_index}
-				/>
-			)}
+			{isDirector &&
+				application_data.slurpee_cup_size &&
+				application_data.slurpee_flavor &&
+				application_data.slurpee_straws !== null &&
+				application_data.slurpee_name !== null && (
+					<SlurpeeDisplay
+						cupSize={application_data.slurpee_cup_size}
+						flavor={application_data.slurpee_flavor}
+						toppings={application_data.slurpee_toppings}
+						straws={application_data.slurpee_straws}
+						name={application_data.slurpee_name}
+					/>
+				)}
+			{isDirector &&
+				!application_data.slurpee_cup_size &&
+				application_data.character_head_index !== null &&
+				application_data.character_body_index !== null &&
+				application_data.character_feet_index !== null &&
+				application_data.character_companion_index !== null && (
+					<CharacterDisplay
+						headIndex={application_data.character_head_index}
+						bodyIndex={application_data.character_body_index}
+						feetIndex={application_data.character_feet_index}
+						companionIndex={application_data.character_companion_index}
+					/>
+				)}
 			<ReviewerNotes
 				applicant={applicant}
 				notes={notes}

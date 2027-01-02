@@ -3,12 +3,8 @@ import clsx from "clsx";
 
 import { MultipleSelectSetContext } from "./MultipleSelectSetContext";
 import RequiredAsterisk from "../RequiredAsterisk";
-
-// A miniscule input that will appear if none of the checkboxes/radios
-// are checked. Used to enforce isRequired
-function RequiredBlocker() {
-	return <input className="w-[1px] h-[1px] bg-black" required />;
-}
+import RequiredBlocker from "../RequiredBlocker";
+import styles from "../inputs.module.scss";
 
 interface MultipleSelectSetProps {
 	children: React.ReactNode;
@@ -40,7 +36,7 @@ export function MultipleSelectSet({
 		<MultipleSelectSetContext.Provider value={contextValue}>
 			<div className={clsx(className)}>
 				{labelText && (
-					<p className="text-4xl m-0 font-bold max-[700px]:text-3xl">
+					<p className={clsx("relative m-0", styles.label)}>
 						{labelText} {isRequired && <RequiredAsterisk />}
 						{isRequired && !anyChecked && <RequiredBlocker />}
 					</p>

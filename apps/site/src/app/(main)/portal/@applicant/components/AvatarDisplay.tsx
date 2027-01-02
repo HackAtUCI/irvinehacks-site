@@ -128,57 +128,63 @@ export const AvatarDisplay = () => {
 							/>
 						</div>
 
-						{data?.application_data?.character_feet_index !== undefined && (
-							<>
-								<div className="absolute inset-0 flex items-center justify-center">
-									<Image
-										src={FEET[data.application_data.character_feet_index][0]}
-										alt="Character Feet"
-										width={imageWidth}
-										height={imageWidth}
-										className="object-contain"
-										priority
-									/>
-								</div>
+						{typeof data?.application_data?.character_feet_index === "number" &&
+							typeof data.application_data.character_body_index === "number" &&
+							typeof data.application_data.character_head_index === "number" &&
+							typeof data.application_data.character_companion_index ===
+								"number" && (
+								<>
+									<div className="absolute inset-0 flex items-center justify-center">
+										<Image
+											src={FEET[data.application_data.character_feet_index][0]}
+											alt="Character Feet"
+											width={imageWidth}
+											height={imageWidth}
+											className="object-contain"
+											priority
+										/>
+									</div>
 
-								<div className="absolute inset-0 flex items-center justify-center">
-									<Image
-										src={BODIES[data.application_data.character_body_index][0]}
-										alt="Character Body"
-										width={imageWidth}
-										height={imageWidth}
-										className="object-contain"
-										priority
-									/>
-								</div>
+									<div className="absolute inset-0 flex items-center justify-center">
+										<Image
+											src={
+												BODIES[data.application_data.character_body_index][0]
+											}
+											alt="Character Body"
+											width={imageWidth}
+											height={imageWidth}
+											className="object-contain"
+											priority
+										/>
+									</div>
 
-								<div className="absolute inset-0 flex items-center justify-center">
-									<Image
-										src={HEADS[data.application_data.character_head_index][0]}
-										alt="Character Head"
-										width={imageWidth}
-										height={imageWidth}
-										className="object-contain"
-										priority
-									/>
-								</div>
+									<div className="absolute inset-0 flex items-center justify-center">
+										<Image
+											src={HEADS[data.application_data.character_head_index][0]}
+											alt="Character Head"
+											width={imageWidth}
+											height={imageWidth}
+											className="object-contain"
+											priority
+										/>
+									</div>
 
-								<div className="absolute inset-0 flex items-center justify-center">
-									<Image
-										src={
-											COMPANIONS[
-												data.application_data.character_companion_index
-											][0]
-										}
-										alt="Character Companion"
-										width={imageWidth}
-										height={imageWidth}
-										className="object-contain"
-										priority
-									/>
-								</div>
-							</>
-						)}
+									<div className="absolute inset-0 flex items-center justify-center">
+										<Image
+											src={
+												COMPANIONS[
+													data.application_data.character_companion_index
+												][0]
+											}
+											alt="Character Companion"
+											width={imageWidth}
+											height={imageWidth}
+											className="object-contain"
+											priority
+										/>
+									</div>
+								</>
+							)}
 					</div>
 				</div>
 			</div>

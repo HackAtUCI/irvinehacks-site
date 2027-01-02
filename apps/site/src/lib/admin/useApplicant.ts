@@ -2,6 +2,11 @@ import axios from "axios";
 import useSWR from "swr";
 
 import { ParticipantRole, Status, Uid, Score } from "@/lib/userRecord";
+import {
+	CupSize,
+	Flavor,
+	Topping,
+} from "@/lib/components/forms/shared/SlurpeeBuilder/options";
 
 export type Review = [string, Uid, Score, string | null];
 
@@ -49,9 +54,9 @@ export interface IrvineHacksHackerApplicationData extends BaseApplicationData {
 	is_first_hackathon: boolean;
 	portfolio: string | null;
 	linkedin: string | null;
-	frq_change: string;
-	frq_ambition: string;
-	frq_character: string;
+	frq_curiosity: string;
+	frq_teamwork: string;
+	frq_slurpee: string | null;
 	resume_url: string | null;
 	dietary_restrictions: string[];
 	allergies: string | null;
@@ -64,9 +69,9 @@ export interface IrvineHacksHackerApplicationData extends BaseApplicationData {
 		[reviewer_uid: string]: {
 			// Corresponds to general score combining resume, socials content, previous experience saq
 			previous_experience?: number;
-			frq_change?: number;
-			frq_ambition?: number;
-			frq_character?: number;
+			frq_curiosity?: number;
+			frq_teamwork?: number;
+			frq_slurpee?: number;
 			has_socials?: number;
 		};
 	};
@@ -77,10 +82,15 @@ export interface IrvineHacksHackerApplicationData extends BaseApplicationData {
 		has_socials?: number;
 	} | null;
 	global_field_scores?: { resume?: number };
-	character_head_index: number;
-	character_body_index: number;
-	character_feet_index: number;
-	character_companion_index: number;
+	slurpee_cup_size: CupSize | null;
+	slurpee_flavor: Flavor | null;
+	slurpee_toppings: Topping[];
+	slurpee_straws: number | null;
+	slurpee_name: string | null;
+	character_head_index: number | null;
+	character_body_index: number | null;
+	character_feet_index: number | null;
+	character_companion_index: number | null;
 }
 
 export interface IrvineHacksMentorApplicationData extends BaseApplicationData {
@@ -98,10 +108,11 @@ export interface IrvineHacksMentorApplicationData extends BaseApplicationData {
 	friday_availability: ReadonlyArray<number>;
 	saturday_availability: ReadonlyArray<number>;
 	sunday_availability: ReadonlyArray<number>;
-	character_head_index: number;
-	character_body_index: number;
-	character_feet_index: number;
-	character_companion_index: number;
+	slurpee_cup_size: CupSize;
+	slurpee_flavor: Flavor;
+	slurpee_toppings: Topping[];
+	slurpee_straws: number;
+	slurpee_name: string;
 	mentor_prev_experience_saq1: string | null;
 	// Tech mentor specific
 	github: string | null;
@@ -164,20 +175,24 @@ export interface ZotHacksMentorApplicationData {
 export interface VolunteerApplicationData extends BaseApplicationData {
 	t_shirt_size: string;
 	ih_reference: string[];
+	is_first_hackathon: boolean | null;
+	hack_uci_events: string[];
+	volunteer_hours: number | null;
+	volunteer_tasks: string[];
 	frq_volunteer: string;
-	frq_memory: string;
+	frq_wish: string | null;
 	dietary_restrictions: string[];
 	allergies: string | null;
-	frq_volunteer_allergy: string | null;
 	friday_availability: ReadonlyArray<number>;
 	saturday_availability: ReadonlyArray<number>;
 	sunday_availability: ReadonlyArray<number>;
 	submission_time: string;
 	reviews: Review[];
-	character_head_index: number;
-	character_body_index: number;
-	character_feet_index: number;
-	character_companion_index: number;
+	slurpee_cup_size: CupSize | null;
+	slurpee_flavor: Flavor;
+	slurpee_toppings: Topping[];
+	slurpee_straws: number;
+	slurpee_name: string;
 }
 
 export type IrvineHacksHackerApplicationQuestion = Exclude<

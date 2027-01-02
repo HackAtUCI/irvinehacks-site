@@ -1,8 +1,11 @@
 "use client";
 
 import { ReactNode } from "react";
+import clsx from "clsx";
+
 import RequiredAsterisk from "./RequiredAsterisk";
 import { useDraftContext } from "./shared/DraftContext";
+import styles from "./inputs.module.scss";
 
 interface SimpleRadioProps {
 	name: string;
@@ -16,8 +19,9 @@ interface SimpleRadioProps {
 	containerClassTotal: string;
 	containerClassInputLabels: string;
 	containerClassValues: string;
-	labelClass: string;
+	labelClass?: string;
 	isRequired: boolean;
+	showAsterisk?: boolean;
 }
 
 export default function SimpleRadio({
@@ -31,6 +35,7 @@ export default function SimpleRadio({
 	containerClassValues,
 	labelClass,
 	isRequired,
+	showAsterisk = true,
 }: SimpleRadioProps) {
 	const draftContext = useDraftContext();
 	const initial = draftContext?.initialValues[name];
@@ -38,22 +43,23 @@ export default function SimpleRadio({
 
 	return (
 		<div className={containerClassTotal}>
-			<p className={titleClass}>
+			<div className={titleClass}>
 				{`${title} `}
-				{isRequired && <RequiredAsterisk />}
+				{isRequired && showAsterisk && <RequiredAsterisk />}
 				{subtitle && (
 					<>
 						<br />
 						{subtitle}
 					</>
 				)}
-			</p>
+			</div>
 			<div className={containerClassValues}>
 				{values.map((value, i) => {
 					return (
 						<div key={`${name}-${i}`} className={containerClassInputLabels}>
 							<input
 								type="radio"
+								className={styles.choice}
 								id={`option_${name}_${value.inputValue}`}
 								name={name}
 								value={value.inputValue}
@@ -64,10 +70,38 @@ export default function SimpleRadio({
 										draftContext?.setValue(name, value.inputValue);
 									}
 								}}
+								onKeyDown={(e) => {
+									if (e.key === "Enter") {
+										e.preventDefault();
+										e.currentTarget.checked = true;
+										draftContext?.setValue(name, value.inputValue);
+										return;
+									}
+									if (
+										e.key === "ArrowDown" ||
+										e.key === "ArrowRight" ||
+										e.key === "ArrowUp" ||
+										e.key === "ArrowLeft"
+									) {
+										e.preventDefault();
+										const step =
+											e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+										const nextIndex =
+											(i + step + values.length) % values.length;
+										const nextValue = values[nextIndex].inputValue;
+										document
+											.getElementById(`option_${name}_${nextValue}`)
+											?.focus();
+									}
+								}}
 							/>
 							<label
 								htmlFor={`option_${name}_${value.inputValue}`}
-								className={labelClass}
+								className={clsx(
+									"cursor-pointer",
+									styles.choiceText,
+									labelClass,
+								)}
 							>
 								{value.labelText}
 							</label>

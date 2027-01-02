@@ -1,44 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import clsx from "clsx";
 
+import dropdownChevron from "@/assets/icons/dropdown-chevron.svg";
 import RequiredAsterisk from "./RequiredAsterisk";
+import styles from "./inputs.module.scss";
 import { useDraftContext } from "./shared/DraftContext";
 
 interface SelectProps {
 	name: string;
 	labelText: string;
 	values: Array<{ value: string; text: string }>;
-	containerClass: string;
+	containerClass?: string;
 }
-
-interface OtherProps {
-	value: string;
-	name: string;
-	defaultValue: string;
-	onChange: (value: string) => void;
-}
-
-const OtherPopup = ({ value, name, defaultValue, onChange }: OtherProps) => {
-	if (value === "other") {
-		return (
-			<div className="mt-2 flex gap-2">
-				<label htmlFor={`${name}-other-input`} className="text-lg">
-					Other: <RequiredAsterisk />
-				</label>
-				<input
-					type="text"
-					name={`_other_${name}`}
-					id={`${name}-other-input`}
-					className="text-black border-b-2 p-1 h-6 border-black w-6/12"
-					required
-					defaultValue={defaultValue}
-					onChange={(e) => onChange(e.target.value)}
-				/>
-			</div>
-		);
-	}
-};
 
 export default function DropdownSelect({
 	name,
@@ -48,46 +24,71 @@ export default function DropdownSelect({
 }: SelectProps) {
 	const draftContext = useDraftContext();
 	const initial = draftContext?.initialValues[name];
-	const initialValue = typeof initial === "string" ? initial : "";
+	const [value, setValue] = useState(
+		typeof initial === "string" ? initial : "",
+	);
 
 	const otherFieldName = `_other_${name}`;
 	const initialOther = draftContext?.initialValues[otherFieldName];
-	const initialOtherValue =
-		typeof initialOther === "string" ? initialOther : "";
-
-	const [value, setValue] = useState(initialValue);
 
 	return (
-		<div className={containerClass}>
-			<label className="text-lg mb-2" htmlFor={name}>
+		<div className={clsx("flex min-w-0 flex-col gap-[18px]", containerClass)}>
+			<label className={styles.label} htmlFor={name}>
 				{labelText} <RequiredAsterisk />
 			</label>
-			<select
-				className="bg-[#e1e1e1] text-[var(--color-black)] text-lg h-10 p-1.5 rounded-md"
-				name={name}
-				id={name}
-				defaultValue={initialValue}
-				onChange={(e) => {
-					setValue(e.target.value);
-					draftContext?.setValue(name, e.target.value);
-				}}
-				required
-			>
-				<option value="" disabled />
-				{values.map((item, i) => {
-					return (
-						<option key={`option-${i}`} value={item.value}>
+			<div className="relative max-w-[360px]">
+				<select
+					className={clsx(
+						"font-nunito w-full appearance-none border-0 pr-12",
+						styles.selectBox,
+						value ? "pl-4" : "pl-[60px] max-[1383px]:pl-4",
+					)}
+					name={name}
+					id={name}
+					value={value}
+					onChange={(e) => {
+						setValue(e.target.value);
+						draftContext?.setValue(name, e.target.value);
+					}}
+					required
+				>
+					<option value="" disabled>
+						Select an option
+					</option>
+					{values.map((item) => (
+						<option key={item.value} value={item.value}>
 							{item.text}
 						</option>
-					);
-				})}
-			</select>
-			<OtherPopup
-				value={value}
-				name={name}
-				defaultValue={initialOtherValue}
-				onChange={(next) => draftContext?.setValue(otherFieldName, next)}
-			/>
+					))}
+				</select>
+				<Image
+					src={dropdownChevron}
+					alt=""
+					loading="eager"
+					className={clsx(
+						"pointer-events-none absolute top-1/2 -translate-y-1/2",
+						value ? "right-4" : "right-[59px] max-[1383px]:right-4",
+					)}
+				/>
+			</div>
+			{value === "other" && (
+				<input
+					type="text"
+					name={otherFieldName}
+					id={`${name}-other-input`}
+					aria-label={`Other ${name.replace(/_/g, " ")}`}
+					placeholder={`Enter your ${name.replace(/_/g, " ")}`}
+					className={clsx(
+						"font-nunito h-[25px] w-full text-[18px] placeholder:text-gray-500 max-sm:h-[34px]",
+						styles.textLine,
+					)}
+					required
+					defaultValue={typeof initialOther === "string" ? initialOther : ""}
+					onChange={(e) =>
+						draftContext?.setValue(otherFieldName, e.target.value)
+					}
+				/>
+			)}
 		</div>
 	);
 }

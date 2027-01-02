@@ -45,8 +45,8 @@ log = getLogger(__name__)
 
 router = APIRouter()
 
-DEADLINE = datetime(2026, 10, 6, 10, 0, tzinfo=timezone.utc)
-WAITLIST_OPEN_TIME = datetime(2026, 10, 9, 19, 0, tzinfo=timezone.utc)
+DEADLINE = datetime(2027, 2, 1, 8, 0, tzinfo=timezone.utc)
+WAITLIST_OPEN_TIME = datetime(2027, 2, 5, 20, 0, tzinfo=timezone.utc)
 WAITLIST_SETTINGS_ID = "waitlist_claims"
 
 
@@ -65,10 +65,15 @@ class IdentityResponse(BaseModel):
 
 
 class CharacterIndexes(BaseModel):
-    character_head_index: int
-    character_body_index: int
-    character_feet_index: int
-    character_companion_index: int
+    character_head_index: Optional[int] = None
+    character_body_index: Optional[int] = None
+    character_feet_index: Optional[int] = None
+    character_companion_index: Optional[int] = None
+    slurpee_cup_size: Optional[str] = None
+    slurpee_flavor: Optional[str] = None
+    slurpee_toppings: Optional[list[str]] = None
+    slurpee_straws: Optional[int] = None
+    slurpee_name: Optional[str] = None
 
 
 class WaitlistStatus(BaseModel):
@@ -264,7 +269,21 @@ async def application(
     if not user_record:
         return ApplicationData()
 
-    return ApplicationData(**user_record)
+    stored = user_record.get("application_data") or {}
+    has_character = all(
+        stored.get(field) is not None
+        for field in (
+            "character_head_index",
+            "character_body_index",
+            "character_feet_index",
+            "character_companion_index",
+        )
+    )
+    has_slurpee = stored.get("slurpee_cup_size") is not None
+    if not has_character and not has_slurpee:
+        return ApplicationData()
+
+    return ApplicationData(application_data=CharacterIndexes(**stored))
 
 
 @router.post("/apply", status_code=status.HTTP_201_CREATED)
@@ -467,8 +486,8 @@ async def _apply_flow(
 
     log.info("%s submitted an application", user.uid)
     return (
-        "Thank you for submitting an application to ZotHacks 2026! Please "
-        + "visit https://zothacks.com/portal to see your application status."
+        "Thank you for submitting an application to IrvineHacks 2027! Please "
+        + "visit https://irvinehacks.com/portal to see your application status."
     )
 
 
@@ -954,6 +973,7 @@ def _parsed_form(form: FormData) -> dict[str, Any]:
         "friday_availability",
         "saturday_availability",
         "sunday_availability",
+        "slurpee_toppings",
     }
 
     data: dict[str, Any] = {}

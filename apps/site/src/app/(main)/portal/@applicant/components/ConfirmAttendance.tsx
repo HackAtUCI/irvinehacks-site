@@ -9,8 +9,8 @@ interface ConfirmAttendanceProps {
 function ConfirmAttendance({ status }: ConfirmAttendanceProps) {
 	const buttonText =
 		status === Status.Confirmed || status === Status.Attending
-			? "I am no longer able to attend IrvineHacks 2026"
-			: "I will be attending IrvineHacks 2026";
+			? "I am no longer able to attend IrvineHacks 2027"
+			: "I will be attending IrvineHacks 2027";
 
 	return (
 		<div className="mt-2 md:mt-8 text-[var(--color-white)]">
@@ -38,11 +38,11 @@ function ConfirmAttendance({ status }: ConfirmAttendanceProps) {
 			) : (
 				<>
 					<p className="text-xs sm:text-base md:text-2xl">
-						If you plan on attending IrvineHacks 2026, please confirm your
+						If you plan on attending IrvineHacks 2027, please confirm your
 						attendance using the button below!
 					</p>
 					<p className="text-xs sm:text-base md:text-2xl mt-4">
-						Check-in starts at 5:00 PM on Friday 2/27 for everyone. If you will
+						Check-in starts at 5:00 PM on Friday 2/12 for everyone. If you will
 						be arriving later than 5:00 PM, please change your expected arrival
 						time below. All members of your team must check in in-person on
 						Friday, and at least one person from your team must check in

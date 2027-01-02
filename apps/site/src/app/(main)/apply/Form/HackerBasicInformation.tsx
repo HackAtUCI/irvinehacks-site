@@ -1,82 +1,173 @@
 import DropdownSelect from "@/lib/components/forms/DropdownSelect";
+import RequiredAsterisk from "@/lib/components/forms/RequiredAsterisk";
 import MultipleSelect from "@/lib/components/forms/MultipleSelect";
-import SimpleRadio from "@/lib/components/forms/SimpleRadio";
 import TextInput from "@/lib/components/forms/TextInput";
+import styles from "@/lib/components/forms/inputs.module.scss";
+import ApplicationCard from "@/lib/components/forms/shared/ApplicationCard";
+import ApplicationTitle from "@/lib/components/forms/shared/ApplicationTitle";
+import {
+	majorOptions,
+	universityOptions,
+} from "@/lib/components/forms/shared/SchoolInformation";
+import SectionHeader from "@/lib/components/forms/shared/SectionHeader";
 
-const pronouns = [
+const pronounOptions = [
 	{ value: "he", text: "He/him/his" },
 	{ value: "she", text: "She/her/hers" },
 	{ value: "they", text: "They/them/theirs" },
 	{ value: "other", text: "Other:" },
 ];
 
-const ethnicity = [
-	{ value: "American", text: "American Indian or Alaskan" },
-	{ value: "Asian", text: "Asian or Pacific Islander" },
-	{ value: "Black", text: "Black or African American" },
-	{ value: "Hispanic", text: "Hispanic" },
-	{ value: "White", text: "White or Caucasian" },
-	{ value: "Two-or-more", text: "Two or more races" },
-	{ value: "Prefer not to answer", text: "Prefer not to answer" },
-	{ value: "other", text: "Other:" },
+// `row` is the visual row in Figma
+const ethnicityOptions = [
+	{ value: "American", text: "American Indian or Alaskan", row: 0 },
+	{ value: "Asian", text: "Asian or Pacific Islander", row: 0 },
+	{ value: "White", text: "White or Caucasian", row: 0 },
+	{ value: "Black", text: "Black or African American", row: 1 },
+	{ value: "Hispanic", text: "Hispanic/Latino", row: 1 },
+	{ value: "Two-or-more", text: "Mixed (2 or more)", row: 1 },
+	{ value: "other", text: "Other:", row: 1 },
+	{ value: "Prefer not to answer", text: "Prefer not to answer", row: 2 },
+];
+
+const educationOptions = [
+	{ value: "first-year-undergrad", text: "First Year", row: 0 },
+	{ value: "second-year-undergrad", text: "Second Year", row: 0 },
+	{ value: "third-year-undergrad", text: "Third Year", row: 0 },
+	{ value: "fourth-year-undergrad", text: "Fourth Year", row: 0 },
+	{ value: "fifth-year-undergrad", text: "Fifth+ Year", row: 0 },
+	{ value: "high school", text: "High School: 18+ years old", row: 1 },
+	{ value: "graduate", text: "Graduate", row: 1 },
+	{ value: "Masters", text: "Masters", row: 1 },
+	{ value: "other", text: "Other:", row: 1 },
 ];
 
 const yesNoOptions = [
-	{ labelText: "Yes", inputValue: "Yes" },
-	{ labelText: "No", inputValue: "No" },
+	{ value: "true", text: "Yes" },
+	{ value: "false", text: "No" },
 ];
+
+// same values the previous BasicInformation saved
+const firstHackathonOptions = [
+	{ value: "Yes", text: "Yes" },
+	{ value: "No", text: "No" },
+];
+
+const lineClass = "h-[25px] w-full text-[18px] max-sm:h-[34px]";
+const captionClass =
+	"text-[20px] font-normal leading-[1.364] max-sm:text-[16px]";
 
 export default function BasicInformation() {
 	return (
-		<div className="flex flex-col gap-5 w-11/12">
-			<p className="text-4xl m-0 max-[700px]:text-3xl">Basic Information</p>
-			<div className="flex gap-5 w-full max-[1000px]:flex-col max-[1000px]:items-center">
-				<TextInput
-					name="first_name"
-					labelText="First Name"
-					containerClass="flex flex-col w-1/2 max-[1000px]:w-full"
-					isRequired={true}
-					type="text"
-					placeholder="Peter"
-				/>
-				<TextInput
-					name="last_name"
-					labelText="Last Name"
-					containerClass="flex flex-col w-1/2 max-[1000px]:w-full"
-					isRequired={true}
-					type="text"
-					placeholder="Anteater"
-				/>
-			</div>
+		<ApplicationCard className="gap-[29px]" fullHeight>
+			<ApplicationTitle>Hacker Application</ApplicationTitle>
 
-			<div className="flex gap-5 w-full max-[1000px]:flex-col max-[1000px]:items-center">
+			<SectionHeader>Personal Information</SectionHeader>
+
+			<div className="flex w-full flex-col gap-7">
+				<div
+					role="group"
+					aria-labelledby="full_name_heading"
+					className="grid grid-cols-[176px_minmax(0,1fr)] items-start max-sm:grid-cols-1"
+				>
+					<h3 id="full_name_heading" className={styles.label}>
+						FULL NAME: <RequiredAsterisk />
+					</h3>
+					<div className="grid grid-cols-[2fr_3fr] max-sm:grid-cols-1 max-sm:gap-3">
+						{/* the captions are under the lines */}
+						<TextInput
+							name="first_name"
+							labelText="First"
+							labelClass={captionClass}
+							containerClass="flex min-w-0 flex-col-reverse"
+							inputClass={lineClass}
+							type="text"
+							placeholder=""
+							isRequired
+							showAsterisk={false}
+						/>
+						<TextInput
+							name="last_name"
+							labelText="Last"
+							labelClass={captionClass}
+							containerClass="flex min-w-0 flex-col-reverse"
+							inputClass={lineClass}
+							type="text"
+							placeholder=""
+							isRequired
+							showAsterisk={false}
+						/>
+					</div>
+				</div>
+
 				<MultipleSelect
 					name="pronouns"
-					labelText="Pronouns"
+					labelText="PRONOUNS:"
+					inlineLabel
+					values={pronounOptions}
 					inputType="checkbox"
-					containerClass="flex flex-col w-1/2 max-[1000px]:w-full"
-					values={pronouns}
+					round
+					horizontal
+					otherClass="ml-px w-[70px] sm:-translate-y-1"
 				/>
-				<DropdownSelect
+
+				<MultipleSelect
 					name="ethnicity"
-					labelText="Race / Ethnicity"
-					containerClass="flex flex-col w-1/2 max-[1000px]:w-full"
-					values={ethnicity}
+					labelText="RACE / ETHNICITY:"
+					values={ethnicityOptions}
+					inputType="radio"
+					horizontal
+					otherClass="ml-[5px] w-[79px] sm:-translate-y-1"
+					isRequired
 				/>
-			</div>
-			<div className="flex gap-5 w-full max-[1000px]:flex-col max-[1000px]:items-center">
-				<SimpleRadio
-					name="is_first_hackathon"
+
+				<MultipleSelect
+					name="is_18_older"
+					labelText={
+						<>
+							You must be 18 years or older to participate in IrvineHacks.
+							<br className="max-sm:hidden" /> Will you meet this requirement by
+							February 12, 2027?
+						</>
+					}
+					labelClass="text-[24px] font-bold uppercase leading-[1.8] tracking-[0.02em] max-sm:text-[17px] max-sm:leading-normal"
 					values={yesNoOptions}
-					title="Is this your first Hackathon?"
-					titleClass="text-xl mb-0.5"
-					containerClassTotal="flex flex-col w-full max-[1000px]:w-full"
-					isRequired={true}
-					labelClass="text-xl"
-					containerClassInputLabels="flex gap-2 items-center"
-					containerClassValues="flex gap-5"
+					inputType="radio"
+					horizontal
+					isRequired
+				/>
+
+				<MultipleSelect
+					name="education_level"
+					labelText="CURRENT EDUCATION LEVEL:"
+					values={educationOptions}
+					inputType="radio"
+					horizontal
+					isRequired
+				/>
+
+				<div className="grid grid-cols-[minmax(0,360px)_minmax(0,360px)] items-start gap-x-[155px] max-[1383px]:gap-x-10 gap-y-5 max-[900px]:grid-cols-1">
+					<DropdownSelect
+						name="school"
+						labelText="SCHOOL NAME:"
+						values={universityOptions}
+					/>
+					<DropdownSelect
+						name="major"
+						labelText="MAJOR:"
+						values={majorOptions}
+					/>
+				</div>
+
+				<MultipleSelect
+					name="is_first_hackathon"
+					labelText="IS THIS YOUR FIRST HACKATHON?"
+					values={firstHackathonOptions}
+					inputType="radio"
+					horizontal
+					isRequired
 				/>
 			</div>
-		</div>
+		</ApplicationCard>
 	);
 }

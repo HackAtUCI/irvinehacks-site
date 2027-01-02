@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from unittest.mock import AsyncMock, Mock, patch
 
 import bson
+import pytest
 from aiogoogle import HTTPError
 from fastapi import FastAPI
 from pydantic import HttpUrl
@@ -52,10 +53,11 @@ SAMPLE_APPLICATION = {
     "mentor_tech_saq3": "",
     "mentor_design_saq4": "",
     "mentor_interest_saq5": "",
-    "character_head_index": "0",
-    "character_body_index": "0",
-    "character_feet_index": "0",
-    "character_companion_index": "0",
+    "slurpee_cup_size": "medium",
+    "slurpee_flavor": "creativity",
+    "slurpee_toppings": ["software", "fun"],
+    "slurpee_straws": "1",
+    "slurpee_name": "Mentor Melt",
     "friday_availability": ["12", "13"],
     "saturday_availability": ["14", "18"],
     "sunday_availability": ["9", "10"],
@@ -261,6 +263,27 @@ def test_mentor_apply_with_invalid_data_causes_422(
     assert res.status_code == 422
 
 
+@pytest.mark.parametrize(
+    "field,limit",
+    [
+        ("mentor_interest_saq2", 100),
+        ("mentor_tech_saq3", 150),
+        ("mentor_interest_saq5", 100),
+    ],
+)
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_mentor_apply_with_too_many_words_causes_422(
+    mock_mongodb_handler_retrieve_one: AsyncMock, field: str, limit: int
+) -> None:
+    """Test that free responses over their word limit are rejected."""
+    application = {**SAMPLE_APPLICATION, field: "word " * (limit + 1)}
+    res = client.post("/mentor", data=application, files=SAMPLE_FILES)
+
+    mock_mongodb_handler_retrieve_one.assert_not_called()
+    assert res.status_code == 422
+    assert f"{limit} words" in res.text
+
+
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
 def test_mentor_apply_with_invalid_application_type_causes_422(
     mock_mongodb_handler_retrieve_one: AsyncMock,
@@ -377,7 +400,7 @@ def test_mentor_application_data_is_bson_encodable() -> None:
     data = EXPECTED_APPLICATION_DATA.model_copy()
     data.linkedin = HttpUrl("https://linkedin.com")
     encoded = bson.encode(EXPECTED_APPLICATION_DATA.model_dump())
-    assert len(encoded) == 1023
+    assert len(encoded) == 1074
 
 
 @patch("services.mongodb_handler.retrieve_one", autospec=True)
@@ -402,3 +425,56 @@ def test_mentor_past_deadline_causes_403(
 
     mock_mongodb_handler_retrieve_one.assert_not_called()
     assert res.status_code == 403
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_application_data_returns_slurpee_for_mentor(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    mock_mongodb_handler_retrieve_one.return_value = {
+        "application_data": {"slurpee_cup_size": "medium", "slurpee_straws": 1}
+    }
+
+    res = client.get("/application")
+
+    assert res.status_code == 200
+    assert res.json() == {
+        "application_data": {
+            "character_head_index": None,
+            "character_body_index": None,
+            "character_feet_index": None,
+            "character_companion_index": None,
+            "slurpee_cup_size": "medium",
+            "slurpee_flavor": None,
+            "slurpee_toppings": None,
+            "slurpee_straws": 1,
+            "slurpee_name": None,
+        }
+    }
+
+
+@patch("services.mongodb_handler.retrieve_one", autospec=True)
+def test_application_data_returns_character_indexes(
+    mock_mongodb_handler_retrieve_one: AsyncMock,
+) -> None:
+    indexes = {
+        "character_head_index": 1,
+        "character_body_index": 2,
+        "character_feet_index": 3,
+        "character_companion_index": 0,
+    }
+    mock_mongodb_handler_retrieve_one.return_value = {"application_data": indexes}
+
+    res = client.get("/application")
+
+    assert res.status_code == 200
+    assert res.json() == {
+        "application_data": {
+            **indexes,
+            "slurpee_cup_size": None,
+            "slurpee_flavor": None,
+            "slurpee_toppings": None,
+            "slurpee_straws": None,
+            "slurpee_name": None,
+        }
+    }

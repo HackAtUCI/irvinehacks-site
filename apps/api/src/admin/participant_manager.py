@@ -10,7 +10,6 @@ from models.ApplicationData import Decision
 from models.user_record import Role, Status, UserRecord
 from services import mongodb_handler
 from services.mongodb_handler import Collection
-from routers.user import DEFAULT_CHECKIN_TIME
 
 log = getLogger(__name__)
 
@@ -193,7 +192,7 @@ async def add_participant_to_queue(uid: str, associate: User) -> None:
     await mongodb_handler.raw_update_one(
         Collection.SETTINGS,
         {"_id": "queue"},
-        {"$push": {"users_queue": uid}},
+        {"$addToSet": {"users_queue": uid}},
         upsert=True,
     )
     log.info(f"Applicant {uid} added to queue by {associate.uid}")
@@ -303,23 +302,16 @@ async def subevent_checkin(event_id: str, uid: str, organizer: User) -> None:
 
 
 async def get_attending_and_late_hackers() -> list[Participant]:
-    """Fetch all hackers with status ATTENDING and
-    hackers with status CONFIRMED who specified an arrival_time that's not the default.
+    """Fetch all hackers currently holding a spot (ATTENDING or CONFIRMED).
+
+    Includes CONFIRMED hackers even if arrival_time is missing or set to the
+    default so queue pulls can never undercount occupied spots.
     """
     records: list[dict[str, Any]] = await mongodb_handler.retrieve(
         Collection.USERS,
         {
-            "$or": [
-                {
-                    "roles": Role.HACKER,
-                    "status": Status.ATTENDING,
-                },
-                {
-                    "roles": Role.HACKER,
-                    "status": Status.CONFIRMED,
-                    "arrival_time": {"$exists": 1, "$ne": DEFAULT_CHECKIN_TIME},
-                },
-            ]
+            "roles": Role.HACKER,
+            "status": {"$in": [Status.ATTENDING, Status.CONFIRMED]},
         },
         PARTICIPANT_FIELDS,
     )

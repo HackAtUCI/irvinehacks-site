@@ -1,9 +1,9 @@
 export interface IrvineHacksHackerScoredFields {
 	has_socials?: number;
 	previous_experience?: number;
-	frq_change?: number;
-	frq_ambition?: number;
-	frq_character?: number;
+	frq_curiosity?: number;
+	frq_teamwork?: number;
+	frq_slurpee?: number;
 }
 
 export interface ZotHacksHackerScoredFields {
@@ -28,9 +28,9 @@ export const HACKER_WEIGHTING_CONFIG: Record<
 	keyof IrvineHacksHackerScoredFields,
 	[number, number]
 > = {
-	frq_change: [20, 0.2],
-	frq_ambition: [20, 0.25],
-	frq_character: [20, 0.2],
+	frq_curiosity: [20, 0.25],
+	frq_teamwork: [20, 0.2],
+	frq_slurpee: [20, 0.2],
 	previous_experience: [1, 0.3],
 	has_socials: [1, 0.05],
 };

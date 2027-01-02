@@ -22,16 +22,13 @@ async def test_send_application_confirmation_email_uses_ses_smtp(
     mock_smtp.send_message.assert_called_once()
     message = mock_smtp.send_message.call_args.args[0]
     assert message["To"] == "peter@uci.edu"
-    assert message["From"] == "ZotHacks 2026 Applications <apply@zothacks.com>"
+    assert message["From"] == "IrvineHacks 2027 Applications <apply@irvinehacks.com>"
     assert message["Subject"] == "Thank You For Applying!"
     assert (
-        "ZotHacks 2026 as a Hacker"
+        "IrvineHacks 2027 as a Hacker"
         in message.get_body(preferencelist=("html",)).get_content()
     )
-    assert (
-        "zothacks2026@gmail.com"
-        in message.get_body(preferencelist=("html",)).get_content()
-    )
+    assert "hack@uci.edu" in message.get_body(preferencelist=("html",)).get_content()
 
 
 @patch("services.ses_handler.SES_SMTP_USERNAME", None)
@@ -52,7 +49,7 @@ async def test_send_application_confirmation_email_requires_smtp_credentials() -
 @patch("services.ses_handler.SES_RECIPIENT_OVERRIDE_EMAIL", "nathan@uci.edu")
 @patch(
     "services.ses_handler.ROLE_SENDERS",
-    {"Hacker": ("decisions@zothacks.com", "ZotHacks Decisions")},
+    {"Hacker": ("decisions@irvinehacks.com", "IrvineHacks Decisions")},
 )
 @patch("services.ses_handler.smtplib.SMTP")
 async def test_send_hacker_decision_email_uses_role_sender_and_recipient_override(
@@ -69,8 +66,8 @@ async def test_send_hacker_decision_email_uses_role_sender_and_recipient_overrid
     message = mock_smtp.send_message.call_args.args[0]
     assert message["To"] == "nathan@uci.edu"
     assert message["X-Original-To"] == "peter@uci.edu"
-    assert message["From"] == "ZotHacks Decisions <decisions@zothacks.com>"
-    assert message["Subject"] == "[ZotHacks 2026] Hacker Application Decisions"
+    assert message["From"] == "IrvineHacks Decisions <decisions@irvinehacks.com>"
+    assert message["Subject"] == "[IrvineHacks 2027] Hacker Application Decisions"
 
 
 @pytest.mark.parametrize(
@@ -105,7 +102,7 @@ async def test_send_hacker_decision_email_uses_decision_copy(
 @patch("services.ses_handler.SES_SMTP_USERNAME", "smtp-user")
 @patch("services.ses_handler.SES_SMTP_PASSWORD", "smtp-password")
 @patch("services.ses_handler.smtplib.SMTP")
-async def test_send_hacker_rsvp_reminder_uses_zothacks_copy(
+async def test_send_hacker_rsvp_reminder_uses_irvinehacks_copy(
     mock_smtp_class: MagicMock,
 ) -> None:
     mock_smtp = mock_smtp_class.return_value.__enter__.return_value
@@ -117,16 +114,15 @@ async def test_send_hacker_rsvp_reminder_uses_zothacks_copy(
 
     message = mock_smtp.send_message.call_args.args[0]
     html = message.get_body(preferencelist=("html",)).get_content()
-    assert message["Subject"] == "[ZotHacks 2026] Hacker RSVP Deadline Reminder!"
-    assert "Thursday, October 8" in html
-    assert "11:59 PM PT" in html
+    assert message["Subject"] == "[IrvineHacks 2027] Hacker RSVP Deadline Reminder!"
+    assert "IrvineHacks 2027" in html
     assert "portal" in html
 
 
 @patch("services.ses_handler.SES_SMTP_USERNAME", "smtp-user")
 @patch("services.ses_handler.SES_SMTP_PASSWORD", "smtp-password")
 @patch("services.ses_handler.smtplib.SMTP")
-async def test_send_hacker_logistics_uses_zothacks_copy(
+async def test_send_hacker_logistics_uses_irvinehacks_copy(
     mock_smtp_class: MagicMock,
 ) -> None:
     mock_smtp = mock_smtp_class.return_value.__enter__.return_value
@@ -138,10 +134,7 @@ async def test_send_hacker_logistics_uses_zothacks_copy(
 
     message = mock_smtp.send_message.call_args.args[0]
     html = message.get_body(preferencelist=("html",)).get_content()
-    assert (
-        message["Subject"]
-        == "IMPORTANT: [ZotHacks 2026] Logistics and Team Assignments"
-    )
-    assert "Pre-ZotHacks Checklist" in html
-    assert "Team Assignment" in html
-    assert "Resources and Starter Packs" in html
+    assert message["Subject"] == "IMPORTANT: [IrvineHacks 2027] Logistics Information"
+    assert "Pre-IrvineHacks Checklist" in html
+    assert "February 12-14," in html
+    assert "Schedule" in html

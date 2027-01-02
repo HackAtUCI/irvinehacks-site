@@ -1,40 +1,58 @@
-import BasicInformation from "./components/VolunteerBasicInformation";
-import AgeInformation from "@/lib/components/forms/shared/AgeInformation";
-import SchoolInformation from "@/lib/components/forms/shared/SchoolInformation";
+import { Fragment } from "react";
+
+import MultipleSelect from "@/lib/components/forms/MultipleSelect";
+import ApplicationScreens from "@/lib/components/forms/shared/ApplicationScreens";
 import BaseForm from "@/lib/components/forms/shared/BaseForm";
-
-import ShiftAvailability from "./components/ShiftAvailability";
-import VolunteerFRQ from "./components/VolunteerFRQ";
 import ExtraQuestions from "@/lib/components/forms/shared/ExtraQuestions";
-import Textfield from "@/lib/components/forms/Textfield";
+import SlurpeeScreen from "@/lib/components/forms/shared/SlurpeeBuilder/SlurpeeScreen";
 
-export default function VolunteerForm() {
+import ShiftSchedule from "./components/ShiftSchedule";
+import VolunteerBasicInformation from "./components/VolunteerBasicInformation";
+import VolunteerFRQ from "./components/VolunteerFRQ";
+import { hackEvents } from "./options";
+
+const hackEventReference = {
+	value: "hack_uci_event",
+	text: "Hack @ UCI Event",
+	details: (
+		<MultipleSelect
+			name="hack_uci_events"
+			labelText=""
+			values={hackEvents}
+			inputType="checkbox"
+			horizontal
+			containerClass="sm:[&>div]:gap-[45px]"
+		/>
+	),
+};
+
+export default function VolunteerForm({
+	previewOnly = false,
+}: {
+	previewOnly?: boolean;
+}) {
 	return (
-		<BaseForm applicationType="Volunteer" applyPath="/api/user/volunteer">
-			<div className="w-11/12">
-				<p className="text-lg">
-					[Note] If you have any questions about IrvineHacks or being a
-					volunteer, please email{" "}
-					<b>
-						<span>irvinehacks2026</span>
-						<span>@gmail.com</span>
-					</b>
-					.
-				</p>
-			</div>
-			<AgeInformation />
-			<BasicInformation />
-			<ExtraQuestions />
-			<SchoolInformation />
-
-			<ShiftAvailability />
-			<Textfield
-				name="frq_volunteer_allergy"
-				labelText="If you are tasked to serve food, do you have any allergies we should be aware of? If so, please explain the severity of each allergy."
-				containerClass="w-11/12"
-				isRequired={false}
+		<BaseForm
+			applicationType="Volunteer"
+			applyPath="/api/user/volunteer"
+			previewOnly={previewOnly}
+			submittedPath="/volunteer/submitted"
+		>
+			<ApplicationScreens
+				screens={[
+					<Fragment key="information">
+						<VolunteerBasicInformation />
+						<ExtraQuestions extraReferences={[hackEventReference]} />
+						<ShiftSchedule />
+					</Fragment>,
+					<VolunteerFRQ key="free-response" />,
+					<SlurpeeScreen
+						key="slurpee"
+						title="Volunteer Application"
+						variant="volunteer"
+					/>,
+				]}
 			/>
-			<VolunteerFRQ />
 		</BaseForm>
 	);
 }

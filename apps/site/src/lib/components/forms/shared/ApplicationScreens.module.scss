@@ -1,0 +1,21 @@
+.errors {
+	display: none;
+}
+
+.screen[data-errors="true"] {
+	input:invalid,
+	select:invalid,
+	textarea:invalid,
+	details:has(:invalid) > summary {
+		border-color: var(--color-form-error);
+	}
+
+	select:invalid,
+	details:has(:invalid) > summary {
+		outline: 2px solid var(--color-form-error);
+	}
+
+	&:has(input:invalid, select:invalid, textarea:invalid) > .errors {
+		display: block;
+	}
+}

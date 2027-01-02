@@ -2,6 +2,7 @@
 
 import RequiredAsterisk from "./RequiredAsterisk";
 import { useDraftContext } from "./shared/DraftContext";
+import styles from "./inputs.module.scss";
 
 interface SliderProps {
 	pretext?: string;
@@ -18,7 +19,7 @@ interface SliderTickProps {
 
 const SliderTick = ({ leftPercentage, label }: SliderTickProps) => (
 	<div className="absolute h-full" style={{ left: leftPercentage }}>
-		<div className="rounded bg-white h-full w-[4px]" />
+		<div className="rounded bg-form-ink h-full w-[4px]" />
 		<p className="absolute mt-4 left-[-50%]">{label}</p>
 	</div>
 );
@@ -35,8 +36,8 @@ export default function Slider({
 	const defaultValue = typeof initial === "string" ? initial : undefined;
 
 	return (
-		<div className={containerClass}>
-			<p className="m-0 text-lg mb-4">
+		<div className={`text-[18px] text-form-ink ${containerClass}`}>
+			<p className={`m-0 mb-4 ${styles.label}`}>
 				{labelText} <RequiredAsterisk />
 			</p>
 			<div className="flex gap-4 w-full">
@@ -48,8 +49,9 @@ export default function Slider({
 					<SliderTick leftPercentage="74%" label="4" />
 					<SliderTick leftPercentage="98.7%" label="5" />
 					<input
-						className="w-full h-1 bg-white appearance-none rounded-full z-10"
+						className="w-full h-1 bg-form-ink cursor-pointer appearance-none rounded-full z-10 accent-action-blue"
 						type="range"
+						aria-label={labelText}
 						min="1"
 						max="5"
 						step="1"

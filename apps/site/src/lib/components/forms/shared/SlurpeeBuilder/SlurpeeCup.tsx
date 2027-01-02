@@ -1,8 +1,30 @@
 import { ReactNode, useId } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+	AnimatePresence,
+	MotionValue,
+	easeIn,
+	easeInOut,
+	easeOut,
+	motion,
+	useMotionValue,
+	useTransform,
+} from "framer-motion";
 
 import slurpeeLogo from "@/assets/images/slurpee-logo.svg";
 
+import {
+	DRAIN,
+	FILL,
+	FINISH_SECONDS,
+	LID_ON,
+	NOZZLE,
+	SINKING_TOPPINGS_START,
+	STRAWS_START,
+	STREAM_IN,
+	STREAM_OUT,
+	useLiftAndDrop,
+	useSink,
+} from "./finishTimeline";
 import { CupSize, Flavor, Slurpee } from "./options";
 
 const VIEW_WIDTH = 360;
@@ -86,6 +108,11 @@ const SPRINKLES = [
 	{ x: 234, y: 168, rotate: 35, color: "#ff8fb3" },
 ];
 
+const WAVE_LENGTH = 54;
+const WAVE = `M-${WAVE_LENGTH} 240${"q13.5-12 27 0t27 0".repeat(
+	9,
+)}V250H-${WAVE_LENGTH}Z`;
+
 const DROP_IN = {
 	initial: { opacity: 0, y: -24 },
 	animate: { opacity: 1, y: 0 },
@@ -107,6 +134,48 @@ function Settle({ y, children }: { y: number; children: ReactNode }) {
 			{children}
 		</motion.g>
 	);
+}
+
+function Straw({
+	index,
+	time,
+	children,
+}: {
+	index: number;
+	time: MotionValue<number>;
+	children: ReactNode;
+}) {
+	const style = useLiftAndDrop(time, STRAWS_START + index * 0.09, 0.16);
+	return <motion.g style={style}>{children}</motion.g>;
+}
+
+function usePour(time: MotionValue<number>, bottom: number) {
+	const top = bottom - VIEW_HEIGHT;
+	const empty = bottom - 236;
+	const spout = top + 52;
+	const floor = bottom - 14;
+
+	return {
+		lid: useLiftAndDrop(time, LID_ON[0], LID_ON[1] - LID_ON[0]),
+		boba: useSink(time, SINKING_TOPPINGS_START),
+		pearls: useSink(time, SINKING_TOPPINGS_START + 0.1),
+		jelly: useSink(time, SINKING_TOPPINGS_START + 0.2),
+		liquidY: useTransform(time, [...DRAIN, ...FILL], [0, empty, empty, 0], {
+			ease: [easeInOut, easeInOut, easeOut],
+		}),
+		waveX: useTransform(time, (t) => -((t * 150) % WAVE_LENGTH)),
+		nozzleY: useTransform(time, NOZZLE, [-60, 0, 0, -60]),
+		stream: useTransform(
+			[
+				useTransform(time, STREAM_OUT, [spout, floor], { ease: easeIn }),
+				useTransform(time, STREAM_IN, [spout, floor], { ease: easeIn }),
+			],
+			([from, to]) => `M180 ${from}V${to}`,
+		),
+		streamOpacity: useTransform(time, (t) =>
+			t > STREAM_IN[0] && t < STREAM_OUT[1] ? 1 : 0,
+		),
+	};
 }
 
 function WhippedCream() {
@@ -153,13 +222,21 @@ function GummyBear() {
 
 interface SlurpeeCupProps {
 	slurpee: Slurpee;
+	pourTime?: MotionValue<number>;
 	className?: string;
 }
 
-export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
+export default function SlurpeeCup({
+	slurpee,
+	pourTime,
+	className,
+}: SlurpeeCupProps) {
 	const id = useId();
+	const settled = useMotionValue(FINISH_SECONDS);
 	const size = slurpee.size ?? "medium";
 	const { bottom, sleeveTop, sleeveBottom, logoWidth } = CUP[size];
+	const time = pourTime ?? settled;
+	const pour = usePour(time, bottom);
 	const has = (topping: Slurpee["toppings"][number]) =>
 		slurpee.toppings.includes(topping);
 
@@ -200,85 +277,104 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 			</defs>
 
 			<g transform={`translate(0 ${VIEW_HEIGHT - bottom})`}>
-				<ellipse cx="180" cy="102" rx="34" ry="8" fill="#8796ab" />
-				<AnimatePresence>
-					{STRAWS.slice(0, slurpee.straws ?? 0).map(
-						({ path, color, stripe }) => (
-							<motion.g
-								key={color}
-								{...DROP_IN}
-								strokeWidth="17"
-								strokeLinejoin="round"
-							>
-								<path d={path} stroke={color} />
-								<path
-									d={path}
-									stroke={stripe}
-									strokeDasharray="6 15"
-									strokeDashoffset="-9"
-								/>
-							</motion.g>
-						),
-					)}
-				</AnimatePresence>
+				<motion.g style={{ y: pour.nozzleY }}>
+					<path
+						d={`M152 ${bottom - VIEW_HEIGHT}h56v30l-12 24h-32l-12-24z`}
+						fill="#8796ab"
+					/>
+				</motion.g>
+				<motion.g style={pour.lid}>
+					<ellipse cx="180" cy="102" rx="34" ry="8" fill="#8796ab" />
+				</motion.g>
+				{STRAWS.map(({ path, color, stripe }, i) => (
+					<Straw key={color} index={i} time={time}>
+						<AnimatePresence>
+							{i < (slurpee.straws ?? 0) && (
+								<motion.g {...DROP_IN} strokeWidth="17" strokeLinejoin="round">
+									<path d={path} stroke={color} />
+									<path
+										d={path}
+										stroke={stripe}
+										strokeDasharray="6 15"
+										strokeDashoffset="-9"
+									/>
+								</motion.g>
+							)}
+						</AnimatePresence>
+					</Straw>
+				))}
 
-				<path d={DOME} fill="#c6d3e0" opacity="0.62" />
-				<g clipPath={`url(#${id}-dome)`}>
-					{flavor && !has("industry") && (
-						<path
-							d="M66 232C58 192 96 164 128 162C142 136 216 136 232 162C264 164 302 192 294 232Z"
-							className="transition-[fill] duration-300"
-							style={{ fill: color }}
-						/>
-					)}
-					<Topping show={has("industry")}>
-						<WhippedCream />
-					</Topping>
-					<Topping show={has("design")}>
-						{SPRINKLES.map(({ x, y, rotate, color }) => (
-							<rect
-								key={`${x}-${y}`}
-								x={x}
-								y={y}
-								width="14"
-								height="6"
-								rx="3"
-								fill={color}
-								transform={`rotate(${rotate} ${x} ${y})`}
+				<motion.g style={pour.lid}>
+					<path d={DOME} fill="#c6d3e0" opacity="0.62" />
+					<g clipPath={`url(#${id}-dome)`}>
+						{flavor && !has("industry") && (
+							<path
+								d="M66 232C58 192 96 164 128 162C142 136 216 136 232 162C264 164 302 192 294 232Z"
+								className="transition-[fill] duration-300"
+								style={{ fill: color }}
 							/>
-						))}
-					</Topping>
-					<Topping show={has("hardware")}>
-						{MOCHI.map(({ x, y }) => (
-							<g key={x} transform={`translate(${x} ${y})`}>
-								<path
-									d="M-21 14C-28-16 28-16 21 14Z"
-									fill="var(--color-slurpee-mochi)"
+						)}
+						<Topping show={has("industry")}>
+							<WhippedCream />
+						</Topping>
+						<Topping show={has("design")}>
+							{SPRINKLES.map(({ x, y, rotate, color }) => (
+								<rect
+									key={`${x}-${y}`}
+									x={x}
+									y={y}
+									width="14"
+									height="6"
+									rx="3"
+									fill={color}
+									transform={`rotate(${rotate} ${x} ${y})`}
 								/>
-								<path
-									d="M2 14C14 9 18 2 16-5C24 0 24 8 21 14Z"
-									fill="#f0b79b"
-								/>
-							</g>
-						))}
-					</Topping>
-					<Topping show={has("fun")}>
-						{GUMMY_BEARS.map(({ x, y, scale, rotate }) => (
-							<g
-								key={x}
-								transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}
-							>
-								<GummyBear />
-							</g>
-						))}
-					</Topping>
-				</g>
+							))}
+						</Topping>
+						<Topping show={has("hardware")}>
+							{MOCHI.map(({ x, y }) => (
+								<g key={x} transform={`translate(${x} ${y})`}>
+									<path
+										d="M-21 14C-28-16 28-16 21 14Z"
+										fill="var(--color-slurpee-mochi)"
+									/>
+									<path
+										d="M2 14C14 9 18 2 16-5C24 0 24 8 21 14Z"
+										fill="#f0b79b"
+									/>
+								</g>
+							))}
+						</Topping>
+						<Topping show={has("fun")}>
+							{GUMMY_BEARS.map(({ x, y, scale, rotate }) => (
+								<g
+									key={x}
+									transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}
+								>
+									<GummyBear />
+								</g>
+							))}
+						</Topping>
+					</g>
+				</motion.g>
 
 				<path d={cup} fill="#dce5ec" />
 				<g clipPath={`url(#${id}-inside)`}>
-					{flavor ? (
-						<>
+					<rect width={VIEW_WIDTH} height={bottom} fill="#eef3f6" />
+				</g>
+				<motion.path
+					d={pour.stream}
+					style={{ opacity: pour.streamOpacity }}
+					stroke={color}
+					strokeWidth="18"
+					strokeLinecap="round"
+				/>
+				<g clipPath={`url(#${id}-inside)`}>
+					{flavor && (
+						<motion.g style={{ y: pour.liquidY }}>
+							<motion.path d={WAVE} style={{ x: pour.waveX, fill: tint }} />
 							<rect
+								y="246"
 								width={VIEW_WIDTH}
 								height={bottom}
 								className="transition-[fill] duration-300"
@@ -289,57 +385,61 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 								className="transition-[fill] duration-300"
 								style={{ fill: tint }}
 							/>
-						</>
-					) : (
-						<rect width={VIEW_WIDTH} height={bottom} fill="#eef3f6" />
+						</motion.g>
 					)}
 					<g transform={`translate(0 ${bottom - MEDIUM_BOTTOM})`}>
-						<Topping show={has("software")}>
-							{(size === "large" ? LARGE_CUP_BOBA : BOBA).map(({ x, y }) => (
-								<g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-									<circle r="15" fill="var(--color-slurpee-boba)" />
-									<path
-										d="M5 14A15 15 0 0 0 12-9A20 20 0 0 1-4 14.5A15 15 0 0 0 5 14Z"
-										fill="#22110f"
-									/>
-									<circle cx="-5" cy="-6" r="3.2" fill="white" />
-								</g>
-							))}
-						</Topping>
-						<Settle y={pearlsY}>
-							<Topping show={has("ai_data")}>
-								{PEARLS.map(({ x, y }) => (
-									<g key={x} transform={`translate(${x} ${y})`}>
-										<circle r="11" fill="var(--color-slurpee-pearls)" />
+						<motion.g style={pour.boba}>
+							<Topping show={has("software")}>
+								{(size === "large" ? LARGE_CUP_BOBA : BOBA).map(({ x, y }) => (
+									<g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+										<circle r="15" fill="var(--color-slurpee-boba)" />
 										<path
-											d="M3 10.6A11 11 0 0 0 9-6A15 15 0 0 1-4 10Z"
-											fill="#de6233"
+											d="M5 14A15 15 0 0 0 12-9A20 20 0 0 1-4 14.5A15 15 0 0 0 5 14Z"
+											fill="#22110f"
 										/>
+										<circle cx="-5" cy="-6" r="3.2" fill="white" />
 									</g>
 								))}
 							</Topping>
+						</motion.g>
+						<Settle y={pearlsY}>
+							<motion.g style={pour.pearls}>
+								<Topping show={has("ai_data")}>
+									{PEARLS.map(({ x, y }) => (
+										<g key={x} transform={`translate(${x} ${y})`}>
+											<circle r="11" fill="var(--color-slurpee-pearls)" />
+											<path
+												d="M3 10.6A11 11 0 0 0 9-6A15 15 0 0 1-4 10Z"
+												fill="#de6233"
+											/>
+										</g>
+									))}
+								</Topping>
+							</motion.g>
 						</Settle>
 						<Settle y={jellyY}>
-							<Topping show={has("infrastructure")}>
-								{JELLY_CUPS.map(({ x, y, rotate }) => (
-									<g
-										key={x}
-										transform={`translate(${x} ${y}) rotate(${rotate})`}
-									>
-										<path
-											d="M-10-13H10L15 13H-15Z"
-											fill="var(--color-slurpee-jelly)"
-											stroke="var(--color-slurpee-jelly)"
-											strokeWidth="4"
-											strokeLinejoin="round"
-										/>
-										<path
-											d="M-10-15H10A2 2 0 0 1 12-13L13-7Q9-2 5-6T-4-6T-13-7L-12-13A2 2 0 0 1-10-15Z"
-											fill="#52289f"
-										/>
-									</g>
-								))}
-							</Topping>
+							<motion.g style={pour.jelly}>
+								<Topping show={has("infrastructure")}>
+									{JELLY_CUPS.map(({ x, y, rotate }) => (
+										<g
+											key={x}
+											transform={`translate(${x} ${y}) rotate(${rotate})`}
+										>
+											<path
+												d="M-10-13H10L15 13H-15Z"
+												fill="var(--color-slurpee-jelly)"
+												stroke="var(--color-slurpee-jelly)"
+												strokeWidth="4"
+												strokeLinejoin="round"
+											/>
+											<path
+												d="M-10-15H10A2 2 0 0 1 12-13L13-7Q9-2 5-6T-4-6T-13-7L-12-13A2 2 0 0 1-10-15Z"
+												fill="#52289f"
+											/>
+										</g>
+									))}
+								</Topping>
+							</motion.g>
 						</Settle>
 					</g>
 				</g>
@@ -367,7 +467,9 @@ export default function SlurpeeCup({ slurpee, className }: SlurpeeCupProps) {
 					height={logoHeight}
 				/>
 
-				<rect x="36" y="214" width="288" height="28" rx="14" fill="#26ae60" />
+				<motion.g style={pour.lid}>
+					<rect x="36" y="214" width="288" height="28" rx="14" fill="#26ae60" />
+				</motion.g>
 			</g>
 		</svg>
 	);

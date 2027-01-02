@@ -2,7 +2,14 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { MotionConfig, motion } from "framer-motion";
+import {
+	AnimationPlaybackControls,
+	MotionConfig,
+	animate,
+	motion,
+	useMotionValue,
+	useReducedMotion,
+} from "framer-motion";
 
 import Textfield from "@/lib/components/forms/Textfield";
 import {
@@ -11,6 +18,8 @@ import {
 } from "@/lib/components/forms/shared/DraftContext";
 import SlurpeeOption from "./SlurpeeOption";
 import SlurpeePreview from "./SlurpeePreview";
+import SlurpeeReceipt from "./SlurpeeReceipt";
+import { FINISH_SECONDS } from "./finishTimeline";
 import {
 	CUP_SIZES,
 	FLAVORS,
@@ -92,13 +101,9 @@ function restoreSlurpee(
 
 interface SlurpeeBuilderProps {
 	variant: Variant;
-	onFinish?: () => void;
 }
 
-export default function SlurpeeBuilder({
-	variant,
-	onFinish,
-}: SlurpeeBuilderProps) {
+export default function SlurpeeBuilder({ variant }: SlurpeeBuilderProps) {
 	const isHacker = variant === "hacker";
 	const steps: StepKey[] = isHacker
 		? ["size", "flavor", "toppings", "straws", "name"]
@@ -106,6 +111,11 @@ export default function SlurpeeBuilder({
 
 	const draftContext = useDraftContext();
 	const [step, setStep] = useState(0);
+	const [finished, setFinished] = useState(false);
+	const finishTime = useMotionValue(FINISH_SECONDS);
+	const finishAnimation = useRef<AnimationPlaybackControls | null>(null);
+	const reduceMotion = useReducedMotion();
+	const previewRef = useRef<HTMLDivElement>(null);
 	const [slurpee, setSlurpee] = useState<Slurpee>(() =>
 		restoreSlurpee(draftContext?.initialValues, isHacker),
 	);
@@ -125,7 +135,9 @@ export default function SlurpeeBuilder({
 		if (!field) return;
 		pendingInvalid.current = null;
 		field.reportValidity();
-	}, [step]);
+	}, [step, finished]);
+
+	useEffect(() => () => finishAnimation.current?.stop(), []);
 
 	const update = (changes: Partial<Slurpee>) => {
 		setSlurpee((prev) => ({ ...prev, ...changes }));
@@ -152,7 +164,33 @@ export default function SlurpeeBuilder({
 	const goNext = () => {
 		if (!isCurrentStepValid()) return;
 		if (step < steps.length - 1) setStep(step + 1);
-		else onFinish?.();
+		else finish();
+	};
+
+	const skipAnimation = () => {
+		finishAnimation.current?.stop();
+		finishAnimation.current = null;
+		finishTime.set(FINISH_SECONDS);
+	};
+
+	const finish = () => {
+		setFinished(true);
+		previewRef.current?.scrollIntoView({
+			behavior: reduceMotion ? "auto" : "smooth",
+			block: "nearest",
+		});
+		if (reduceMotion) return;
+		finishTime.set(0);
+		finishAnimation.current = animate(finishTime, FINISH_SECONDS, {
+			duration: FINISH_SECONDS,
+			ease: "linear",
+		});
+	};
+
+	const edit = () => {
+		skipAnimation();
+		setFinished(false);
+		setStep(0);
 	};
 
 	// When the application is submitted with an unfinished builder, the browser can't
@@ -161,8 +199,10 @@ export default function SlurpeeBuilder({
 		const field = event.target as FormField;
 		const fieldStep = stepRefs.current.findIndex((el) => el?.contains(field));
 		if (fieldStep === -1 || pendingInvalid.current) return;
-		if (fieldStep === step) return;
+		if (fieldStep === step && !finished) return;
 		pendingInvalid.current = field;
+		skipAnimation();
+		setFinished(false);
 		setStep(fieldStep);
 	};
 
@@ -282,67 +322,91 @@ export default function SlurpeeBuilder({
 			<div className="flex w-full flex-col items-center font-nunito text-black [container-type:inline-size]">
 				<div
 					onInvalidCapture={handleInvalid}
+					onClick={finished ? skipAnimation : undefined}
 					className="flex w-full max-w-[935px] flex-col items-center gap-8 rounded-[30px] border-2 border-solid border-black bg-cream p-4 sm:p-8 [@container(min-width:750px)]:flex-row [@container(min-width:750px)]:items-end [@container(min-width:750px)]:justify-center [@container(min-width:935px)]:gap-[63px] [@container(min-width:935px)]:pl-[67px]"
 				>
-					<div className="shrink-0 max-sm:h-[362px] [@container(min-width:750px)]:mb-[33px]">
+					<div
+						ref={previewRef}
+						className="shrink-0 scroll-mt-32 lg:scroll-mt-[270px] max-sm:h-[362px] [@container(min-width:750px)]:mb-[33px]"
+					>
 						<SlurpeePreview
 							slurpee={slurpee}
+							pourTime={finishTime}
 							className="origin-top max-sm:scale-[0.7]"
 						/>
 					</div>
 
-					<div className="flex min-h-[591px] w-full max-w-[528px] flex-col items-center rounded-[30px] border-2 border-solid border-black bg-white px-4 pb-[38px] pt-[31px] text-center sm:px-[25px]">
-						{steps.map((key, i) => (
-							<motion.div
-								key={key}
-								ref={(el) => (stepRefs.current[i] = el)}
-								initial={false}
-								animate={{
-									opacity: i === step ? 1 : 0,
-									x: i === step ? 0 : i < step ? -40 : 40,
-								}}
-								transition={{ duration: 0.25, ease: "easeOut" }}
-								className={clsx(
-									"w-full flex-col items-center",
-									i === step ? "flex" : "hidden",
-								)}
-							>
-								<p className="m-0 text-[20px] font-semibold text-action-blue">
-									Step {i + 1} of {steps.length}
-								</p>
-								<p className="m-0 pt-[27px] text-[36px] font-bold leading-tight max-sm:text-[30px]">
-									{STEPS[key].title}
-								</p>
-								<p className="m-0 text-[20px]">{STEPS[key].subtitle}</p>
-								{renderStep(key)}
-							</motion.div>
-						))}
-						{!isHacker && (
-							<input
-								type="hidden"
-								name="slurpee_straws"
-								value={DEFAULT_STRAWS}
-							/>
-						)}
+					<div className="grid w-full max-w-[528px] grid-cols-1">
+						<motion.div
+							initial={false}
+							animate={
+								finished
+									? { opacity: 0, x: 40, transitionEnd: { display: "none" } }
+									: { display: "flex", opacity: 1, x: 0 }
+							}
+							transition={{ duration: 0.25, ease: "easeOut" }}
+							className="flex min-h-[591px] w-full flex-col items-center rounded-[30px] [grid-area:1/1] border-2 border-solid border-black bg-white px-4 pb-[38px] pt-[31px] text-center sm:px-[25px]"
+						>
+							{steps.map((key, i) => (
+								<motion.div
+									key={key}
+									ref={(el) => (stepRefs.current[i] = el)}
+									initial={false}
+									animate={{
+										opacity: i === step ? 1 : 0,
+										x: i === step ? 0 : i < step ? -40 : 40,
+									}}
+									transition={{ duration: 0.25, ease: "easeOut" }}
+									className={clsx(
+										"w-full flex-col items-center",
+										i === step ? "flex" : "hidden",
+									)}
+								>
+									<p className="m-0 text-[20px] font-semibold text-action-blue">
+										Step {i + 1} of {steps.length}
+									</p>
+									<p className="m-0 pt-[27px] text-[36px] font-bold leading-tight max-sm:text-[30px]">
+										{STEPS[key].title}
+									</p>
+									<p className="m-0 text-[20px]">{STEPS[key].subtitle}</p>
+									{renderStep(key)}
+								</motion.div>
+							))}
+							{!isHacker && (
+								<input
+									type="hidden"
+									name="slurpee_straws"
+									value={DEFAULT_STRAWS}
+								/>
+							)}
 
-						<div className="mt-auto flex gap-4 pt-[28px]">
-							{step > 0 && (
+							<div className="mt-auto flex max-w-full gap-4 pt-[28px]">
+								{step > 0 && (
+									<button
+										type="button"
+										onClick={() => setStep(step - 1)}
+										className="h-[45px] w-[174px] border-2 border-solid border-black bg-white text-[24px] font-bold text-black transition-transform duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none max-sm:w-[130px]"
+									>
+										Back
+									</button>
+								)}
 								<button
 									type="button"
-									onClick={() => setStep(step - 1)}
-									className="h-[45px] w-[174px] border-2 border-solid border-black bg-white text-[24px] font-bold text-black transition-transform duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none max-sm:w-[130px]"
+									onClick={goNext}
+									className="h-[45px] w-[174px] border-2 border-solid border-black bg-slurpee-button text-[24px] font-bold text-black transition-transform duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none max-sm:w-[130px]"
 								>
-									Back
+									{step === steps.length - 1 ? "Finish" : "Next"}
 								</button>
-							)}
-							<button
-								type="button"
-								onClick={goNext}
-								className="h-[45px] w-[174px] border-2 border-solid border-black bg-slurpee-button text-[24px] font-bold text-black transition-transform duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none max-sm:w-[130px]"
-							>
-								{step === steps.length - 1 ? "Finish" : "Next"}
-							</button>
-						</div>
+							</div>
+						</motion.div>
+						{finished && (
+							<SlurpeeReceipt
+								slurpee={slurpee}
+								showStraws={isHacker}
+								time={finishTime}
+								onEdit={edit}
+							/>
+						)}
 					</div>
 				</div>
 

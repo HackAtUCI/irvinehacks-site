@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionValue, motion } from "framer-motion";
 import clsx from "clsx";
 
 import SlurpeeCup from "./SlurpeeCup";
@@ -10,11 +10,13 @@ const DEFAULT_NAME = "Your Slurpee";
 
 interface SlurpeePreviewProps {
 	slurpee: Slurpee;
+	pourTime?: MotionValue<number>;
 	className?: string;
 }
 
 export default function SlurpeePreview({
 	slurpee,
+	pourTime,
 	className,
 }: SlurpeePreviewProps) {
 	return (
@@ -26,7 +28,11 @@ export default function SlurpeePreview({
 				transition={{ type: "spring", stiffness: 300, damping: 15 }}
 				className="h-[425px] origin-bottom"
 			>
-				<SlurpeeCup slurpee={slurpee} className="h-full w-auto" />
+				<SlurpeeCup
+					slurpee={slurpee}
+					pourTime={pourTime}
+					className="h-full w-auto"
+				/>
 			</motion.div>
 
 			<div className="mt-[6px] h-[15px] w-[245px] rounded-[20px] bg-slurpee-shelf" />

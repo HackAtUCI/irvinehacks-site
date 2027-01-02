@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
 	motion,
@@ -13,28 +13,76 @@ import heroBase from "@/assets/coming-soon/hero-base.svg";
 import heroLeftDoor from "@/assets/coming-soon/hero-left-door.svg";
 import heroRightDoor from "@/assets/coming-soon/hero-right-door.svg";
 
-// Exact doorway geometry inside hero-base.svg's 1440×1080 viewBox:
-// x: 509.477..975.928 (width 466.451), y: 577.966..976.731 (height 398.765)
+// Exact doorway geometry inside hero-base.svg's 1440×1088 viewBox:
+// x: 484.477..950.928 (width 466.451), y: 585.966..984.731 (height 398.765)
+// Nudged top up slightly so the doors sit completely flush with no gap
 const DOORWAY_STYLE = {
-	left: "35.380347%",
-	top: "53.51537%",
+	left: "33.644236%",
+	top: "53.67%",
 	width: "32.392431%",
-	height: "36.922685%",
+	height: "36.84%",
 } as const;
+
+const DOOR_BOTTOM_RATIO = 0.9051;
+const TARGET_BOTTOM_RATIO = 0.94;
 
 export default function ComingSoonHero() {
 	const containerRef = useRef<HTMLElement>(null);
+	const stageRef = useRef<HTMLDivElement>(null);
 	const prefersReducedMotion = useReducedMotion();
+	const [panDistance, setPanDistance] = useState(0);
 
+	useLayoutEffect(() => {
+		const stage = stageRef.current;
+		if (!stage) return;
+
+		const updatePan = () => {
+			const stageHeight = stage.getBoundingClientRect().height;
+			const viewportHeight = window.innerHeight;
+			const doorBottomPx = stageHeight * DOOR_BOTTOM_RATIO;
+			const targetVisibleBottom = viewportHeight * TARGET_BOTTOM_RATIO;
+			setPanDistance(Math.max(0, doorBottomPx - targetVisibleBottom));
+		};
+
+		updatePan();
+		window.addEventListener("resize", updatePan);
+		return () => window.removeEventListener("resize", updatePan);
+	}, []);
+
+	// "end end" maps 0 -> 1 cleanly across the entire sticky pinned range
 	const { scrollYProgress } = useScroll({
 		target: containerRef,
-		offset: ["start start", "end start"],
+		offset: ["start start", "end end"],
 	});
 
-	const stageScale = useTransform(scrollYProgress, [0, 0.72], [1, 2.75]);
-	const leftDoorX = useTransform(scrollYProgress, [0.04, 0.56], ["0%", "-98%"]);
-	const rightDoorX = useTransform(scrollYProgress, [0.04, 0.56], ["0%", "98%"]);
-	const heroOpacity = useTransform(scrollYProgress, [0.48, 0.76], [1, 0]);
+	// Phase 1 (0 → 0.36): pan down until bottom of the two doors fits in view
+	const stageY = useTransform(scrollYProgress, [0, 0.36], [0, -panDistance]);
+	// Phase 2 (0.34 → 0.88): open doors while zooming straight into the doorway
+	const leftDoorX = useTransform(
+		scrollYProgress,
+		[0.34, 0.76],
+		["0%", "-102%"],
+	);
+	const rightDoorX = useTransform(
+		scrollYProgress,
+		[0.34, 0.76],
+		["0%", "102%"],
+	);
+	const stageScale = useTransform(scrollYProgress, [0.36, 0.88], [1, 2.75]);
+	// Warm doorway light bloom as the doors part
+	const doorGlowOpacity = useTransform(
+		scrollYProgress,
+		[0.36, 0.58, 0.78],
+		[0, 0.85, 1],
+	);
+	// Phase 3: white flash swells (0.64 → 0.74), holds solid white (0.74 → 0.80),
+	// then clears (0.80 → 0.92) to reveal About already sitting at top: 0
+	const flashOpacity = useTransform(
+		scrollYProgress,
+		[0.64, 0.74, 0.8, 0.92],
+		[0, 1, 1, 0],
+	);
+	const heroOpacity = useTransform(scrollYProgress, [0.76, 0.8], [1, 0]);
 
 	if (prefersReducedMotion) {
 		return (
@@ -75,7 +123,7 @@ export default function ComingSoonHero() {
 		<section
 			ref={containerRef}
 			aria-label="IrvineHacks 2027 storefront"
-			className="pointer-events-none relative z-10 h-[185vh] w-full"
+			className="pointer-events-none relative z-10 -mb-[133vh] h-[250vh] w-full"
 		>
 			<div className="sticky top-0 h-screen w-full overflow-hidden">
 				<motion.div
@@ -83,9 +131,11 @@ export default function ComingSoonHero() {
 					className="flex h-full w-full items-start justify-center bg-cream will-change-[opacity]"
 				>
 					<motion.div
+						ref={stageRef}
 						style={{
+							y: stageY,
 							scale: stageScale,
-							transformOrigin: "51.5766% 71.9767%",
+							transformOrigin: "49.8405% 72.1828%",
 						}}
 						className="relative h-[max(100vh,75vw)] w-[max(100%,133.3333vh)] shrink-0 will-change-transform"
 					>
@@ -103,9 +153,18 @@ export default function ComingSoonHero() {
 							className="pointer-events-none absolute overflow-hidden"
 							style={DOORWAY_STYLE}
 						>
+							{/* Warm radial bloom pouring out as the doors slide open */}
+							<motion.div
+								style={{
+									opacity: doorGlowOpacity,
+									background:
+										"radial-gradient(ellipse at center, #ffffff 0%, rgba(255,253,240,0.92) 48%, rgba(255,248,220,0.25) 82%, transparent 100%)",
+								}}
+								className="pointer-events-none absolute inset-0 will-change-[opacity]"
+							/>
 							<motion.div
 								style={{ x: leftDoorX }}
-								className="absolute left-0 top-0 h-full w-1/2 will-change-transform"
+								className="absolute -bottom-[2px] -left-[2px] -top-[2px] w-[calc(50%+4px)] will-change-transform"
 							>
 								<Image
 									src={heroLeftDoor}
@@ -117,7 +176,7 @@ export default function ComingSoonHero() {
 							</motion.div>
 							<motion.div
 								style={{ x: rightDoorX }}
-								className="absolute left-1/2 top-0 h-full w-1/2 will-change-transform"
+								className="absolute -bottom-[2px] -top-[2px] left-[calc(50%-2px)] w-[calc(50%+4px)] will-change-transform"
 							>
 								<Image
 									src={heroRightDoor}
@@ -130,6 +189,13 @@ export default function ComingSoonHero() {
 						</div>
 					</motion.div>
 				</motion.div>
+
+				{/* Anime white flash overlay peaking right on the doorway reveal */}
+				<motion.div
+					aria-hidden="true"
+					style={{ opacity: flashOpacity }}
+					className="pointer-events-none absolute inset-0 bg-white will-change-[opacity]"
+				/>
 			</div>
 		</section>
 	);

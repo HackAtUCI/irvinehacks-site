@@ -17,11 +17,13 @@ import navHome from "@/assets/navbar/nav-home.svg";
 import navLogin from "@/assets/navbar/nav-login.svg";
 import navApplyNow from "@/assets/navbar/nav-apply-now.svg";
 import navStarburst from "@/assets/navbar/nav-starburst.svg";
+import navGreenOval from "@/assets/navbar/nav-green-oval.svg";
 import StickerText from "@/lib/components/StickerText";
 
 export interface BaseNavbarProps extends PropsWithChildren {
 	isLoggedIn?: boolean;
 	hasApplication?: boolean;
+	isAdmin?: boolean;
 }
 
 // The navbar scrolls away on these so it does not cover the questions
@@ -33,6 +35,7 @@ const ticketFocusClass =
 export default function BaseNavbar({
 	isLoggedIn = false,
 	hasApplication = false,
+	isAdmin = false,
 }: BaseNavbarProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const isApplication = APPLICATION_PATHS.includes(usePathname());
@@ -139,6 +142,26 @@ export default function BaseNavbar({
 						alt="login"
 						className="pointer-events-none h-auto w-full select-none object-contain"
 					/>
+				</Link>
+			)}
+
+			{/* 6. Admin green/white oval (only for Organizer / Director roles) */}
+			{isAdmin && (
+				<Link
+					href="/admin/dashboard"
+					onClick={closeMenu}
+					aria-label="Admin"
+					className={`relative inline-flex w-[99px] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 ${ticketFocusClass}`}
+				>
+					<Image
+						src={navGreenOval}
+						alt=""
+						aria-hidden="true"
+						className="pointer-events-none h-auto w-full select-none object-contain"
+					/>
+					<span className="pointer-events-none absolute top-[46%] font-geo text-[17px] leading-none text-black">
+						admin
+					</span>
 				</Link>
 			)}
 		</>

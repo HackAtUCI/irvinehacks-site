@@ -1,19 +1,25 @@
-<svg width="234" height="399" viewBox="742.703 577.966 233.225 398.765" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="234" height="399" viewBox="717.703 585.966 233.226 398.765" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Sliding door Right">
-<path id="Door frame_2" d="M742.703 577.966H975.928V976.731H742.703V577.966Z" fill="#5C8064"/>
-<path id="Glass gradient_2" d="M759.914 952.302V577.966H958.717V952.302H759.914Z" fill="url(#paint8_linear_3_3)" fill-opacity="0.5"/>
-<path id="Glass tint_2" d="M759.914 952.302V577.966H958.717V952.302H759.914Z" fill="#EEE5A6" fill-opacity="0.74"/>
+<path id="Door frame_2" d="M717.703 585.966H950.929V984.731H717.703V585.966Z" fill="#5C8064"/>
+<path id="Glass gradient_2" d="M734.914 965.227V590.891H933.717V965.227H734.914Z" fill="url(#paint8_linear_3_3)" fill-opacity="0.5"/>
+<path id="Glass tint_2" d="M734.914 965.227V590.891H933.717V965.227H734.914Z" fill="#EEE5A6" fill-opacity="0.74"/>
 <g id="Glass reflections_2">
-<path d="M958.524 577.966H760.108V588.408H958.524V577.966Z" fill="white"/>
-<path d="M958.524 600.012H760.108V610.455H958.524V600.012Z" fill="white"/>
-<path d="M958.524 622.445H760.108V632.888H958.524V622.445Z" fill="white"/>
+<path d="M933.416 591H735V601.443H933.416V591Z" fill="white"/>
+<path d="M933.416 613.046H735V623.489H933.416V613.046Z" fill="white"/>
+<path d="M933.416 635.479H735V645.922H933.416V635.479Z" fill="white"/>
 </g>
-<path id="Right door handle" d="M782.541 797.074V716.431H796.078V797.074H782.541Z" fill="#5C8064"/>
+<path id="Right door handle" d="M757.541 805.074V724.431H771.078V805.074H757.541Z" fill="#5C8064"/>
+<rect id="Green bar to fill gap" x="734" y="585.966" width="200" height="5.5" fill="#5C8164"/>
+<path id="Door dim overlay" d="M717.703 646H950.929V984.731H717.703V646Z" fill="url(#door_dim_right)" fill-opacity="0.4"/>
 </g>
 <defs>
-<linearGradient id="paint8_linear_3_3" x1="742.703" y1="535.807" x2="742.703" y2="957.227" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint8_linear_3_3" x1="717.703" y1="543.807" x2="717.703" y2="965.227" gradientUnits="userSpaceOnUse">
 <stop stop-color="#FFF8BF"/>
 <stop offset="1" stop-color="#FFE100"/>
+</linearGradient>
+<linearGradient id="door_dim_right" x1="834" y1="646" x2="834" y2="1088" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1" stop-color="#666666"/>
 </linearGradient>
 </defs>
 </svg>

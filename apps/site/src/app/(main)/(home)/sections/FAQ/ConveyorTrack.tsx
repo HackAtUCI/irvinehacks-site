@@ -161,7 +161,9 @@ export default function ConveyorTrack({
 		<div
 			{...handlers}
 			className={`absolute inset-x-0 touch-pan-y ${
-				dragging ? "cursor-grabbing select-none" : ""
+				dragging
+					? "cursor-grabbing select-none"
+					: "cursor-grab active:cursor-grabbing"
 			}`}
 			style={{ top: u(belt.top), height: u(belt.height) }}
 		>

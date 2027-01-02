@@ -105,7 +105,7 @@ export default function About() {
 		>
 			<StripeDivider position="top" />
 
-			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-16 px-5 pb-20 pt-14 sm:px-10 sm:pb-24 sm:pt-20 lg:pb-28 xl:gap-[76px] xl:px-0 xl:pt-[45px]">
+			<div className="mx-auto flex w-full max-w-[1208px] flex-col gap-16 px-5 pb-24 pt-20 sm:px-10 sm:pb-28 sm:pt-24 lg:pb-32 lg:pt-28 xl:gap-[76px] xl:px-0 xl:py-[120px] xl:[zoom:0.86]">
 				{/* Top Row: Apply Now + Hiring poster (left) | What is IrvineHacks? + Stat coupons (right) */}
 				<div className="flex flex-col items-center gap-16 xl:flex-row xl:items-start xl:gap-[116px]">
 					<div className="flex w-full max-w-[425px] shrink-0 flex-col items-center gap-6 sm:gap-[27px]">

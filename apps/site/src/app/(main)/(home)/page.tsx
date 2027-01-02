@@ -14,7 +14,7 @@ export default function Home() {
 	return (
 		<main className="w-full bg-cream">
 			<ComingSoonHero />
-			<div className="relative z-0 -mt-[35vh]">
+			<div className="relative z-0">
 				<About />
 			</div>
 			{/* TODO: Re-enable sponsors sections once finalized. */}

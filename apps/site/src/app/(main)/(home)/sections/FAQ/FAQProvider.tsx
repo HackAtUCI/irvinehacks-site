@@ -29,7 +29,7 @@ interface FAQState {
 	receiptFaq: FAQ | null;
 	select: (key: string) => void;
 	back: () => void;
-	/** the last answer can be swiped back onto the belt */
+	/** the last answer, or the first question, can be swiped onto the belt */
 	canResume: boolean;
 	resume: () => void;
 }
@@ -60,6 +60,7 @@ export default function FAQProvider({
 		1,
 		Math.ceil(categoryFaqs.length / SLIPS_PER_PAGE),
 	);
+	const resumeKey = lastKey ?? categoryFaqs[page * SLIPS_PER_PAGE]?.id ?? null;
 
 	const changeCategory = useCallback(
 		(next: FAQCategory) => {
@@ -80,8 +81,8 @@ export default function FAQProvider({
 	const back = useCallback(() => setSelectedKey(null), []);
 
 	const resume = useCallback(() => {
-		if (lastKey) setSelectedKey(lastKey);
-	}, [lastKey]);
+		if (resumeKey) select(resumeKey);
+	}, [resumeKey, select]);
 
 	const nextPage = useCallback(() => {
 		setSelectedKey(null);
@@ -115,10 +116,10 @@ export default function FAQProvider({
 			selectedKey,
 			open,
 			receiptFaq:
-				faqs.find(({ id }) => id === (selectedKey ?? lastKey)) ?? null,
+				faqs.find(({ id }) => id === (selectedKey ?? resumeKey)) ?? null,
 			select,
 			back,
-			canResume: lastKey !== null,
+			canResume: resumeKey !== null,
 			resume,
 		}),
 		[
@@ -131,7 +132,7 @@ export default function FAQProvider({
 			selectedKey,
 			open,
 			faqs,
-			lastKey,
+			resumeKey,
 			select,
 			back,
 			resume,

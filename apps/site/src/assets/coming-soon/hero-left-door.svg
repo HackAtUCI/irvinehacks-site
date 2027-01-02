@@ -1,19 +1,24 @@
-<svg width="234" height="399" viewBox="509.477 577.966 233.226 398.765" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="234" height="399" viewBox="484.477 585.966 233.226 398.765" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Sliding door Left">
-<path id="Door frame" d="M509.477 577.966H742.703V976.731H509.477V577.966Z" fill="#5C8064"/>
-<path id="Glass gradient" d="M526.688 957.227V582.891H725.491V957.227H526.688Z" fill="url(#paint7_linear_3_3)" fill-opacity="0.5"/>
-<path id="Glass tint" d="M526.688 957.227V582.891H725.491V957.227H526.688Z" fill="#EEE5A6" fill-opacity="0.74"/>
+<path id="Door frame" d="M484.477 585.966H717.703V984.731H484.477V585.966Z" fill="#5C8064"/>
+<path id="Glass gradient" d="M501.688 965.227V590.891H700.491V965.227H501.688Z" fill="url(#paint7_linear_3_3)" fill-opacity="0.5"/>
+<path id="Glass tint" d="M501.688 965.227V590.891H700.491V965.227H501.688Z" fill="#EEE5A6" fill-opacity="0.74"/>
 <g id="Glass reflections">
-<path d="M725.298 582.994H526.882V593.437H725.298V582.994Z" fill="white"/>
-<path d="M725.298 605.04H526.882V615.483H725.298V605.04Z" fill="white"/>
-<path d="M725.298 627.473H526.882V637.916H725.298V627.473Z" fill="white"/>
+<path d="M700.298 590.994H501.882V601.437H700.298V590.994Z" fill="white"/>
+<path d="M700.298 613.04H501.882V623.483H700.298V613.04Z" fill="white"/>
+<path d="M700.298 635.473H501.882V645.916H700.298V635.473Z" fill="white"/>
 </g>
-<path id="Left door handle" d="M689.328 797.074V716.431H702.865V797.074H689.328Z" fill="#5C8064"/>
+<path id="Left door handle" d="M664.328 805.074V724.431H677.865V805.074H664.328Z" fill="#5C8064"/>
+<path id="Door dim overlay" d="M484.477 646H717.703V984.731H484.477V646Z" fill="url(#door_dim_left)" fill-opacity="0.4"/>
 </g>
 <defs>
-<linearGradient id="paint7_linear_3_3" x1="742.703" y1="535.807" x2="742.703" y2="957.227" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint7_linear_3_3" x1="717.703" y1="543.807" x2="717.703" y2="965.227" gradientUnits="userSpaceOnUse">
 <stop stop-color="#FFF8BF"/>
 <stop offset="1" stop-color="#FFE100"/>
+</linearGradient>
+<linearGradient id="door_dim_left" x1="601" y1="646" x2="601" y2="1088" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1" stop-color="#666666"/>
 </linearGradient>
 </defs>
 </svg>

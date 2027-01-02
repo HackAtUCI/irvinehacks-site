@@ -9,7 +9,8 @@ import { getResources } from "./getResources";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-	title: "Resources | IrvineHacks 2026",
+	title: "Resources | IrvineHacks 2027",
+	robots: { index: false, follow: false },
 };
 
 export default async function Resources() {

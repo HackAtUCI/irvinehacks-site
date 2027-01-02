@@ -13,13 +13,13 @@ import SchedulePage from "./SchedulePage";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-	title: "Schedule | IrvineHacks 2026",
+	title: "Schedule | IrvineHacks 2027",
+	robots: { index: false, follow: false },
 };
 
 export default async function Schedule() {
-	if (process.env.MAINTENANCE_MODE_SCHEDULE) {
-		redirect("/");
-	}
+	// TODO: Re-enable Schedule page (restore MAINTENANCE_MODE_SCHEDULE check) once ready.
+	redirect("/");
 
 	const events = await getSchedule();
 
